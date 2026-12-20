@@ -40,6 +40,7 @@ export async function sendPushToUsers(userIds: string[], payload: PushPayload): 
         } catch (e) {
           const status = (e as { statusCode?: number }).statusCode
           if (status === 404 || status === 410) expired.push(sub.id)
+          else console.error(`[push] envoi refusé (${status ?? 'réseau'})`)
         }
       }),
     )

@@ -3,6 +3,7 @@ import { signOut } from '@/app/(auth)/actions'
 import { homeFor, ROLE_THEME } from '@/lib/auth/roles'
 import { createServerSupabase } from '@/lib/supabase/server'
 import type { Role } from '@/lib/types'
+import { RoleLive } from '@/components/live/RoleLive'
 import { NavLinks } from './NavLinks'
 
 type Viewer = { role: Role; name: string } | null
@@ -39,6 +40,7 @@ export async function AppHeader() {
         <div className="flex items-center gap-3 text-sm">
           {viewer ? (
             <>
+              <RoleLive role={viewer.role} />
               {viewer.name && <span className="opacity-80">{viewer.name}</span>}
               <form action={signOut}>
                 <button type="submit" className="rounded-full border border-white/40 px-3 py-1 hover:bg-white/10">

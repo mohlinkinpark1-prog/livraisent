@@ -94,7 +94,11 @@ export async function notifyOrderEvent(event: OrderEvent, orderId: string): Prom
         .map((d) => d.id)
     }
 
-    await Promise.all(messagesFor(event, order, driverIds).map((m) => sendPushToUsers(m.to, m.payload)))
+    const messages = messagesFor(event, order, driverIds)
+    if (process.env.NODE_ENV !== 'production') {
+      console.info(`[push] ${event} ${orderId} → ${messages.map((m) => `${m.payload.title} (${m.to.length})`).join(', ')}`)
+    }
+    await Promise.all(messages.map((m) => sendPushToUsers(m.to, m.payload)))
   } catch (e) {
     console.error('Notification de commande non envoyée', e)
   }

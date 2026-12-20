@@ -2,7 +2,6 @@ import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import { RefreshButton } from '@/components/shop/RefreshButton'
 import { ShopOrderCard } from '@/components/shop/ShopOrderCard'
-import { ShopOrdersLive } from '@/components/shop/ShopOrdersLive'
 import { requireRole } from '@/lib/auth/require-role'
 import { getMyShop } from '@/lib/queries/boutique'
 import { getShopOrders, type ShopOrder } from '@/lib/queries/shop-orders'
@@ -36,7 +35,6 @@ async function OrdersContent() {
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold">Commandes</h1>
         <div className="flex items-center gap-3">
-          <ShopOrdersLive shopId={shop.id} />
           <RefreshButton />
         </div>
       </header>

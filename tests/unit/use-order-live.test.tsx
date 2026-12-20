@@ -14,6 +14,8 @@ const channel = {
 vi.mock('@/lib/supabase/client', () => ({
   createBrowserClient: () => ({ channel: vi.fn(() => channel), removeChannel }),
 }))
+// abonnement immédiat dans les tests (le vrai attend la session)
+vi.mock('@/lib/supabase/realtime', () => ({ authRealtime: () => ({ then: (cb: () => void) => cb() }) }))
 vi.mock('@/components/map/MapView', () => ({ MapView: () => <div data-testid="map" /> }))
 vi.mock('@/lib/geo/route', async (orig) => ({ ...(await orig<object>()), getRoute: vi.fn().mockResolvedValue(null) }))
 

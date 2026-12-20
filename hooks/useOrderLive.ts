@@ -1,7 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import type { RealtimeChannel } from '@supabase/supabase-js'
 import { createBrowserClient } from '@/lib/supabase/client'
+import { authRealtime } from '@/lib/supabase/realtime'
 import type { OrderStatus } from '@/lib/types'
 
 export type LiveOrder = {
@@ -28,7 +30,11 @@ export function useOrderLive<T extends LiveOrder>(
 
   useEffect(() => {
     const supabase = createBrowserClient()
-    const channel = supabase
+    let channel: RealtimeChannel | null = null
+    let cancelled = false
+    void authRealtime(supabase).then(() => {
+      if (cancelled) return
+      channel = supabase
       .channel(`order:${orderId}`)
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders', filter: `id=eq.${orderId}` }, (payload) => {
         setOrder((prev) => ({ ...prev, ...(payload.new as Partial<T>) }))
@@ -44,8 +50,10 @@ export function useOrderLive<T extends LiveOrder>(
         },
       )
       .subscribe()
+    })
     return () => {
-      void supabase.removeChannel(channel)
+      cancelled = true
+      if (channel) void supabase.removeChannel(channel)
     }
   }, [orderId])
 
