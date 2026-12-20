@@ -73,7 +73,10 @@ export const ROLE_THEME: Record<Role | 'visitor', RoleTheme> = {
   },
   livreur: {
     label: 'Espace livreur',
-    links: [{ href: '/livreur', label: 'Mes courses' }],
+    links: [
+      { href: '/livreur', label: 'Mon espace' },
+      { href: '/livreur/offers', label: 'Courses' },
+    ],
   },
   admin: {
     label: 'Administration',

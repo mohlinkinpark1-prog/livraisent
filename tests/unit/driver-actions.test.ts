@@ -15,7 +15,7 @@ vi.mock('@/lib/supabase/server', () => ({
   }),
 }))
 
-const { registerDriver, setOnline } = await import('@/app/actions/driver')
+const { acceptCourse, registerDriver, setOnline } = await import('@/app/actions/driver')
 
 describe('actions livreur', () => {
   beforeEach(() => {
@@ -58,5 +58,14 @@ describe('actions livreur', () => {
     claims = null
     await expect(setOnline(true)).resolves.toEqual({ error: 'Connectez-vous' })
     await expect(registerDriver({ vehicleType: 'vélo' })).resolves.toEqual({ error: 'Connectez-vous' })
+  })
+
+  it('accepte une course et relaie « Course déjà prise »', async () => {
+    const id = '00000000-0000-4000-8000-0000000005c1'
+    await expect(acceptCourse(id)).resolves.toEqual({ ok: true })
+    expect(rpc).toHaveBeenCalledWith('driver_accept_order', { p_order_id: id })
+    rpc.mockResolvedValueOnce({ data: null, error: { code: 'P0001', message: 'Course déjà prise' } })
+    await expect(acceptCourse(id)).resolves.toEqual({ ok: false, error: 'Course déjà prise' })
+    await expect(acceptCourse('pas-un-id')).resolves.toEqual({ ok: false, error: 'Course introuvable' })
   })
 })

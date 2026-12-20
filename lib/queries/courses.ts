@@ -1,0 +1,65 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { distanceKm, type Point } from '@/lib/geo/distance'
+import type { OrderStatus } from '@/lib/types'
+
+export type Course = {
+  id: string
+  status: OrderStatus
+  total_dzd: number
+  shop_amount_dzd: number
+  driver_amount_dzd: number
+  delivery_address: string
+  delivery_lat: number
+  delivery_lng: number
+  ready_at: string | null
+  shop: { name: string; address: string; lat: number; lng: number; phone: string | null } | null
+}
+
+export type CourseOffer = Course & {
+  /** Du livreur à la boutique, null si sa position est inconnue. */
+  toShopKm: number | null
+  /** De la boutique au client. */
+  tripKm: number | null
+}
+
+const COLUMNS =
+  'id, status, total_dzd, shop_amount_dzd, driver_amount_dzd, delivery_address, delivery_lat, delivery_lng, ready_at, shop:shops(name, address, lat, lng, phone)'
+
+/** Ajoute les distances et trie : boutiques les plus proches d'abord, puis les plus anciennes. */
+export function rankOffers(courses: Course[], driver: Point | null): CourseOffer[] {
+  return courses
+    .map((c) => ({
+      ...c,
+      toShopKm: driver && c.shop ? distanceKm(driver, c.shop) : null,
+      tripKm: c.shop ? distanceKm(c.shop, { lat: c.delivery_lat, lng: c.delivery_lng }) : null,
+    }))
+    .sort((a, b) => {
+      if (a.toShopKm !== null && b.toShopKm !== null && a.toShopKm !== b.toShopKm) return a.toShopKm - b.toShopKm
+      return (a.ready_at ?? '').localeCompare(b.ready_at ?? '')
+    })
+}
+
+/** Courses prêtes sans livreur (RLS : visibles des seuls livreurs actifs). */
+export async function getOpenCourses(supabase: SupabaseClient, driver: Point | null): Promise<CourseOffer[]> {
+  const { data, error } = await supabase
+    .from('orders')
+    .select(COLUMNS)
+    .eq('status', 'ready')
+    .is('driver_id', null)
+    .order('ready_at', { ascending: true })
+    .limit(50)
+  if (error) throw new Error(`Impossible de charger les courses : ${error.message}`)
+  return rankOffers((data ?? []) as unknown as Course[], driver)
+}
+
+/** Course en cours du livreur (une à la fois), null s'il n'en a pas. */
+export async function getCurrentCourse(supabase: SupabaseClient, driverId: string): Promise<Course | null> {
+  const { data } = await supabase
+    .from('orders')
+    .select(COLUMNS)
+    .eq('driver_id', driverId)
+    .in('status', ['assigned', 'picked_up'])
+    .limit(1)
+    .maybeSingle()
+  return (data as unknown as Course) ?? null
+}

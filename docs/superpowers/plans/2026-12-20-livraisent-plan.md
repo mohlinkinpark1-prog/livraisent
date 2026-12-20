@@ -886,6 +886,8 @@ git commit -m "feat(livreur): inscription et disponibilité"
 
 ### Task 12: Espace livreur - accepter une course
 
+> **Fait le 20/12/2026 sur le PC de Momo.** Migration `20261220210549_0008_driver_accept.sql` appliquée sur livraisent-dev. En plus du plan : le livreur doit être **en ligne**, et il ne peut avoir **qu'une course à la fois** (« Terminez d'abord votre course en cours »), car il encaisse et remet l'argent course par course. Vérifié sur la base de dev (client refusé, hors ligne refusé, commande pas prête refusée, un seul gagnant, la course prise disparaît pour les autres). Tests pgTAP `supabase/tests/driver_accept_test.sql` (la vraie simultanée n'est pas rejouable via SQL unique : l'UPDATE conditionnel la garantit). `acceptCourse` est dans `app/actions/driver.ts` (server action) plutôt que `lib/orders/driver-accept.ts`. Page `/livreur/offers` : courses triées par distance de la boutique, gain, trajet, montant à encaisser et à remettre ; après acceptation → `/orders/[id]` en attendant l'écran de course de la tâche 13.
+
 **Fichiers :**
 - Créer : `supabase/migrations/0007_driver_accept.sql`, `lib/orders/driver-accept.ts`, `app/livreur/offers/page.tsx`, `tests/db/driver-accept.test.ts`
 

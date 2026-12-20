@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { Suspense } from 'react'
 import { DriverRegisterForm } from '@/components/driver/DriverRegisterForm'
 import { OnlineToggle } from '@/components/driver/OnlineToggle'
@@ -56,9 +57,11 @@ async function LivreurHome() {
         <Stat value={formatDzd(stats.earnedDzd)} label="gagnés aujourd’hui" />
         <Stat value={stats.inProgress} label="en cours" />
       </section>
-      <p className="text-sm text-zinc-500">
-        Les courses prêtes près de vous apparaîtront ici dès la prochaine mise à jour.
-      </p>
+      {driver.is_online && (
+        <Link href="/livreur/offers" className="flex min-h-12 items-center justify-center rounded-xl border-2 border-link font-semibold text-link hover:bg-brand-soft">
+          Voir les courses disponibles
+        </Link>
+      )}
     </>
   )
 }

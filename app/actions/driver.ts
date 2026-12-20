@@ -35,6 +35,27 @@ export async function registerDriver(input: { vehicleType: string }): Promise<Re
   return {}
 }
 
+const courseId = z.uuid()
+
+/**
+ * Accepte une course prête. Un seul livreur peut gagner : la base refuse les
+ * suivants avec « Course déjà prise ».
+ */
+export async function acceptCourse(orderId: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!courseId.safeParse(orderId).success) return { ok: false, error: 'Course introuvable' }
+  const { supabase, userId } = await currentUser()
+  if (!userId) return { ok: false, error: 'Connectez-vous' }
+
+  const { error } = await supabase.rpc('driver_accept_order', { p_order_id: orderId })
+  if (error) {
+    return { ok: false, error: error.code === BUSINESS_ERROR ? error.message : 'Action impossible pour le moment, réessayez' }
+  }
+  revalidatePath('/livreur', 'layout')
+  revalidatePath(`/orders/${orderId}`)
+  revalidatePath('/boutique/orders')
+  return { ok: true }
+}
+
 /** Passe en ligne (reçoit les courses) ou hors ligne. */
 export async function setOnline(online: boolean): Promise<Result> {
   if (typeof online !== 'boolean') return { error: 'Valeur invalide' }
