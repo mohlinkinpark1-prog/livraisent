@@ -6,7 +6,7 @@ async function AdminHome() {
   await requireRole('admin', '/admin')
   return (
     <>
-      <h1 className="text-2xl font-semibold">Administration</h1>
+      <h1 className="text-3xl font-bold">Administration</h1>
       <p className="text-zinc-600 dark:text-zinc-400">Bientôt ici : boutiques, livreurs et commandes en cours.</p>
     </>
   )

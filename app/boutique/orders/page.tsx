@@ -33,7 +33,7 @@ async function OrdersContent() {
   return (
     <>
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">Commandes</h1>
+        <h1 className="text-3xl font-bold">Commandes</h1>
         <div className="flex items-center gap-3">
           <RefreshButton />
         </div>

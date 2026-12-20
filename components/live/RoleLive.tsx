@@ -93,11 +93,11 @@ export function RoleLive({ role }: { role: Role }) {
         title={connected ? 'Mises à jour en direct' : 'Connexion au direct…'}
         className="inline-flex items-center gap-1.5 text-xs opacity-80"
       >
-        <span aria-hidden className={`h-2 w-2 rounded-full ${connected ? 'animate-pulse bg-emerald-400' : 'bg-white/40'}`} />
+        <span aria-hidden className={`h-2 w-2 rounded-full ${connected ? 'animate-pulse bg-emerald-500' : 'bg-zinc-300'}`} />
         <span className="sr-only sm:not-sr-only">{connected ? 'En direct' : 'Connexion…'}</span>
       </span>
       {toast && (
-        <div className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md" aria-live="assertive">
+        <div className="fixed inset-x-4 bottom-24 z-50 mx-auto max-w-md sm:bottom-6" aria-live="assertive">
           <div className="flex items-center justify-between gap-3 rounded-2xl bg-zinc-900 px-4 py-3 text-white shadow-2xl ring-1 ring-white/10">
             <span className="font-medium">{toast.title}</span>
             <div className="flex items-center gap-2">

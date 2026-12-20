@@ -15,7 +15,7 @@ export function CourseOfferCard({ offer, disabled }: { offer: CourseOffer; disab
   const [pending, startTransition] = useTransition()
 
   return (
-    <article className="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+    <article className="flex flex-col gap-3 card p-5">
       <header className="flex items-baseline justify-between gap-2">
         <p className="text-2xl font-semibold tabular-nums text-link">{formatDzd(offer.driver_amount_dzd)}</p>
         <p className="text-sm text-zinc-500">

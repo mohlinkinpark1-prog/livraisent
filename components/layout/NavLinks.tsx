@@ -1,33 +1,110 @@
 'use client'
 
+import {
+  Bike,
+  LayoutDashboard,
+  type LucideIcon,
+  MapPinned,
+  Package,
+  ReceiptText,
+  Settings,
+  Shield,
+  ShoppingBag,
+  Store,
+} from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCart } from '@/hooks/useCart'
 import type { NavLink } from '@/lib/auth/roles'
 import { cartCount } from '@/lib/cart'
 
-/** Menu de l'espace courant ; le lien de la page ouverte est mis en avant. */
-export function NavLinks({ links }: { links: NavLink[] }) {
+const ICONS: Record<string, LucideIcon> = {
+  '/': Store,
+  '/cart': ShoppingBag,
+  '/boutique': LayoutDashboard,
+  '/boutique/orders': ReceiptText,
+  '/boutique/products': Package,
+  '/boutique/settings': Settings,
+  '/livreur': Bike,
+  '/livreur/offers': MapPinned,
+  '/admin': Shield,
+}
+
+function useActive(links: NavLink[]) {
   const pathname = usePathname()
-  const count = cartCount(useCart())
   // Le lien actif est le plus long préfixe qui correspond (/boutique/products avant /boutique)
-  const active = links
+  return links
     .filter((l) => pathname === l.href || (l.href !== '/' && pathname.startsWith(`${l.href}/`)))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href
+}
+
+function Badge({ count }: { count: number }) {
+  if (count <= 0) return null
+  return (
+    <span className="absolute -top-1 -right-2 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-bold text-accent-fg tabular-nums">
+      {count}
+    </span>
+  )
+}
+
+/** Menu du haut (ordinateur et tablette) : pastilles, la page ouverte en avant. */
+export function NavLinks({ links }: { links: NavLink[] }) {
+  const active = useActive(links)
+  const count = cartCount(useCart())
 
   return (
-    <nav aria-label="Menu principal" className="flex flex-wrap gap-1 text-sm">
-      {links.map((l) => (
-        <Link
-          key={l.href}
-          href={l.href}
-          aria-current={l.href === active ? 'page' : undefined}
-          className={`inline-flex min-h-11 items-center rounded-full px-3 hover:bg-white/10 ${l.href === active ? 'bg-white/20 font-medium' : ''}`}
-        >
-          {l.label}
-          {l.href === '/cart' && count > 0 ? ` (${count})` : ''}
-        </Link>
-      ))}
+    <nav aria-label="Menu principal" className="hidden items-center gap-1 rounded-full bg-black/[0.04] p-1 text-sm sm:flex dark:bg-white/[0.06]">
+      {links.map((l) => {
+        const on = l.href === active
+        return (
+          <Link
+            key={l.href}
+            href={l.href}
+            aria-current={on ? 'page' : undefined}
+            className={`relative inline-flex min-h-10 items-center rounded-full px-4 font-medium transition ${
+              on ? 'bg-brand text-brand-fg shadow-sm' : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white'
+            }`}
+          >
+            {l.label}
+            {l.href === '/cart' && <Badge count={count} />}
+          </Link>
+        )
+      })}
+    </nav>
+  )
+}
+
+/** Barre d'onglets en bas de l'écran sur téléphone, comme une app. */
+export function BottomTabs({ links }: { links: NavLink[] }) {
+  const active = useActive(links)
+  const count = cartCount(useCart())
+  if (links.length < 2) return null
+
+  return (
+    <nav
+      aria-label="Menu"
+      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex justify-around rounded-[1.75rem] bg-white/85 p-1.5 shadow-[var(--shadow-lift)] ring-1 ring-black/5 backdrop-blur-xl sm:hidden dark:bg-zinc-900/85 dark:ring-white/10"
+    >
+      {links.map((l) => {
+        const on = l.href === active
+        const Icon = ICONS[l.href] ?? Store
+        return (
+          <Link
+            key={l.href}
+            href={l.href}
+            aria-current={on ? 'page' : undefined}
+            className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-[1.25rem] text-[11px] font-semibold transition ${
+              on ? 'bg-brand text-brand-fg' : 'text-zinc-500 dark:text-zinc-400'
+            }`}
+          >
+            <span className="relative">
+              <Icon aria-hidden className="h-5 w-5" strokeWidth={on ? 2.4 : 2} />
+              {l.href === '/cart' && <Badge count={count} />}
+            </span>
+            {l.label}
+          </Link>
+        )
+      })}
     </nav>
   )
 }

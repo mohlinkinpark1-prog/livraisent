@@ -12,7 +12,7 @@ const INTENTS: Array<{ value: SignupIntent; title: string; text: string }> = [
 ]
 
 const input =
-  'w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base outline-none focus:border-link dark:border-zinc-700 dark:bg-zinc-900'
+  'w-full border bg-white px-4 py-2 text-base dark:bg-zinc-900'
 
 export function AuthForm({ mode, next, intent = 'client' }: { mode: 'login' | 'signup'; next: string; intent?: SignupIntent }) {
   const [state, action, pending] = useActionState<AuthState, FormData>(
@@ -21,8 +21,11 @@ export function AuthForm({ mode, next, intent = 'client' }: { mode: 'login' | 's
   )
 
   return (
-    <form action={action} className="flex w-full max-w-sm flex-col gap-4">
-      <h1 className="text-2xl font-semibold">{mode === 'login' ? 'Connexion' : 'Créer un compte'}</h1>
+    <form action={action} className="card flex w-full max-w-md flex-col gap-5 p-6 sm:p-8">
+      <div>
+        <h1 className="text-3xl font-bold">{mode === 'login' ? 'Bon retour' : 'Créer un compte'}</h1>
+        <p className="mt-1 text-sm text-zinc-500">{mode === 'login' ? 'Connectez-vous pour continuer.' : 'C’est gratuit et ça prend une minute.'}</p>
+      </div>
       <input type="hidden" name="next" value={next} />
 
       {mode === 'signup' && (
@@ -32,11 +35,11 @@ export function AuthForm({ mode, next, intent = 'client' }: { mode: 'login' | 's
             {INTENTS.map((i) => (
               <label
                 key={i.value}
-                className="flex min-h-20 cursor-pointer flex-col justify-center rounded-xl border-2 border-zinc-200 bg-white p-3 text-center transition has-checked:border-link has-checked:bg-brand-soft has-focus-visible:ring-2 has-focus-visible:ring-link dark:border-zinc-700 dark:bg-zinc-900"
+                className="flex min-h-20 cursor-pointer flex-col justify-center rounded-2xl bg-white p-2 text-center shadow-sm ring-1 ring-black/10 transition has-checked:bg-brand-soft has-checked:ring-2 has-checked:ring-link has-focus-visible:ring-2 has-focus-visible:ring-link dark:bg-zinc-900 dark:ring-white/10"
               >
                 <input type="radio" name="intent" value={i.value} defaultChecked={i.value === intent} className="sr-only" />
-                <span className="font-semibold">{i.title}</span>
-                <span className="text-xs text-zinc-500">{i.text}</span>
+                <span className="text-sm font-semibold sm:text-base">{i.title}</span>
+                <span className="text-[11px] leading-tight text-zinc-500">{i.text}</span>
               </label>
             ))}
           </div>
@@ -85,7 +88,7 @@ export function AuthForm({ mode, next, intent = 'client' }: { mode: 'login' | 's
       <button
         type="submit"
         disabled={pending}
-        className="rounded-lg bg-accent px-4 py-2 font-medium text-accent-fg hover:bg-accent-hover disabled:opacity-60"
+        className="btn-primary"
       >
         {pending ? 'Patientez…' : mode === 'login' ? 'Se connecter' : 'Créer mon compte'}
       </button>

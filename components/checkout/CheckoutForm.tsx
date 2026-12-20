@@ -21,7 +21,7 @@ export function CheckoutForm({ deliveryFeeDzd }: { deliveryFeeDzd: number }) {
     return (
       <div className="flex flex-col items-center gap-4 py-12 text-center">
         <p className="text-lg">Votre panier est vide.</p>
-        <Link href="/" className="rounded-lg bg-accent px-4 py-2 font-medium text-accent-fg hover:bg-accent-hover">
+        <Link href="/" className="btn-primary">
           Voir les boutiques
         </Link>
       </div>
@@ -84,7 +84,7 @@ export function CheckoutForm({ deliveryFeeDzd }: { deliveryFeeDzd: number }) {
             onChange={(e) => setNotes(e.target.value)}
             maxLength={500}
             rows={2}
-            className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base outline-none focus:border-link dark:border-zinc-700 dark:bg-zinc-900"
+            className="border bg-white px-4 py-3 text-base dark:bg-zinc-900"
           />
         </label>
       </section>
@@ -115,7 +115,7 @@ export function CheckoutForm({ deliveryFeeDzd }: { deliveryFeeDzd: number }) {
         type="button"
         onClick={submit}
         disabled={pending}
-        className="rounded-lg bg-accent px-4 py-3 font-medium text-accent-fg hover:bg-accent-hover disabled:opacity-60"
+        className="btn-primary min-h-14 text-lg"
       >
         {pending ? 'Envoi de la commande…' : 'Commander'}
       </button>

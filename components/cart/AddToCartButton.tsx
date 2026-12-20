@@ -32,7 +32,7 @@ export function AddToCartButton({
         onClick={add}
         disabled={disabled}
         aria-label={`Ajouter ${product.name} au panier`}
-        className="rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-accent-fg hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-zinc-300 dark:disabled:bg-zinc-700"
+        className="btn-primary min-h-10 px-4 text-sm disabled:cursor-not-allowed"
       >
         Ajouter
       </button>

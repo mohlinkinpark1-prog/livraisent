@@ -12,8 +12,8 @@ export default function CartPage() {
   if (!cart || cart.lines.length === 0) {
     return (
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
-        <h1 className="text-2xl font-semibold">Votre panier est vide</h1>
-        <Link href="/" className="rounded-lg bg-accent px-4 py-2 font-medium text-accent-fg hover:bg-accent-hover">
+        <h1 className="text-3xl font-bold">Votre panier est vide</h1>
+        <Link href="/" className="btn-primary">
           Voir les boutiques
         </Link>
       </main>
@@ -25,7 +25,7 @@ export default function CartPage() {
       <Link href={`/shops/${cart.shopId}`} className="text-sm text-link underline">
         ← Retour à {cart.shopName}
       </Link>
-      <h1 className="text-2xl font-semibold">Panier · {cart.shopName}</h1>
+      <h1 className="text-3xl font-bold">Panier · {cart.shopName}</h1>
 
       <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
         {cart.lines.map((line) => (
@@ -44,14 +44,14 @@ export default function CartPage() {
       <div className="flex flex-col gap-2 sm:flex-row-reverse">
         <Link
           href="/checkout"
-          className="rounded-lg bg-accent px-4 py-3 text-center font-medium text-accent-fg hover:bg-accent-hover sm:flex-1"
+          className="btn-primary sm:flex-1"
         >
           Commander
         </Link>
         <button
           type="button"
           onClick={() => saveCart(null)}
-          className="rounded-lg border border-zinc-300 px-4 py-3 font-medium hover:border-red-500 hover:text-red-600 dark:border-zinc-700"
+          className="inline-flex min-h-12 items-center justify-center rounded-full px-5 font-semibold text-zinc-600 ring-1 ring-black/10 transition hover:text-red-600 hover:ring-red-300 dark:text-zinc-300 dark:ring-white/15"
         >
           Vider le panier
         </button>

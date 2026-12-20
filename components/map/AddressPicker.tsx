@@ -10,7 +10,7 @@ import type { LatLng } from '@/lib/types'
 export type AddressValue = { address: string; lat: number; lng: number }
 
 const input =
-  'w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base outline-none focus:border-link dark:border-zinc-700 dark:bg-zinc-900'
+  'w-full border bg-white px-4 py-2 text-base dark:bg-zinc-900'
 
 function pointLabel(p: LatLng): string {
   return `Point choisi sur la carte (${p.lat.toFixed(5)}, ${p.lng.toFixed(5)})`
@@ -81,7 +81,7 @@ export function AddressPicker({ value, onChange }: { value: AddressValue | null;
           type="button"
           onClick={useMyPosition}
           disabled={geo.loading}
-          className="shrink-0 rounded-lg border border-zinc-300 px-3 py-2 text-sm font-medium hover:border-link disabled:opacity-60 dark:border-zinc-700"
+          className="btn-ghost min-h-12 shrink-0 text-sm"
         >
           {geo.loading ? 'Localisation…' : 'Ma position'}
         </button>
@@ -95,7 +95,7 @@ export function AddressPicker({ value, onChange }: { value: AddressValue | null;
 
       {searching && query.trim().length >= 3 && <p className="text-sm text-zinc-500">Recherche…</p>}
       {visibleResults.length > 0 && (
-        <ul className="flex flex-col divide-y divide-zinc-200 rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+        <ul className="card flex flex-col divide-y divide-zinc-100 overflow-hidden dark:divide-zinc-800">
           {visibleResults.map((place) => (
             <li key={`${place.label}-${place.lat}-${place.lng}`}>
               <button type="button" onClick={() => choose(place)} className="w-full px-3 py-2 text-left text-sm hover:bg-zinc-50 dark:hover:bg-zinc-900">

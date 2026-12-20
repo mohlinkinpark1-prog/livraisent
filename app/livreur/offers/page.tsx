@@ -15,7 +15,7 @@ async function OffersContent() {
   if (!driver?.is_online) {
     return (
       <>
-        <h1 className="text-2xl font-semibold">Courses disponibles</h1>
+        <h1 className="text-3xl font-bold">Courses disponibles</h1>
         <p className="text-zinc-600 dark:text-zinc-400">Vous êtes hors ligne : passez en ligne pour voir les courses.</p>
         <Link href="/livreur" className="text-link underline">
           Aller à mon espace
@@ -30,7 +30,7 @@ async function OffersContent() {
   return (
     <>
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">Courses disponibles</h1>
+        <h1 className="text-3xl font-bold">Courses disponibles</h1>
         <RefreshButton />
       </header>
       {current && (

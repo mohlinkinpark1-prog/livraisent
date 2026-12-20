@@ -15,7 +15,7 @@ async function SettingsContent() {
   return (
     <>
       <header className="flex flex-col gap-3">
-        <h1 className="text-2xl font-semibold">Réglages de la boutique</h1>
+        <h1 className="text-3xl font-bold">Réglages de la boutique</h1>
       </header>
       {shop.is_active && <OpenToggle isOpen={shop.is_open} />}
       <ShopDetailsForm shop={shop} />

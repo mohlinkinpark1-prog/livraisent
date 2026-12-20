@@ -16,7 +16,7 @@ async function BoutiqueHome() {
     return (
       <>
         <header>
-          <h1 className="text-2xl font-semibold">Ouvrir ma boutique</h1>
+          <h1 className="text-3xl font-bold">Ouvrir ma boutique</h1>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             Vendez vos produits aux clients du quartier : ils commandent, un livreur vient chercher la commande et vous remet
             l’argent en espèces.
@@ -36,7 +36,7 @@ async function BoutiqueHome() {
   return (
     <>
       <header className="flex flex-col gap-3">
-        <h1 className="text-2xl font-semibold">{shop.name}</h1>
+        <h1 className="text-3xl font-bold">{shop.name}</h1>
       </header>
       {!shop.is_active && (
         <p role="alert" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-300">

@@ -84,8 +84,8 @@ export function DriverCourse({ course, driverId, vehicle, initialPosition }: Pro
 
   if (course.status === 'delivered') {
     return (
-      <section className="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-        <h1 className="text-2xl font-semibold">Course livrée</h1>
+      <section className="flex flex-col gap-3 card p-5">
+        <h1 className="text-3xl font-bold">Course livrée</h1>
         <p>
           Remettez {formatDzd(course.shop_amount_dzd)} à {course.shop?.name ?? 'la boutique'}. Votre part :{' '}
           <strong>{formatDzd(course.driver_amount_dzd)}</strong>.
@@ -100,7 +100,7 @@ export function DriverCourse({ course, driverId, vehicle, initialPosition }: Pro
   return (
     <>
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{course.status === 'assigned' ? 'Récupérer la commande' : 'Livrer le client'}</h1>
+        <h1 className="text-3xl font-bold">{course.status === 'assigned' ? 'Récupérer la commande' : 'Livrer le client'}</h1>
         <p className="text-sm text-zinc-500">
           Étape {course.status === 'assigned' ? '1' : '2'} sur 2
           {route && ` · ${formatKm(route.distanceMeters / 1000)} · environ ${formatDuration(route.durationSeconds)}`}
@@ -120,7 +120,7 @@ export function DriverCourse({ course, driverId, vehicle, initialPosition }: Pro
 
       <MapView center={position ?? target} markers={markers} route={route?.geometry ?? null} className="h-72 sm:h-96" />
 
-      <section className="flex flex-col gap-1 rounded-xl border border-zinc-200 bg-white p-4 text-sm dark:border-zinc-800 dark:bg-zinc-900">
+      <section className="card flex flex-col gap-1 p-5 text-sm">
         {course.status === 'assigned' ? (
           <>
             <p className="font-medium">{course.shop?.name}</p>
@@ -197,7 +197,7 @@ function DeliveryForm({ orderId, total, onDone }: { orderId: string; total: numb
 
   return (
     <form
-      className="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
+      className="flex flex-col gap-3 card p-5"
       onSubmit={(e) => {
         e.preventDefault()
         setError(null)

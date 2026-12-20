@@ -14,7 +14,7 @@ async function Form({ searchParams }: Props) {
   // Au moment de commander, on peut aussi continuer sans compte
   if (!path.startsWith('/checkout')) return <AuthForm mode="login" next={path} />
   return (
-    <div className="flex w-full max-w-sm flex-col items-center gap-6">
+    <div className="flex w-full max-w-md flex-col items-center gap-6">
       <GuestForm next={path} />
       <p className="text-sm text-zinc-500">ou connectez-vous</p>
       <AuthForm mode="login" next={path} />

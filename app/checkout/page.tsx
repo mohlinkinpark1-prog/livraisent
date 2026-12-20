@@ -13,7 +13,7 @@ async function Checkout() {
 export default function CheckoutPage() {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 p-4 sm:p-8">
-      <h1 className="text-2xl font-semibold">Commander</h1>
+      <h1 className="text-3xl font-bold">Commander</h1>
       <Suspense fallback={<p className="text-zinc-500">Chargement…</p>}>
         <Checkout />
       </Suspense>

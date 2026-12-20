@@ -87,13 +87,13 @@ export function EnableNotifications({ reason }: { reason: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+    <div className="flex flex-col gap-2 card p-5">
       <p className="text-sm">{reason}</p>
       <button
         type="button"
         onClick={enable}
         disabled={state === 'working'}
-        className="min-h-11 rounded-lg border-2 border-link px-4 font-medium text-link hover:bg-brand-soft disabled:opacity-60"
+        className="btn-ghost"
       >
         {state === 'working' ? 'Activation…' : 'Activer les notifications'}
       </button>

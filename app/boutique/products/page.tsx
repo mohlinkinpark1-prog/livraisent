@@ -16,7 +16,7 @@ async function ProductsContent() {
   return (
     <>
       <header className="flex flex-col gap-3">
-        <h1 className="text-2xl font-semibold">Mes produits</h1>
+        <h1 className="text-3xl font-bold">Mes produits</h1>
       </header>
       <section aria-labelledby="ajout" className="flex flex-col gap-2 rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
         <h2 id="ajout" className="font-medium">

@@ -25,7 +25,7 @@ async function OrderContent({ params }: Props) {
     <>
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-semibold">Commande {shopName ? `chez ${shopName}` : ''}</h1>
+          <h1 className="text-3xl font-bold">Commande {shopName ? `chez ${shopName}` : ''}</h1>
           <p className="text-sm text-zinc-500">
             Passée le{' '}
             {new Date(order.created_at).toLocaleString('fr-DZ', {
