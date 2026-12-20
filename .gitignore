@@ -42,3 +42,6 @@ next-env.d.ts
 
 # exemple de variables (versionnÃ©)
 !.env.example
+
+# worker MapLibre copié depuis node_modules (scripts/copy-maplibre-worker.mjs)
+/public/maplibre/

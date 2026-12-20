@@ -56,8 +56,9 @@ vi.mock('maplibre-gl', () => {
     }
   }
   class NavigationControl {}
-  return { Map, Marker, Popup, NavigationControl }
+  return { Map, Marker, Popup, NavigationControl, setWorkerUrl, getVersion: () => '6.23.0' }
 })
+const setWorkerUrl = vi.hoisted(() => vi.fn())
 
 const { MapView } = await import('@/components/map/MapView')
 
@@ -85,6 +86,12 @@ describe('MapView', () => {
     expect(maps[0].options.style).toContain('api.maptiler.com')
     maps[0].handlers.click({ lngLat: { lat: 36.7, lng: 3.1 } })
     expect(onMapClick).toHaveBeenCalledWith({ lat: 36.7, lng: 3.1 })
+  })
+
+  it('charge le worker MapLibre depuis /maplibre avant de créer la carte (Turbopack ne le sert pas)', async () => {
+    render(<MapView center={{ lat: 36.75, lng: 3.06 }} markers={[]} />)
+    await waitFor(() => expect(maps).toHaveLength(1))
+    expect(setWorkerUrl).toHaveBeenCalledWith('/maplibre/maplibre-gl-worker.mjs?v=6.23.0')
   })
 
   it('libère la carte au démontage', async () => {

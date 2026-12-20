@@ -47,6 +47,10 @@ export function MapView({ center, markers, route = null, onMapClick, zoom = 13, 
       }
       const lib = await import('maplibre-gl')
       if (cancelled || !container.current) return
+      // MapLibre 6 cherche son worker à côté de son propre fichier, que Turbopack
+      // ne sert pas : sans ça le fond s'affiche mais aucune tuile. Le fichier est
+      // copié dans public/maplibre par scripts/copy-maplibre-worker.mjs.
+      lib.setWorkerUrl(`/maplibre/maplibre-gl-worker.mjs?v=${lib.getVersion()}`)
       libRef.current = lib
       map = new lib.Map({
         container: container.current,
