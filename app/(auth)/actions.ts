@@ -3,7 +3,7 @@
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { postLoginPath } from '@/lib/auth/roles'
-import { parseSignIn, parseSignUp, safeNextPath } from '@/lib/auth/validation'
+import { parseSignIn, parseSignUp, safeNextPath, signupDestination } from '@/lib/auth/validation'
 import type { Role } from '@/lib/types'
 import { createServerSupabase } from '@/lib/supabase/server'
 
@@ -31,13 +31,18 @@ export async function signIn(_prev: AuthState, form: FormData): Promise<AuthStat
 
   // Chaque rôle arrive dans son espace (une boutique sur son tableau de bord…)
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', data.user.id).maybeSingle<{ role: Role }>()
-  redirect(postLoginPath(profile?.role ?? 'client', safeNextPath(form.get('next'))))
+  const role = profile?.role ?? 'client'
+  const next = safeNextPath(form.get('next'))
+  // Inscrit comme futur livreur / boutique mais pas encore fini : on l'y ramène
+  if (role === 'client' && next === '/') redirect(signupDestination(data.user.user_metadata?.signup_intent, '/'))
+  redirect(postLoginPath(role, next))
 }
 
 export async function signUp(_prev: AuthState, form: FormData): Promise<AuthState> {
   const parsed = parseSignUp(form)
   if (!parsed.ok) return { error: parsed.error }
-  const { email, password, full_name, phone } = parsed.data
+  const { email, password, full_name, phone, intent } = parsed.data
+  const destination = signupDestination(intent, safeNextPath(form.get('next')))
 
   const origin = (await headers()).get('origin') ?? ''
   const supabase = await createServerSupabase()
@@ -45,8 +50,9 @@ export async function signUp(_prev: AuthState, form: FormData): Promise<AuthStat
     email,
     password,
     options: {
-      data: { full_name, phone }, // le rôle n'est jamais envoyé : il vaut toujours client
-      emailRedirectTo: `${origin}/auth/callback?next=/`,
+      // le rôle n'est jamais envoyé : il vaut client jusqu'à l'inscription livreur / boutique
+      data: { full_name, phone, signup_intent: intent },
+      emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(destination)}`,
     },
   })
   if (error) return { error: authMessage(error.code) }
@@ -54,7 +60,7 @@ export async function signUp(_prev: AuthState, form: FormData): Promise<AuthStat
   if (!data.session) {
     return { info: 'Compte créé. Ouvrez le lien reçu par email pour l’activer.' }
   }
-  redirect('/')
+  redirect(destination)
 }
 
 export async function signOut(): Promise<void> {

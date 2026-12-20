@@ -13,7 +13,13 @@ const signInSchema = z.object({
   password: z.string().min(1, { error: 'Mot de passe obligatoire' }),
 })
 
+/** Ce que la personne veut faire en s'inscrivant. Ce n'est PAS le rôle : il
+ * reste « client » jusqu'à l'inscription livreur ou boutique (fonctions en base). */
+export const SIGNUP_INTENTS = ['client', 'livreur', 'boutique'] as const
+export type SignupIntent = (typeof SIGNUP_INTENTS)[number]
+
 const signUpSchema = z.object({
+  intent: z.enum(SIGNUP_INTENTS).catch('client'),
   email,
   password: z.string().min(8, { error: 'Le mot de passe doit contenir au moins 8 caractères' }),
   full_name: z.string().trim().min(1, { error: 'Le nom est obligatoire' }).max(120),
@@ -44,11 +50,19 @@ export function parseSignIn(form: FormData): Parsed<SignInInput> {
 
 export function parseSignUp(form: FormData): Parsed<SignUpInput> {
   return parse(signUpSchema, {
+    intent: field(form, 'intent'),
     email: field(form, 'email'),
     password: field(form, 'password'),
     full_name: field(form, 'full_name'),
     phone: field(form, 'phone'),
   })
+}
+
+/** Après l'inscription : un futur livreur ou une future boutique va finir son inscription. */
+export function signupDestination(intent: unknown, next: string): string {
+  if (intent === 'livreur') return '/livreur'
+  if (intent === 'boutique') return '/boutique'
+  return next
 }
 
 /** N'accepte que des chemins internes, pour éviter les redirections vers un autre site. */

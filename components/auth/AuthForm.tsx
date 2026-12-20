@@ -3,11 +3,18 @@
 import Link from 'next/link'
 import { useActionState } from 'react'
 import { signIn, signUp, type AuthState } from '@/app/(auth)/actions'
+import type { SignupIntent } from '@/lib/auth/validation'
+
+const INTENTS: Array<{ value: SignupIntent; title: string; text: string }> = [
+  { value: 'client', title: 'Commander', text: 'Je fais mes courses' },
+  { value: 'livreur', title: 'Livrer', text: 'Je gagne de l’argent' },
+  { value: 'boutique', title: 'Vendre', text: 'J’ai une boutique' },
+]
 
 const input =
   'w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base outline-none focus:border-link dark:border-zinc-700 dark:bg-zinc-900'
 
-export function AuthForm({ mode, next }: { mode: 'login' | 'signup'; next: string }) {
+export function AuthForm({ mode, next, intent = 'client' }: { mode: 'login' | 'signup'; next: string; intent?: SignupIntent }) {
   const [state, action, pending] = useActionState<AuthState, FormData>(
     mode === 'login' ? signIn : signUp,
     undefined,
@@ -17,6 +24,24 @@ export function AuthForm({ mode, next }: { mode: 'login' | 'signup'; next: strin
     <form action={action} className="flex w-full max-w-sm flex-col gap-4">
       <h1 className="text-2xl font-semibold">{mode === 'login' ? 'Connexion' : 'Créer un compte'}</h1>
       <input type="hidden" name="next" value={next} />
+
+      {mode === 'signup' && (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 text-sm font-medium">Je veux…</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {INTENTS.map((i) => (
+              <label
+                key={i.value}
+                className="flex min-h-20 cursor-pointer flex-col justify-center rounded-xl border-2 border-zinc-200 bg-white p-3 text-center transition has-checked:border-link has-checked:bg-brand-soft has-focus-visible:ring-2 has-focus-visible:ring-link dark:border-zinc-700 dark:bg-zinc-900"
+              >
+                <input type="radio" name="intent" value={i.value} defaultChecked={i.value === intent} className="sr-only" />
+                <span className="font-semibold">{i.title}</span>
+                <span className="text-xs text-zinc-500">{i.text}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
 
       {mode === 'signup' && (
         <label className="flex flex-col gap-1 text-sm">

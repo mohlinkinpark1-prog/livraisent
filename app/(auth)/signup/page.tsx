@@ -1,15 +1,16 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { AuthForm } from '@/components/auth/AuthForm'
-import { safeNextPath } from '@/lib/auth/validation'
+import { safeNextPath, SIGNUP_INTENTS, type SignupIntent } from '@/lib/auth/validation'
 
 export const metadata: Metadata = { title: 'Inscription · Livraisent' }
 
-type Props = { searchParams: Promise<{ next?: string }> }
+type Props = { searchParams: Promise<{ next?: string; as?: string }> }
 
 async function Form({ searchParams }: Props) {
-  const { next } = await searchParams
-  return <AuthForm mode="signup" next={safeNextPath(next)} />
+  const { next, as } = await searchParams
+  const intent = (SIGNUP_INTENTS as readonly string[]).includes(as ?? '') ? (as as SignupIntent) : 'client'
+  return <AuthForm mode="signup" next={safeNextPath(next)} intent={intent} />
 }
 
 export default function Page({ searchParams }: Props) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseSignIn, parseSignUp, safeNextPath } from '@/lib/auth/validation'
+import { parseSignIn, parseSignUp, safeNextPath, signupDestination } from '@/lib/auth/validation'
 
 describe('safeNextPath', () => {
   it('garde un chemin interne', () => {
@@ -22,7 +22,18 @@ describe('parseSignUp', () => {
 
   it('accepte une inscription valide et normalise le téléphone', () => {
     const r = parseSignUp(form({ email: 'Karim@Test.dz ', password: 'motdepasse1', full_name: ' Karim ', phone: '0555 12 34 56' }))
-    expect(r).toEqual({ ok: true, data: { email: 'karim@test.dz', password: 'motdepasse1', full_name: 'Karim', phone: '0555123456' } })
+    expect(r).toEqual({ ok: true, data: { intent: 'client', email: 'karim@test.dz', password: 'motdepasse1', full_name: 'Karim', phone: '0555123456' } })
+  })
+  it('choix livreur ou boutique ; une valeur inconnue (ex. admin) devient client', () => {
+    const base = { email: 'a@b.dz', password: 'motdepasse1', full_name: 'A', phone: '' }
+    expect(parseSignUp(form({ ...base, intent: 'livreur' })).ok && (parseSignUp(form({ ...base, intent: 'livreur' })) as { data: { intent: string } }).data.intent).toBe('livreur')
+    const admin = parseSignUp(form({ ...base, intent: 'admin' }))
+    expect(admin.ok && admin.data.intent).toBe('client')
+  })
+  it('après inscription, chacun va au bon endroit', () => {
+    expect(signupDestination('livreur', '/')).toBe('/livreur')
+    expect(signupDestination('boutique', '/')).toBe('/boutique')
+    expect(signupDestination('client', '/cart')).toBe('/cart')
   })
   it('le téléphone est facultatif', () => {
     const r = parseSignUp(form({ email: 'a@b.dz', password: 'motdepasse1', full_name: 'A', phone: '' }))
