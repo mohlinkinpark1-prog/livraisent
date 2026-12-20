@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { queueKey, startPositionSender, type PositionSource } from '@/lib/geo/position-sender'
-import type { LatLng } from '@/lib/types'
+import type { Fix as LatLng } from '@/lib/geo/position-sender'
 
 const upsert = vi.fn()
 const supabase = { from: vi.fn(() => ({ upsert })) }
@@ -43,7 +43,7 @@ describe('envoi de la position pendant la course', () => {
     await vi.advanceTimersByTimeAsync(0)
     expect(supabase.from).toHaveBeenCalledWith('order_tracking')
     expect(upsert).toHaveBeenCalledWith(
-      { order_id: 'o1', driver_id: 'd1', lat: 36.75, lng: 3.05, updated_at: '2026-12-20T12:00:00.000Z' },
+      { order_id: 'o1', driver_id: 'd1', lat: 36.75, lng: 3.05, updated_at: '2026-12-20T12:00:00.000Z', accuracy_m: null },
       { onConflict: 'order_id' },
     )
     stop()
@@ -61,6 +61,15 @@ describe('envoi de la position pendant la course', () => {
     await vi.advanceTimersByTimeAsync(0)
     expect(upsert).toHaveBeenCalledTimes(2)
     expect(upsert.mock.calls[1][0]).toMatchObject({ lat: 3, lng: 3 })
+    stop()
+  })
+
+  it('envoie aussi la précision (arrondie)', async () => {
+    const s = fakeSource()
+    const stop = start(s.source)
+    s.emit({ lat: 35.72, lng: -0.66, accuracy: 42_312.4 })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(upsert.mock.calls[0][0]).toMatchObject({ lat: 35.72, accuracy_m: 42_312 })
     stop()
   })
 

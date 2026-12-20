@@ -7,8 +7,9 @@ import { confirmDelivery, markPickedUp } from '@/app/actions/driver'
 import { MapView } from '@/components/map/MapView'
 import { errorBox, inputClass, primaryButton } from '@/components/shop/boutique-ui'
 import { useWakeLock } from '@/hooks/useWakeLock'
+import { formatAccuracy, isApproximate } from '@/lib/geo/accuracy'
 import { formatKm } from '@/lib/geo/distance'
-import { browserPositionSource, startPositionSender, type PositionSource } from '@/lib/geo/position-sender'
+import { browserPositionSource, startPositionSender, type Fix, type PositionSource } from '@/lib/geo/position-sender'
 import { formatDuration, getRoute, profileForVehicle, type RouteResult } from '@/lib/geo/route'
 import { formatDzd } from '@/lib/money'
 import type { Course } from '@/lib/queries/courses'
@@ -20,14 +21,14 @@ function mapsLink(to: LatLng): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${to.lat},${to.lng}&travelmode=driving`
 }
 
-type Props = { course: Course; driverId: string; vehicle: string; initialPosition: LatLng | null }
+type Props = { course: Course; driverId: string; vehicle: string; initialPosition: Fix | null }
 
 /** Écran de course du livreur : carte, itinéraire, récupération, livraison avec code. */
 export function DriverCourse({ course, driverId, vehicle, initialPosition }: Props) {
   const router = useRouter()
   const active = course.status === 'assigned' || course.status === 'picked_up'
-  const [position, setPosition] = useState<LatLng | null>(initialPosition)
-  const positionRef = useRef(position)
+  const [position, setPosition] = useState<Fix | null>(initialPosition)
+  const positionRef = useRef<LatLng | null>(position)
   const [gpsError, setGpsError] = useState<string | null>(null)
   const [route, setRoute] = useState<RouteResult | null>(null)
   const screenOn = useWakeLock(active)
@@ -77,7 +78,10 @@ export function DriverCourse({ course, driverId, vehicle, initialPosition }: Pro
   const markers = useMemo(() => {
     const list = [{ ...client, label: `Client : ${course.delivery_address}`, color: '#1d4ed8' }]
     if (shop) list.push({ ...shop, label: `Boutique : ${course.shop?.name ?? ''}`, color: '#15803d' })
-    if (position) list.push({ ...position, label: 'Vous', color: '#ea580c' })
+    if (position) {
+      const label = isApproximate(position.accuracy) ? 'Vous (position approximative)' : 'Vous'
+      list.push({ lat: position.lat, lng: position.lng, label, color: '#ea580c' })
+    }
     return list
     // eslint-disable-next-line react-hooks/exhaustive-deps -- shop et client viennent de la course, stable
   }, [position, course.id])
@@ -110,6 +114,12 @@ export function DriverCourse({ course, driverId, vehicle, initialPosition }: Pro
       {active && !screenOn && (
         <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
           Gardez l’écran allumé et cette page ouverte : sinon votre position n’est plus envoyée.
+        </p>
+      )}
+      {position && isApproximate(position.accuracy) && (
+        <p role="note" className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+          Position approximative ({formatAccuracy(position.accuracy!)}) : cet appareil n’a pas de GPS et se situe par sa
+          connexion internet. Faites la course avec votre téléphone, GPS activé, pour que le client vous voie au bon endroit.
         </p>
       )}
       {gpsError && (

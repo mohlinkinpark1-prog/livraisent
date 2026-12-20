@@ -13,7 +13,7 @@ export type LiveOrder = {
   cancel_reason: string | null
 }
 
-export type DriverPosition = { lat: number; lng: number; updatedAt: string }
+export type DriverPosition = { lat: number; lng: number; updatedAt: string; accuracyM?: number | null }
 
 /**
  * Commande en direct : s'abonne (Supabase Realtime, filtré par la RLS de la
@@ -43,9 +43,14 @@ export function useOrderLive<T extends LiveOrder>(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'order_tracking', filter: `order_id=eq.${orderId}` },
         (payload) => {
-          const row = payload.new as { lat?: number; lng?: number; updated_at?: string }
+          const row = payload.new as { lat?: number; lng?: number; updated_at?: string; accuracy_m?: number | null }
           if (typeof row?.lat === 'number' && typeof row?.lng === 'number') {
-            setDriverPosition({ lat: row.lat, lng: row.lng, updatedAt: row.updated_at ?? new Date().toISOString() })
+            setDriverPosition({
+              lat: row.lat,
+              lng: row.lng,
+              updatedAt: row.updated_at ?? new Date().toISOString(),
+              accuracyM: row.accuracy_m ?? null,
+            })
           }
         },
       )

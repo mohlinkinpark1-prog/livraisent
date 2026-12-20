@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { accuracyToStore } from '@/lib/geo/accuracy'
 import { createBrowserClient } from '@/lib/supabase/client'
 
 export const HEARTBEAT_MS = 30_000
@@ -12,7 +13,7 @@ type Deps = {
 
 /**
  * Tant que le livreur est en ligne, envoie sa position toutes les 30 s
- * (driver_profiles.current_lat/lng/last_seen_at, RLS : sa propre ligne).
+ * (driver_profiles.current_lat/lng/accuracy_m/last_seen_at, RLS : sa propre ligne).
  * Une position impossible à lire ou un envoi raté ne coupe pas le heartbeat :
  * le livreur reste en ligne et on réessaie au tick suivant.
  * Retourne stop().
@@ -34,6 +35,7 @@ export function startHeartbeat(driverId: string, deps: Deps = {}): () => void {
             .update({
               current_lat: pos.coords.latitude,
               current_lng: pos.coords.longitude,
+              accuracy_m: accuracyToStore(pos.coords.accuracy),
               last_seen_at: new Date().toISOString(),
             })
             .eq('id', driverId)

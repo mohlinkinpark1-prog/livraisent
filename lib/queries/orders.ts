@@ -45,7 +45,7 @@ export async function getOrderDetail(
   shopName: string | null
   shop: { name: string; lat: number; lng: number } | null
   deliveryCode: string | null
-  tracking: { lat: number; lng: number; updatedAt: string } | null
+  tracking: { lat: number; lng: number; updatedAt: string; accuracyM: number | null } | null
 } | null> {
   if (!UUID.test(orderId)) return null
 
@@ -68,9 +68,9 @@ export async function getOrderDetail(
     order.driver_id
       ? supabase
           .from('order_tracking')
-          .select('lat, lng, updated_at')
+          .select('lat, lng, updated_at, accuracy_m')
           .eq('order_id', orderId)
-          .maybeSingle<{ lat: number; lng: number; updated_at: string }>()
+          .maybeSingle<{ lat: number; lng: number; updated_at: string; accuracy_m: number | null }>()
       : Promise.resolve({ data: null }),
   ])
 
@@ -80,6 +80,11 @@ export async function getOrderDetail(
     shopName: shopRes.data?.name ?? null,
     shop: shopRes.data ?? null,
     deliveryCode: codeRes.data?.code ?? null,
-    tracking: trackRes.data ? { lat: trackRes.data.lat, lng: trackRes.data.lng, updatedAt: trackRes.data.updated_at } : null,
+    tracking: trackRes.data ? {
+          lat: trackRes.data.lat,
+          lng: trackRes.data.lng,
+          updatedAt: trackRes.data.updated_at,
+          accuracyM: trackRes.data.accuracy_m ?? null,
+        } : null,
   }
 }

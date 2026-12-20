@@ -15,7 +15,7 @@ async function CourseContent({ params }: Props) {
   const [driver, course] = await Promise.all([getMyDriver(supabase, profile.id), getDriverCourse(supabase, orderId, profile.id)])
   if (!driver || !course) notFound()
 
-  const position = driver.current_lat !== null && driver.current_lng !== null ? { lat: driver.current_lat, lng: driver.current_lng } : null
+  const position = driver.current_lat !== null && driver.current_lng !== null ? { lat: driver.current_lat, lng: driver.current_lng, accuracy: driver.accuracy_m ?? undefined } : null
   return <DriverCourse course={course} driverId={profile.id} vehicle={driver.vehicle_type} initialPosition={position} />
 }
 

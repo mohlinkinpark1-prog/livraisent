@@ -51,7 +51,7 @@ describe('useOrderLive', () => {
   it('suit la position du livreur', () => {
     const { result } = renderHook(() => useOrderLive('o1', initial))
     emit('order_tracking', { order_id: 'o1', lat: 36.7, lng: 3.1, updated_at: '2026-12-20T12:00:00Z' })
-    expect(result.current.driverPosition).toEqual({ lat: 36.7, lng: 3.1, updatedAt: '2026-12-20T12:00:00Z' })
+    expect(result.current.driverPosition).toEqual({ lat: 36.7, lng: 3.1, updatedAt: '2026-12-20T12:00:00Z', accuracyM: null })
   })
 
   it('se désabonne au démontage', () => {
@@ -81,6 +81,22 @@ describe('fraîcheur de la position', () => {
       />,
     )
     expect(screen.getByText(/Position il y a .* min/)).toBeTruthy()
+    vi.useRealTimers()
+  })
+
+  it('signale une position approximative (PC sans GPS) et ne donne pas d’heure d’arrivée', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(now)
+    render(
+      <DeliveryTracker
+        status="assigned"
+        shop={{ lat: 35.09, lng: -1.84, name: 'A' }}
+        destination={{ lat: 35.08, lng: -1.8 }}
+        driverPosition={{ lat: 35.72, lng: -0.66, updatedAt: '2026-12-20T12:09:30Z', accuracyM: 40_000 }}
+      />,
+    )
+    expect(screen.getByText('Position approximative du livreur (à 40 km près)')).toBeTruthy()
+    expect(screen.queryByText(/Arrivée/)).toBeNull()
     vi.useRealTimers()
   })
 })

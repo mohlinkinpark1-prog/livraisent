@@ -9,6 +9,19 @@ type State = 'loading' | 'off' | 'on' | 'denied' | 'working'
 
 const noSubscribe = () => () => {}
 
+/** Brave bloque le service push de Google tant que l'option n'est pas activée. */
+export const BRAVE_PUSH_HELP =
+  'Sur Brave, ouvrez brave://settings/privacy, activez « Utiliser les services Google pour la messagerie push », relancez Brave puis réessayez.'
+
+export async function isBrave(nav: Navigator = navigator): Promise<boolean> {
+  const brave = (nav as Navigator & { brave?: { isBrave?: () => Promise<boolean> } }).brave
+  try {
+    return typeof brave?.isBrave === 'function' ? await brave.isBrave() : false
+  } catch {
+    return false
+  }
+}
+
 function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
   const padded = (base64 + '='.repeat((4 - (base64.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/')
   const raw = atob(padded)
@@ -81,7 +94,7 @@ export function EnableNotifications({ reason }: { reason: string }) {
       if (!res.ok) throw new Error()
       setState('on')
     } catch {
-      setError('Impossible d’activer les notifications sur cet appareil, réessayez.')
+      setError((await isBrave()) ? BRAVE_PUSH_HELP : 'Impossible d’activer les notifications sur cet appareil, réessayez.')
       setState('off')
     }
   }

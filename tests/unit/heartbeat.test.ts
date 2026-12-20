@@ -38,6 +38,7 @@ describe('heartbeat du livreur', () => {
       current_lat: 36.75,
       current_lng: 3.05,
       last_seen_at: '2026-12-20T12:00:30.000Z',
+      accuracy_m: null,
     })
     expect(eq).toHaveBeenCalledWith('id', 'd1')
     stop()

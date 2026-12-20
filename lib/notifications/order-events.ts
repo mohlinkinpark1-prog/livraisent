@@ -1,4 +1,5 @@
 import 'server-only'
+import { isApproximate } from '@/lib/geo/accuracy'
 import { distanceKm } from '@/lib/geo/distance'
 import { formatDzd } from '@/lib/money'
 import { sendPushToUsers, type PushPayload } from '@/lib/notifications/send'
@@ -84,13 +85,20 @@ export async function notifyOrderEvent(event: OrderEvent, orderId: string): Prom
       const since = new Date(Date.now() - DRIVER_SEEN_MS).toISOString()
       const { data: drivers } = await admin
         .from('driver_profiles')
-        .select('id, current_lat, current_lng')
+        .select('id, current_lat, current_lng, accuracy_m')
         .eq('is_online', true)
         .eq('is_active', true)
         .gte('last_seen_at', since)
       const shop = order.shop
-      driverIds = ((drivers ?? []) as Array<{ id: string; current_lat: number | null; current_lng: number | null }>)
-        .filter((d) => d.current_lat === null || d.current_lng === null || distanceKm(shop, { lat: d.current_lat, lng: d.current_lng }) <= DRIVER_RADIUS_KM)
+      // Position inconnue ou approximative (PC sans GPS) : on prévient quand même le livreur
+      driverIds = ((drivers ?? []) as Array<{ id: string; current_lat: number | null; current_lng: number | null; accuracy_m?: number | null }>)
+        .filter(
+          (d) =>
+            d.current_lat === null ||
+            d.current_lng === null ||
+            isApproximate(d.accuracy_m) ||
+            distanceKm(shop, { lat: d.current_lat, lng: d.current_lng }) <= DRIVER_RADIUS_KM,
+        )
         .map((d) => d.id)
     }
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { MapView } from '@/components/map/MapView'
+import { formatAccuracy, isApproximate } from '@/lib/geo/accuracy'
 import type { DriverPosition } from '@/hooks/useOrderLive'
 import { formatDuration, getRoute, type RouteResult } from '@/lib/geo/route'
 import type { LatLng, OrderStatus } from '@/lib/types'
@@ -69,11 +70,15 @@ export function DeliveryTracker({ status, shop, destination, driverPosition }: P
   const markers = useMemo(() => {
     const list = [{ ...destination, label: 'Adresse de livraison', color: '#1d4ed8' }]
     if (shop) list.push({ lat: shop.lat, lng: shop.lng, label: shop.name, color: '#15803d' })
-    if (driverPosition && onTheWay) list.push({ lat: driverPosition.lat, lng: driverPosition.lng, label: 'Livreur', color: '#ea580c' })
+    if (driverPosition && onTheWay) {
+      const label = isApproximate(driverPosition.accuracyM) ? 'Livreur (position approximative)' : 'Livreur'
+      list.push({ lat: driverPosition.lat, lng: driverPosition.lng, label, color: '#ea580c' })
+    }
     return list
   }, [destination, shop, driverPosition, onTheWay])
 
   const fresh = driverPosition ? freshness(driverPosition.updatedAt, now) : null
+  const approximate = isApproximate(driverPosition?.accuracyM)
 
   return (
     <div className="flex flex-col gap-2">
@@ -92,7 +97,12 @@ export function DeliveryTracker({ status, shop, destination, driverPosition }: P
           ) : (
             <span className="text-zinc-500">En attente de la position du livreur…</span>
           )}
-          {route && fresh?.live && (
+          {approximate && driverPosition?.accuracyM && (
+            <span role="note" className="rounded-full bg-amber-100 px-3 py-1 text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+              Position approximative du livreur ({formatAccuracy(driverPosition.accuracyM)})
+            </span>
+          )}
+          {route && fresh?.live && !approximate && (
             <span>
               {status === 'assigned' ? 'Arrivée à la boutique' : 'Arrivée chez vous'} dans environ{' '}
               <strong>{formatDuration(route.durationSeconds)}</strong>
@@ -103,7 +113,7 @@ export function DeliveryTracker({ status, shop, destination, driverPosition }: P
       <MapView
         center={driverPosition && onTheWay ? driverPosition : destination}
         markers={markers}
-        route={onTheWay && fresh?.live ? (route?.geometry ?? null) : null}
+        route={onTheWay && fresh?.live && !approximate ? (route?.geometry ?? null) : null}
         className="h-64 sm:h-80"
       />
     </div>

@@ -1,16 +1,20 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createBrowserClient } from '@/lib/supabase/client'
+import { accuracyToStore } from '@/lib/geo/accuracy'
 import type { LatLng } from '@/lib/types'
+
+/** Position avec sa précision en mètres (absente si inconnue). */
+export type Fix = LatLng & { accuracy?: number }
 
 /**
  * Source de positions : dans le navigateur, watchPosition ; dans l'app
  * Android (tâche 18), le plugin de géolocalisation en arrière-plan.
  */
 export type PositionSource = {
-  watch(cb: (p: LatLng) => void, onError: (e: string) => void): () => void
+  watch(cb: (p: Fix) => void, onError: (e: string) => void): () => void
 }
 
-type QueuedPosition = LatLng & { at: string }
+type QueuedPosition = Fix & { at: string }
 
 export const SEND_EVERY_MS = 5_000
 const MAX_QUEUE = 200
@@ -27,7 +31,7 @@ export function browserPositionSource(): PositionSource {
         return () => {}
       }
       const id = navigator.geolocation.watchPosition(
-        (pos) => cb({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+        (pos) => cb({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy }),
         (err) =>
           onError(
             err.code === err.PERMISSION_DENIED
@@ -68,7 +72,7 @@ function writeQueue(orderId: string, queue: QueuedPosition[]) {
 export function startPositionSender(
   orderId: string,
   driverId: string,
-  opts: { source?: PositionSource; supabase?: SupabaseClient; onError?: (e: string) => void; onSent?: (p: LatLng) => void } = {},
+  opts: { source?: PositionSource; supabase?: SupabaseClient; onError?: (e: string) => void; onSent?: (p: Fix) => void } = {},
 ): () => void {
   const source = opts.source ?? browserPositionSource()
   let supabase = opts.supabase
@@ -81,7 +85,17 @@ export function startPositionSender(
     try {
       const { error } = await supabase
         .from('order_tracking')
-        .upsert({ order_id: orderId, driver_id: driverId, lat: p.lat, lng: p.lng, updated_at: p.at }, { onConflict: 'order_id' })
+        .upsert(
+          {
+            order_id: orderId,
+            driver_id: driverId,
+            lat: p.lat,
+            lng: p.lng,
+            accuracy_m: accuracyToStore(p.accuracy),
+            updated_at: p.at,
+          },
+          { onConflict: 'order_id' },
+        )
       return !error
     } catch {
       return false
@@ -103,11 +117,11 @@ export function startPositionSender(
     }
   }
 
-  const onPosition = async (p: LatLng) => {
+  const onPosition = async (p: Fix) => {
     const now = Date.now()
     if (now - lastAccepted < SEND_EVERY_MS) return
     lastAccepted = now
-    const item: QueuedPosition = { lat: p.lat, lng: p.lng, at: new Date(now).toISOString() }
+    const item: QueuedPosition = { lat: p.lat, lng: p.lng, accuracy: p.accuracy, at: new Date(now).toISOString() }
 
     const pending = readQueue(orderId)
     if (!navigator.onLine || pending.length > 0) {

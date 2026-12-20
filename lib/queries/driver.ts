@@ -9,6 +9,7 @@ export type DriverProfile = {
   is_online: boolean
   last_seen_at: string | null
   current_lat: number | null
+  accuracy_m?: number | null
   current_lng: number | null
 }
 
@@ -18,7 +19,7 @@ export type DriverDayStats = { delivered: number; earnedDzd: number; inProgress:
 export async function getMyDriver(supabase: SupabaseClient, userId: string): Promise<DriverProfile | null> {
   const { data } = await supabase
     .from('driver_profiles')
-    .select('id, vehicle_type, is_active, is_online, last_seen_at, current_lat, current_lng')
+    .select('id, vehicle_type, is_active, is_online, last_seen_at, current_lat, current_lng, accuracy_m')
     .eq('id', userId)
     .maybeSingle<DriverProfile>()
   return data ?? null
