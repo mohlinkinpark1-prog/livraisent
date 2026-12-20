@@ -706,6 +706,8 @@ git commit -m "feat: création de commande atomique avec validation serveur"
 
 ### Task 8: Suivi client
 
+> **Fait le 20/12/2026.** Écarts : l'étape « En préparation » s'appelle « Prête » (statut `ready`) ; la frise est remplacée par un message (« Commande annulée » avec le motif, ou « Livraison impossible ») ; la lecture passe par `lib/queries/orders.ts` (`getOrderDetail`, testable sans réseau, identifiant non UUID → 404) ; le code de livraison n'est demandé à la base que pour le client de la commande et disparaît une fois la commande terminée ; heure affichée en `Africa/Algiers`. La page se rafraîchit à la main pour l'instant : le temps réel arrive en tâche 14.
+
 **Fichiers :**
 - Créer : `components/orders/OrderTimeline.tsx`, `components/orders/OrderStatusBadge.tsx`, `app/orders/[orderId]/page.tsx`, `tests/unit/order-timeline.test.tsx`
 

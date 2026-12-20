@@ -1,0 +1,95 @@
+import Link from 'next/link'
+import { notFound, redirect } from 'next/navigation'
+import { Suspense } from 'react'
+import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge'
+import { OrderTimeline } from '@/components/orders/OrderTimeline'
+import { formatDzd } from '@/lib/money'
+import { getOrderDetail } from '@/lib/queries/orders'
+import { createServerSupabase } from '@/lib/supabase/server'
+
+type Props = { params: Promise<{ orderId: string }> }
+
+async function OrderContent({ params }: Props) {
+  const { orderId } = await params
+  const supabase = await createServerSupabase()
+  const { data } = await supabase.auth.getClaims()
+  const userId = data?.claims?.sub
+  if (!userId) redirect(`/login?next=${encodeURIComponent(`/orders/${orderId}`)}`)
+
+  const detail = await getOrderDetail(supabase, orderId, userId)
+  if (!detail) notFound()
+  const { order, items, shopName, deliveryCode } = detail
+
+  return (
+    <>
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-semibold">Commande {shopName ? `chez ${shopName}` : ''}</h1>
+          <p className="text-sm text-zinc-500">
+            Passée le{' '}
+            {new Date(order.created_at).toLocaleString('fr-DZ', {
+              dateStyle: 'medium',
+              timeStyle: 'short',
+              timeZone: 'Africa/Algiers',
+            })}
+          </p>
+        </div>
+        <OrderStatusBadge status={order.status} />
+      </header>
+
+      {deliveryCode && (
+        <section className="rounded-2xl border-2 border-emerald-600 p-4 text-center">
+          <h2 className="text-sm font-medium">Code de livraison</h2>
+          <p className="my-2 font-mono text-5xl font-bold tracking-[0.3em]" aria-label={`Code ${deliveryCode.split('').join(' ')}`}>
+            {deliveryCode}
+          </p>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            Donnez ce code au livreur seulement quand vous avez reçu votre commande.
+          </p>
+        </section>
+      )}
+
+      <section aria-labelledby="suivi">
+        <h2 id="suivi" className="mb-2 font-medium">Suivi</h2>
+        <OrderTimeline status={order.status} cancelReason={order.cancel_reason} />
+      </section>
+
+      <section aria-labelledby="recap" className="flex flex-col gap-2">
+        <h2 id="recap" className="font-medium">Récapitulatif</h2>
+        <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+          {items.map((item) => (
+            <li key={item.id} className="flex justify-between py-2 text-sm">
+              <span>
+                {item.quantity} × {item.product_name}
+              </span>
+              <span>{formatDzd(item.line_total_dzd)}</span>
+            </li>
+          ))}
+        </ul>
+        <dl className="grid grid-cols-[1fr_auto] gap-1 text-sm">
+          <dt>Sous-total</dt>
+          <dd className="text-right">{formatDzd(order.subtotal_dzd)}</dd>
+          <dt>Livraison</dt>
+          <dd className="text-right">{formatDzd(order.delivery_fee_dzd)}</dd>
+          <dt className="font-semibold">Total à payer en espèces</dt>
+          <dd className="text-right font-semibold">{formatDzd(order.total_dzd)}</dd>
+        </dl>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">Adresse : {order.delivery_address}</p>
+        {order.notes && <p className="text-sm text-zinc-600 dark:text-zinc-400">Note : {order.notes}</p>}
+      </section>
+    </>
+  )
+}
+
+export default function OrderPage({ params }: Props) {
+  return (
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-4 sm:p-8">
+      <Link href="/" className="text-sm text-emerald-700 underline dark:text-emerald-400">
+        ← Retour aux boutiques
+      </Link>
+      <Suspense fallback={<p className="text-zinc-500">Chargement de la commande…</p>}>
+        <OrderContent params={params} />
+      </Suspense>
+    </main>
+  )
+}
