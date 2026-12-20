@@ -3,7 +3,7 @@
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { postLoginPath } from '@/lib/auth/roles'
-import { parseSignIn, parseSignUp, safeNextPath, signupDestination } from '@/lib/auth/validation'
+import { parseGuest, parseSignIn, parseSignUp, safeNextPath, signupDestination } from '@/lib/auth/validation'
 import type { Role } from '@/lib/types'
 import { createServerSupabase } from '@/lib/supabase/server'
 
@@ -15,6 +15,8 @@ const AUTH_ERRORS: Record<string, string> = {
   user_already_exists: 'Un compte existe déjà avec cet email',
   over_email_send_rate_limit: 'Trop de tentatives, réessayez dans quelques minutes',
   weak_password: 'Mot de passe trop faible',
+  anonymous_provider_disabled: 'La commande sans compte n’est pas encore activée',
+  over_request_rate_limit: 'Trop de tentatives, réessayez dans quelques minutes',
 }
 
 function authMessage(code: string | undefined): string {
@@ -61,6 +63,16 @@ export async function signUp(_prev: AuthState, form: FormData): Promise<AuthStat
     return { info: 'Compte créé. Ouvrez le lien reçu par email pour l’activer.' }
   }
   redirect(destination)
+}
+
+/** Commander sans compte : session invitée (anonyme) avec nom et téléphone. */
+export async function continueAsGuest(_prev: AuthState, form: FormData): Promise<AuthState> {
+  const parsed = parseGuest(form)
+  if (!parsed.ok) return { error: parsed.error }
+  const supabase = await createServerSupabase()
+  const { error } = await supabase.auth.signInAnonymously({ options: { data: parsed.data } })
+  if (error) return { error: authMessage(error.code) }
+  redirect(safeNextPath(form.get('next')))
 }
 
 export async function signOut(): Promise<void> {

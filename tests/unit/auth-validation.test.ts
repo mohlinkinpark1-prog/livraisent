@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseSignIn, parseSignUp, safeNextPath, signupDestination } from '@/lib/auth/validation'
+import { parseGuest, parseSignIn, parseSignUp, safeNextPath, signupDestination } from '@/lib/auth/validation'
 
 describe('safeNextPath', () => {
   it('garde un chemin interne', () => {
@@ -34,6 +34,11 @@ describe('parseSignUp', () => {
     expect(signupDestination('livreur', '/')).toBe('/livreur')
     expect(signupDestination('boutique', '/')).toBe('/boutique')
     expect(signupDestination('client', '/cart')).toBe('/cart')
+  })
+  it('invité : nom et téléphone obligatoires', () => {
+    expect(parseGuest(form({ full_name: 'Fouzi', phone: '0661 22 33 44' }))).toEqual({ ok: true, data: { full_name: 'Fouzi', phone: '0661223344' } })
+    expect(parseGuest(form({ full_name: 'Fouzi', phone: '' })).ok).toBe(false)
+    expect(parseGuest(form({ full_name: '', phone: '0661223344' })).ok).toBe(false)
   })
   it('le téléphone est facultatif', () => {
     const r = parseSignUp(form({ email: 'a@b.dz', password: 'motdepasse1', full_name: 'A', phone: '' }))

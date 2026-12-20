@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { AuthForm } from '@/components/auth/AuthForm'
+import { GuestForm } from '@/components/auth/GuestForm'
 import { safeNextPath } from '@/lib/auth/validation'
 
 export const metadata: Metadata = { title: 'Connexion · Livraisent' }
@@ -9,7 +10,16 @@ type Props = { searchParams: Promise<{ next?: string }> }
 
 async function Form({ searchParams }: Props) {
   const { next } = await searchParams
-  return <AuthForm mode="login" next={safeNextPath(next)} />
+  const path = safeNextPath(next)
+  // Au moment de commander, on peut aussi continuer sans compte
+  if (!path.startsWith('/checkout')) return <AuthForm mode="login" next={path} />
+  return (
+    <div className="flex w-full max-w-sm flex-col items-center gap-6">
+      <GuestForm next={path} />
+      <p className="text-sm text-zinc-500">ou connectez-vous</p>
+      <AuthForm mode="login" next={path} />
+    </div>
+  )
 }
 
 export default function Page({ searchParams }: Props) {

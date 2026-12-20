@@ -30,6 +30,15 @@ const signUpSchema = z.object({
     .transform((s) => (s === '' ? null : s)),
 })
 
+const guestSchema = z.object({
+  full_name: z.string().trim().min(1, { error: 'Votre nom est obligatoire' }).max(120),
+  phone: z
+    .string()
+    .transform((s) => s.replace(/[\s.-]/g, ''))
+    .refine((s) => PHONE_RE.test(s), { error: 'Numéro de téléphone obligatoire (ex. 0555123456), le livreur vous appellera' }),
+})
+
+export type GuestInput = z.infer<typeof guestSchema>
 export type SignInInput = z.infer<typeof signInSchema>
 export type SignUpInput = z.infer<typeof signUpSchema>
 type Parsed<T> = { ok: true; data: T } | { ok: false; error: string }
@@ -56,6 +65,11 @@ export function parseSignUp(form: FormData): Parsed<SignUpInput> {
     full_name: field(form, 'full_name'),
     phone: field(form, 'phone'),
   })
+}
+
+/** Commande sans compte : nom et téléphone suffisent (le livreur doit pouvoir appeler). */
+export function parseGuest(form: FormData): Parsed<GuestInput> {
+  return parse(guestSchema, { full_name: field(form, 'full_name'), phone: field(form, 'phone') })
 }
 
 /** Après l'inscription : un futur livreur ou une future boutique va finir son inscription. */
