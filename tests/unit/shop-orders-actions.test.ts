@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('server-only', () => ({}))
+const notifyLater = vi.fn()
+vi.mock('@/lib/notifications/later', () => ({ notifyLater }))
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 const rpc = vi.fn()
 let claims: { sub: string } | null = { sub: 'u1' }
@@ -18,6 +20,7 @@ describe('actions commandes boutique', () => {
   beforeEach(() => {
     claims = { sub: 'u1' }
     rpc.mockReset().mockResolvedValue({ data: { id: ID }, error: null })
+    notifyLater.mockClear()
   })
 
   it('appelle la bonne fonction Postgres pour chaque action', async () => {
@@ -28,6 +31,11 @@ describe('actions commandes boutique', () => {
       ['shop_accept_order', { p_order_id: ID }],
       ['shop_mark_ready', { p_order_id: ID }],
       ['shop_reject_order', { p_order_id: ID, p_reason: 'Rupture de lait' }],
+    ])
+    expect(notifyLater.mock.calls).toEqual([
+      ['accepted', ID],
+      ['ready', ID],
+      ['rejected', ID],
     ])
   })
 
@@ -48,5 +56,6 @@ describe('actions commandes boutique', () => {
     await expect(acceptOrder(ID)).resolves.toEqual({ error: 'Cette commande ne peut plus être acceptée' })
     rpc.mockResolvedValueOnce({ data: null, error: { code: '42501', message: 'permission denied' } })
     await expect(acceptOrder(ID)).resolves.toEqual({ error: 'Action impossible pour le moment, réessayez' })
+    expect(notifyLater).not.toHaveBeenCalled()
   })
 })

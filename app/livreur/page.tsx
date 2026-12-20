@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Suspense } from 'react'
 import { DriverRegisterForm } from '@/components/driver/DriverRegisterForm'
 import { OnlineToggle } from '@/components/driver/OnlineToggle'
+import { EnableNotifications } from '@/components/notifications/EnableNotifications'
 import { requireRole } from '@/lib/auth/require-role'
 import { VEHICLE_LABELS } from '@/lib/driver/vehicles'
 import { formatDzd } from '@/lib/money'
@@ -54,6 +55,7 @@ async function LivreurHome() {
         <p className="text-sm text-zinc-500">Véhicule : {VEHICLE_LABELS[driver.vehicle_type]}</p>
       </header>
       <OnlineToggle driverId={driver.id} isOnline={driver.is_online} />
+      <EnableNotifications reason="Soyez prévenu dès qu’une course est prête près de vous." />
       <section aria-label="Aujourd’hui" className="grid grid-cols-3 gap-3">
         <Stat value={stats.delivered} label={`livrée${stats.delivered > 1 ? 's' : ''} aujourd’hui`} />
         <Stat value={formatDzd(stats.earnedDzd)} label="gagnés aujourd’hui" />

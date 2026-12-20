@@ -1065,6 +1065,8 @@ git commit -m "feat: suivi temps réel de la commande et du livreur"
 
 ### Task 15: Notifications Web Push
 
+> **Code fait le 20/12/2026 sur le PC de Momo, pas encore actif.** Il manque dans `.env.local` : les clés VAPID (`NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`) et `SUPABASE_SERVICE_ROLE_KEY` de livraisent-dev. Sans elles, rien n'est envoyé et le bouton n'apparaît pas (l'app marche normalement). Pas de migration : les policies de `push_subscriptions` existaient (0002). web-push 4 est en ESM : imports nommés (`sendNotification`, `setVapidDetails`), pas d'import par défaut. Envois dans `after()` via `lib/notifications/later.ts` → `notifyOrderEvent` (`lib/notifications/order-events.ts`, textes testés) ; en plus du plan : « picked_up » → client (« Préparez X DA en espèces et votre code »). Livreurs prévenus d'une course prête : en ligne, vus il y a moins de 10 min, à moins de 15 km de la boutique (ou position inconnue). Bouton `EnableNotifications` sur l'accueil boutique, l'espace livreur et la page de commande du client ; `RegisterSW` dans le layout.
+
 **Fichiers :**
 - Créer : `public/sw.js`, `app/api/push/subscribe/route.ts`, `lib/notifications/send.ts`, `supabase/migrations/0009_push.sql` (si non déjà créée en tâche 2 : policies de `push_subscriptions`), `tests/unit/push-send.test.ts`, `tests/unit/push-route.test.ts`
 

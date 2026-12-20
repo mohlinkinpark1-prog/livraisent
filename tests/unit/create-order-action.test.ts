@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('server-only', () => ({}))
+const notifyLater = vi.fn()
+vi.mock('@/lib/notifications/later', () => ({ notifyLater }))
 const rpc = vi.fn()
 let claims: { sub: string } | null = { sub: 'u1' }
 vi.mock('@/lib/supabase/server', () => ({

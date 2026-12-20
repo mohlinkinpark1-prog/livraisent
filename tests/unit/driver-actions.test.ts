@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('server-only', () => ({}))
+const notifyLater = vi.fn()
+vi.mock('@/lib/notifications/later', () => ({ notifyLater }))
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 const rpc = vi.fn()
 const select = vi.fn()
@@ -84,7 +86,9 @@ describe('actions livreur', () => {
     rpc.mockResolvedValueOnce({ data: { ok: false, error: 'Code incorrect', remaining: 3 }, error: null })
     await expect(confirmDelivery(id, '0000', 1200)).resolves.toEqual({ ok: false, error: 'Code incorrect', remaining: 3 })
     rpc.mockResolvedValueOnce({ data: { ok: true, order: {} }, error: null })
+    expect(notifyLater).not.toHaveBeenCalledWith('delivered', id)
     await expect(confirmDelivery(id, ' 1234 ', 1200)).resolves.toEqual({ ok: true })
+    expect(notifyLater).toHaveBeenCalledWith('delivered', id)
     expect(rpc).toHaveBeenLastCalledWith('confirm_delivery', { p_order_id: id, p_code: '1234', p_cash_received_dzd: 1200 })
   })
 })

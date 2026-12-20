@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
 import { AppHeader, AppHeaderFallback } from "@/components/layout/AppHeader";
+import { RegisterSW } from "@/components/notifications/RegisterSW";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <AppHeader />
         </Suspense>
         {children}
+        <RegisterSW />
       </body>
     </html>
   );

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
+import { EnableNotifications } from '@/components/notifications/EnableNotifications'
 import { OpenToggle } from '@/components/shop/OpenToggle'
 import { ShopDetailsForm } from '@/components/shop/ShopDetailsForm'
 import { requireRole } from '@/lib/auth/require-role'
@@ -43,6 +44,7 @@ async function BoutiqueHome() {
         </p>
       )}
       {shop.is_active && <OpenToggle isOpen={shop.is_open} />}
+      <EnableNotifications reason="Soyez prévenu à chaque nouvelle commande, même quand l’app est fermée." />
       <section className="grid grid-cols-2 gap-3">
         <Link href="/boutique/orders" className="rounded-xl border border-zinc-200 p-4 hover:bg-brand-soft dark:border-zinc-800">
           <p className="text-3xl font-semibold">{pending}</p>

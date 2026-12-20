@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { Suspense } from 'react'
 import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge'
+import { EnableNotifications } from '@/components/notifications/EnableNotifications'
 import { LiveOrderTracking } from '@/components/orders/LiveOrderTracking'
 import { formatDzd } from '@/lib/money'
 import { getOrderDetail } from '@/lib/queries/orders'
@@ -49,6 +50,9 @@ async function OrderContent({ params }: Props) {
         </section>
       )}
 
+      {!['delivered', 'cancelled', 'failed'].includes(order.status) && (
+        <EnableNotifications reason="Soyez prévenu quand la boutique accepte et quand le livreur arrive." />
+      )}
       <LiveOrderTracking
         initialOrder={{ id: order.id, status: order.status, driver_id: order.driver_id, cancel_reason: order.cancel_reason }}
         shop={shop}

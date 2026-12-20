@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { VEHICLE_TYPES } from '@/lib/driver/vehicles'
+import { notifyLater } from '@/lib/notifications/later'
 import { createServerSupabase } from '@/lib/supabase/server'
 
 type Result = { error?: string }
@@ -53,6 +54,7 @@ export async function acceptCourse(orderId: string): Promise<{ ok: true } | { ok
   revalidatePath('/livreur', 'layout')
   revalidatePath(`/orders/${orderId}`)
   revalidatePath('/boutique/orders')
+  notifyLater('assigned', orderId)
   return { ok: true }
 }
 
@@ -66,6 +68,7 @@ export async function markPickedUp(orderId: string): Promise<Result> {
   revalidatePath(`/livreur/course/${orderId}`)
   revalidatePath(`/orders/${orderId}`)
   revalidatePath('/boutique/orders')
+  notifyLater('picked_up', orderId)
   return {}
 }
 
@@ -103,6 +106,7 @@ export async function confirmDelivery(orderId: string, code: string, cashReceive
   revalidatePath('/livreur', 'layout')
   revalidatePath(`/orders/${orderId}`)
   revalidatePath('/boutique/orders')
+  notifyLater('delivered', orderId)
   return { ok: true }
 }
 

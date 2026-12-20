@@ -1,6 +1,7 @@
 'use server'
 
 import { z } from 'zod'
+import { notifyLater } from '@/lib/notifications/later'
 import { createServerSupabase } from '@/lib/supabase/server'
 
 export type CreateOrderInput = {
@@ -53,5 +54,7 @@ export async function createOrder(input: CreateOrderInput): Promise<{ orderId: s
   if (error) {
     return { error: error.code === BUSINESS_ERROR ? error.message : 'La commande n’a pas pu être créée, réessayez' }
   }
-  return { orderId: (data as { id: string }).id }
+  const orderId = (data as { id: string }).id
+  notifyLater('created', orderId)
+  return { orderId }
 }
