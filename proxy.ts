@@ -2,9 +2,9 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { supabaseEnv } from '@/lib/supabase/env'
 
-const PROTECTED_PREFIXES = ['/boutique', '/livreur', '/admin']
+const PROTECTED_PREFIXES = ['/boutique', '/livreur', '/admin', '/checkout', '/orders']
 
-/** Espaces réservés à un compte connecté (le rôle est vérifié par requireRole). */
+/** Pages réservées à un compte connecté (le rôle est vérifié par requireRole). */
 export function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))
 }

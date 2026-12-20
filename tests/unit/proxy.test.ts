@@ -3,11 +3,13 @@ import { NextRequest } from 'next/server'
 import { isProtectedPath, proxy } from '@/proxy'
 
 describe('isProtectedPath', () => {
-  it('protège les espaces boutique, livreur et admin', () => {
+  it('protège les espaces boutique, livreur, admin, la commande et le suivi', () => {
     expect(isProtectedPath('/boutique')).toBe(true)
     expect(isProtectedPath('/boutique/orders')).toBe(true)
     expect(isProtectedPath('/livreur/course/1')).toBe(true)
     expect(isProtectedPath('/admin')).toBe(true)
+    expect(isProtectedPath('/checkout')).toBe(true)
+    expect(isProtectedPath('/orders/42')).toBe(true)
   })
   it('laisse public le reste', () => {
     expect(isProtectedPath('/')).toBe(false)
