@@ -4,7 +4,7 @@
 
 **Objectif :** Construire la PWA Livraisent - marketplace de livraison locale multi-boutiques **en Algérie** avec espaces client, boutique, livreur, admin minimal, carte GPS temps réel et paiement à la livraison (espèces, en dinars).
 
-**Architecture :** Une seule app Next.js (App Router, TypeScript, Tailwind) en PWA, adossée à Supabase (Postgres + Auth + Realtime + Storage). La carte utilise MapLibre GL ; tuiles, géocodage et itinéraires passent par un **fournisseur configurable par variables d'environnement** (Stadia Maps par défaut, MapTiler en alternative), jamais par les serveurs publics OSM / Photon / OSRM de démo, interdits en production. L'**espace livreur est aussi emballé dans une app Android Capacitor** pour garder le GPS quand l'écran est éteint (tâche 18). Les notifications passent par Web Push (VAPID). Toute la logique sensible (création de commande, acceptation atomique d'une course, confirmation de livraison) vit dans des fonctions Postgres `security definer`, jamais dans l'UI.
+**Architecture :** Une seule app Next.js (App Router, TypeScript, Tailwind) en PWA, adossée à Supabase (Postgres + Auth + Realtime + Storage). La carte utilise MapLibre GL ; tuiles, géocodage et itinéraires passent par un **fournisseur configurable par variables d'environnement** (MapTiler par défaut, Stadia Maps en alternative), jamais par les serveurs publics OSM / Photon / OSRM de démo, interdits en production. L'**espace livreur est aussi emballé dans une app Android Capacitor** pour garder le GPS quand l'écran est éteint (tâche 18). Les notifications passent par Web Push (VAPID). Toute la logique sensible (création de commande, acceptation atomique d'une course, confirmation de livraison) vit dans des fonctions Postgres `security definer`, jamais dans l'UI.
 
 **Stack :** Next.js (dernière version stable, 16 au moment du socle), React 19, TypeScript, Tailwind CSS, Supabase (supabase-js v2, Supabase CLI pour les migrations), MapLibre GL, web-push, Zod, Vitest + Testing Library, Playwright, Capacitor (app livreur).
 
@@ -534,6 +534,8 @@ git commit -m "feat(client): panier"
 ---
 
 ### Task 6: Adresse de livraison et carte
+
+> **Fait le 20/12/2026, avec MapTiler par défaut** (Momo a une clé). Écarts : `MapProvider` couvre la carte et le géocodage (aller et inverse) ; **MapTiler n'a pas d'API d'itinéraires publique** (offre entreprise en bêta), donc la tâche 13 ajoutera un fournisseur d'itinéraires séparé (`NEXT_PUBLIC_ROUTING_PROVIDER` : Stadia ou OpenRouteService). `useGeolocation().request()` renvoie une promesse (`LatLng | null`) ; un clic sur la carte ou « Ma position » remplit l'adresse par géocodage inverse, avec un libellé de secours « Point choisi sur la carte (lat, lng) » ; recherche à partir de 3 caractères ; `lib/config.ts` donne le centre par défaut (Alger). La carte n'est pas encore visible dans une page : elle arrive au paiement (tâche 7).
 
 **Fichiers :**
 - Créer : `components/map/MapView.tsx`, `components/map/AddressPicker.tsx`, `lib/geo/provider.ts`, `lib/geo/geocode.ts`, `tests/unit/map-provider.test.ts`, `hooks/useGeolocation.ts`, `tests/unit/geocode.test.ts`, `tests/unit/address-picker.test.tsx`, `tests/unit/map-view.test.tsx`
