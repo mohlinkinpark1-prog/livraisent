@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { Suspense } from 'react'
 import { CartLink } from '@/components/cart/CartLink'
 import { ShopCard } from '@/components/shop/ShopCard'
@@ -41,6 +42,11 @@ export default function Home() {
           <ShopList />
         </Suspense>
       </section>
+      <footer className="mt-auto border-t border-zinc-200 pt-4 text-sm dark:border-zinc-800">
+        <Link href="/boutique" className="text-emerald-700 underline dark:text-emerald-400">
+          Vous êtes commerçant ? Ouvrez ou gérez votre boutique
+        </Link>
+      </footer>
     </main>
   )
 }

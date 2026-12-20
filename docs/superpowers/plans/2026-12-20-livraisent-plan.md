@@ -744,6 +744,8 @@ git commit -m "feat(client): suivi de commande"
 
 ### Task 9: Espace boutique - inscription et catalogue
 
+> **Fait le 20/12/2026 sur le PC de Momo** (Node 26.15.1 : Node 22.14 ne fait plus tourner Vitest 5). Migration `0006_product_images` appliquée sur `livraisent-dev` : bucket public `products` (JPEG / PNG / WebP, 2 Mo), écriture seulement dans le dossier `{shop_id}/` d'une boutique active (`private.owns_shop_folder`), test pgTAP `supabase/tests/product_images_test.sql` (shim local complété avec un `storage` minimal). Écarts : `/boutique` accepte aussi un compte client et lui montre le formulaire « Ouvrir ma boutique » (register_shop) ; actions en plus `updateShopSettings` et `setShopOpen` ; `updateProduct` accepte aussi une nouvelle photo ; supprimer un produit garde l'instantané des commandes passées (`product_id` passe à null) ; `bodySizeLimit` des Server Actions à 3 Mo ; lien « Vous êtes commerçant ? » en bas de l'accueil. Le tableau de bord affiche le nombre de commandes en attente, la page des commandes arrive en tâche 10.
+
 **Fichiers :**
 - Créer : `app/boutique/page.tsx`, `app/boutique/products/page.tsx`, `app/boutique/settings/page.tsx`, `app/actions/shop.ts`, `components/shop/ProductForm.tsx`, `tests/unit/shop-actions.test.ts`
 
