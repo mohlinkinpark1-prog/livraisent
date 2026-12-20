@@ -398,6 +398,8 @@ git commit -m "feat(auth): connexion, rôles et middleware"
 
 ### Task 4: Catalogue client
 
+> **Fait le 20/12/2026.** Écarts : le catalogue public lit Supabase avec un client sans session (`lib/supabase/public.ts`) ; `getOpenShops` / `getShopWithProducts` acceptent un client en paramètre (tests sans réseau) ; une boutique fermée reste consultable avec un bandeau « fermée » ; `ProductCard` a un emplacement `action` pour le bouton panier de la tâche 5 ; page d'erreur `app/error.tsx` en français ; contenus lus dans `<Suspense>` (Next 16).
+
 **Fichiers :**
 - Créer : `lib/queries/shops.ts`, `components/shop/ShopCard.tsx`, `components/shop/ProductCard.tsx`, `app/page.tsx`, `app/shops/[shopId]/page.tsx`, `tests/unit/shop-card.test.tsx`, `tests/unit/shops-query.test.ts`
 
