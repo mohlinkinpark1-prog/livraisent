@@ -195,6 +195,8 @@ git commit -m "chore: socle Next.js + Vitest"
 
 ### Task 2: Schéma Supabase et règles d'accès (RLS)
 
+> **Avancement 20/12/2026 :** migrations `0001_schema.sql` et `0002_rls.sql` écrites et testées en SQL (pgTAP, `supabase/tests/rls_test.sql`, 22 tests) sur un Postgres local imitant Supabase (`npm run test:db:local`, Linux/WSL avec Postgres + pgTAP). Les tests Vitest `tests/db/` sont prêts et s'activent dès que `.env.test` est rempli. Reste : créer le projet Supabase de dev, `supabase db push`, lancer `npm run test:db`. Écarts avec le texte ci-dessous : `orders.shop_id` est obligatoire (le test crée une vraie boutique), la boutique n'a pas accès à `delivery_codes`, ajout de `is_open_course()` / `can_see_order()`, véhicule `moto` ajouté.
+
 **Fichiers :**
 - Créer : `supabase/migrations/0001_schema.sql`, `supabase/migrations/0002_rls.sql`, `tests/db/helpers.ts`, `tests/db/rls.test.ts`
 - Modifier : `package.json` (script `"test:db": "vitest run --config vitest.db.config.ts"`), `.env.example` (`SUPABASE_TEST_URL`, `SUPABASE_TEST_ANON_KEY`, `SUPABASE_TEST_SERVICE_ROLE_KEY`)
@@ -294,7 +296,7 @@ create table push_subscriptions (
 - `shops` / `products` : select public si `is_active` / `is_available` ; insert/update/delete par le propriétaire (`owner_id = auth.uid()`) ; admin tout.
 - `orders` : select si client de la commande, boutique de la commande, livreur assigné, admin, **ou** (`status = 'ready'` et `driver_id is null` **et `is_active_driver()`**) pour la liste des courses. `is_active_driver()` (helper `security definer`) : le profil a le rôle `livreur`, est actif et a une ligne `driver_profiles` active. Un client ou une boutique ne voit donc jamais l'adresse d'une commande qui n'est pas la sienne ; insert interdit directement (tout passe par `create_order`, tâche 7) ; update interdit directement (tout passe par les RPC des tâches 10, 12, 13).
 - `order_items` : select si l'on peut voir la commande parente.
-- `delivery_codes` : select uniquement pour le client de la commande et l'admin (colonne `code` ; `failed_attempts` / `locked_at` lisibles aussi par la boutique pour afficher « bloqué »). **Aucune policy pour les livreurs.** Aucune écriture directe : seules les RPC `create_order`, `confirm_delivery` et `admin_unlock_delivery_code` y touchent.
+- `delivery_codes` : select uniquement pour le client de la commande et l'admin. La boutique ne lit pas cette table ; si elle doit afficher « code bloqué », passer par une RPC dédiée (tâche 13). **Aucune policy pour les livreurs.** Aucune écriture directe : seules les RPC `create_order`, `confirm_delivery` et `admin_unlock_delivery_code` y touchent.
 - `driver_profiles` : select soi-même ou admin ; update de ses champs de position/online uniquement pour soi.
 - `order_offers` : select pour le livreur concerné.
 - `order_tracking` : select pour le client, la boutique de la commande, le livreur concerné, l'admin ; insert/update uniquement par le livreur assigné.

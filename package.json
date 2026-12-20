@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:db": "vitest run --config vitest.db.config.ts",
+    "test:db:local": "bash tests/db/local/run.sh"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",
