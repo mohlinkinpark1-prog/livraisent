@@ -535,7 +535,7 @@ git commit -m "feat(client): panier"
 
 ### Task 6: Adresse de livraison et carte
 
-> **Fait le 20/12/2026, avec MapTiler par défaut** (Momo a une clé). Écarts : `MapProvider` couvre la carte et le géocodage (aller et inverse) ; **MapTiler n'a pas d'API d'itinéraires publique** (offre entreprise en bêta), donc la tâche 13 ajoutera un fournisseur d'itinéraires séparé (`NEXT_PUBLIC_ROUTING_PROVIDER` : Stadia ou OpenRouteService). `useGeolocation().request()` renvoie une promesse (`LatLng | null`) ; un clic sur la carte ou « Ma position » remplit l'adresse par géocodage inverse, avec un libellé de secours « Point choisi sur la carte (lat, lng) » ; recherche à partir de 3 caractères ; `lib/config.ts` donne le centre par défaut (Alger). La carte n'est pas encore visible dans une page : elle arrive au paiement (tâche 7).
+> **Fait le 20/12/2026, avec MapTiler par défaut** (Momo a une clé). Écarts : `MapProvider` couvre la carte et le géocodage (aller et inverse) ; **MapTiler n'a pas d'API d'itinéraires publique** (offre entreprise en bêta), donc la tâche 13 utilise **OpenRouteService** pour les itinéraires (choix de Momo, 20/12/2026). `useGeolocation().request()` renvoie une promesse (`LatLng | null`) ; un clic sur la carte ou « Ma position » remplit l'adresse par géocodage inverse, avec un libellé de secours « Point choisi sur la carte (lat, lng) » ; recherche à partir de 3 caractères ; `lib/config.ts` donne le centre par défaut (Alger). La carte n'est pas encore visible dans une page : elle arrive au paiement (tâche 7).
 
 **Fichiers :**
 - Créer : `components/map/MapView.tsx`, `components/map/AddressPicker.tsx`, `lib/geo/provider.ts`, `lib/geo/geocode.ts`, `tests/unit/map-provider.test.ts`, `hooks/useGeolocation.ts`, `tests/unit/geocode.test.ts`, `tests/unit/address-picker.test.tsx`, `tests/unit/map-view.test.tsx`
@@ -918,6 +918,8 @@ git commit -m "feat(livreur): acceptation atomique des courses"
 ---
 
 ### Task 13: Espace livreur - la course (GPS, livraison, encaissement)
+
+> **Itinéraires : OpenRouteService** (choix de Momo). `POST https://api.openrouteservice.org/v2/directions/{profil}/geojson`, en-tête `Authorization: <clé>`, corps `{ "coordinates": [[lng, lat], [lng, lat]] }`, réponse GeoJSON : `features[0].geometry` (LineString) et `features[0].properties.summary.distance` (m) / `.duration` (s). Profil `driving-car` pour moto, scooter et voiture, `cycling-regular` pour vélo. La clé reste côté serveur (`ORS_API_KEY`) : `getRoute` appelle la route Next `app/api/route/route.ts` (connexion requise, coordonnées validées par Zod), qui appelle ORS. Le quota gratuit est journalier : rafraîchir l'ETA toutes les 30 s seulement pendant une course, et mettre en cache 30 s par couple de points. Ajouter `app/api/route/route.ts` et `tests/unit/route-api.test.ts` aux fichiers ci-dessous.
 
 **Fichiers :**
 - Créer : `lib/geo/route.ts`, `lib/geo/position-sender.ts`, `components/map/DriverCourseMap.tsx`, `app/livreur/course/[orderId]/page.tsx`, `supabase/migrations/0008_delivery.sql`, `tests/unit/position-sender.test.ts`, `tests/unit/route.test.ts`, `tests/db/delivery.test.ts`
