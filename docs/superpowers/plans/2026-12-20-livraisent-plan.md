@@ -626,7 +626,7 @@ git commit -m "feat(client): sélection d'adresse et carte"
 
 ### Task 7: Création de commande
 
-> **Fait le 20/12/2026** (code et tests ; migration à appliquer sur le projet de dev). Ajouts : 16 tests pgTAP (`supabase/tests/create_order_test.sql`) ; doublons regroupés ; quantité entière 1–99 ; 50 lignes maximum ; adresse dans la zone Algérie (lat 18,9–37,2, lng −8,7–12) ; une boutique ne commande pas chez elle-même ; code tiré de `gen_random_uuid()` (pas besoin de pgcrypto) ; frais lus côté serveur (`lib/queries/settings.ts`) pour l'affichage ; `/checkout` et `/orders` protégés par le proxy (connexion requise) ; champ « Indications pour le livreur » (notes).
+> **Fait le 20/12/2026**, appliqué au projet de dev. Ajouts : 16 tests pgTAP (verts en local et sur le projet distant) (`supabase/tests/create_order_test.sql`) ; doublons regroupés ; quantité entière 1–99 ; 50 lignes maximum ; adresse dans la zone Algérie (lat 18,9–37,2, lng −8,7–12) ; une boutique ne commande pas chez elle-même ; code tiré de `gen_random_uuid()` (pas besoin de pgcrypto) ; frais lus côté serveur (`lib/queries/settings.ts`) pour l'affichage ; `/checkout` et `/orders` protégés par le proxy (connexion requise) ; champ « Indications pour le livreur » (notes).
 
 **Fichiers :**
 - Créer : `supabase/migrations/0004_create_order.sql`, `app/checkout/page.tsx`, `lib/orders/create-order.ts`, `tests/db/create-order.test.ts`
