@@ -5,11 +5,14 @@ export type OrderDetail = {
   id: string
   customer_id: string
   shop_id: string
+  driver_id: string | null
   status: OrderStatus
   subtotal_dzd: number
   delivery_fee_dzd: number
   total_dzd: number
   delivery_address: string
+  delivery_lat: number
+  delivery_lng: number
   notes: string | null
   cancel_reason: string | null
   created_at: string
@@ -23,7 +26,7 @@ export type OrderItem = {
 }
 
 const ORDER_COLUMNS =
-  'id, customer_id, shop_id, status, subtotal_dzd, delivery_fee_dzd, total_dzd, delivery_address, notes, cancel_reason, created_at'
+  'id, customer_id, shop_id, driver_id, status, subtotal_dzd, delivery_fee_dzd, total_dzd, delivery_address, delivery_lat, delivery_lng, notes, cancel_reason, created_at'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const FINAL: OrderStatus[] = ['delivered', 'failed', 'cancelled']
 
@@ -36,7 +39,14 @@ export async function getOrderDetail(
   supabase: SupabaseClient,
   orderId: string,
   viewerId: string,
-): Promise<{ order: OrderDetail; items: OrderItem[]; shopName: string | null; deliveryCode: string | null } | null> {
+): Promise<{
+  order: OrderDetail
+  items: OrderItem[]
+  shopName: string | null
+  shop: { name: string; lat: number; lng: number } | null
+  deliveryCode: string | null
+  tracking: { lat: number; lng: number; updatedAt: string } | null
+} | null> {
   if (!UUID.test(orderId)) return null
 
   const { data: order, error } = await supabase
@@ -49,11 +59,18 @@ export async function getOrderDetail(
   const isCustomer = order.customer_id === viewerId
   const showCode = isCustomer && !FINAL.includes(order.status)
 
-  const [itemsRes, shopRes, codeRes] = await Promise.all([
+  const [itemsRes, shopRes, codeRes, trackRes] = await Promise.all([
     supabase.from('order_items').select('id, product_name, unit_price_dzd, quantity, line_total_dzd').eq('order_id', orderId),
-    supabase.from('shops').select('name').eq('id', order.shop_id).maybeSingle<{ name: string }>(),
+    supabase.from('shops').select('name, lat, lng').eq('id', order.shop_id).maybeSingle<{ name: string; lat: number; lng: number }>(),
     showCode
       ? supabase.from('delivery_codes').select('code').eq('order_id', orderId).maybeSingle<{ code: string }>()
+      : Promise.resolve({ data: null }),
+    order.driver_id
+      ? supabase
+          .from('order_tracking')
+          .select('lat, lng, updated_at')
+          .eq('order_id', orderId)
+          .maybeSingle<{ lat: number; lng: number; updated_at: string }>()
       : Promise.resolve({ data: null }),
   ])
 
@@ -61,6 +78,8 @@ export async function getOrderDetail(
     order,
     items: (itemsRes.data ?? []) as OrderItem[],
     shopName: shopRes.data?.name ?? null,
+    shop: shopRes.data ?? null,
     deliveryCode: codeRes.data?.code ?? null,
+    tracking: trackRes.data ? { lat: trackRes.data.lat, lng: trackRes.data.lng, updatedAt: trackRes.data.updated_at } : null,
   }
 }

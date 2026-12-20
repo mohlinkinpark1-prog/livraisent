@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { Suspense } from 'react'
 import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge'
-import { OrderTimeline } from '@/components/orders/OrderTimeline'
+import { LiveOrderTracking } from '@/components/orders/LiveOrderTracking'
 import { formatDzd } from '@/lib/money'
 import { getOrderDetail } from '@/lib/queries/orders'
 import { createServerSupabase } from '@/lib/supabase/server'
@@ -18,7 +18,7 @@ async function OrderContent({ params }: Props) {
 
   const detail = await getOrderDetail(supabase, orderId, userId)
   if (!detail) notFound()
-  const { order, items, shopName, deliveryCode } = detail
+  const { order, items, shopName, shop, deliveryCode, tracking } = detail
 
   return (
     <>
@@ -49,10 +49,12 @@ async function OrderContent({ params }: Props) {
         </section>
       )}
 
-      <section aria-labelledby="suivi">
-        <h2 id="suivi" className="mb-2 font-medium">Suivi</h2>
-        <OrderTimeline status={order.status} cancelReason={order.cancel_reason} />
-      </section>
+      <LiveOrderTracking
+        initialOrder={{ id: order.id, status: order.status, driver_id: order.driver_id, cancel_reason: order.cancel_reason }}
+        shop={shop}
+        destination={{ lat: order.delivery_lat, lng: order.delivery_lng }}
+        initialPosition={tracking}
+      />
 
       <section aria-labelledby="recap" className="flex flex-col gap-2">
         <h2 id="recap" className="font-medium">Récapitulatif</h2>

@@ -1017,6 +1017,8 @@ git commit -m "feat(livreur): course avec GPS, livraison et encaissement"
 
 ### Task 14: Temps réel (carte live)
 
+> **Fait le 20/12/2026 sur le PC de Momo.** Migration `20261220212838_0010_realtime.sql` appliquée sur livraisent-dev : `orders` et `order_tracking` ajoutées à la publication `supabase_realtime` (elle était vide). Realtime applique la RLS de l'abonné : chacun ne reçoit que ses commandes. `useOrderLive(orderId, initialOrder, initialPosition)` part des données du serveur (pas de requête en plus). Client : `components/orders/LiveOrderTracking.tsx` (carte et heure d'arrivée seulement quand un livreur est en route ; changement de statut → `router.refresh()` pour mettre à jour le reste de la page, dont le code de livraison). Boutique : `components/shop/ShopOrdersLive.tsx` recharge la liste à chaque changement (regroupé sur 1 s) et affiche une notification si le navigateur l'autorise déjà (les notifications push complètes sont la tâche 15). Pas testé de bout en bout avec deux comptes connectés : à vérifier par Momo.
+
 **Fichiers :**
 - Créer : `hooks/useOrderLive.ts`, `components/map/DeliveryTracker.tsx`, `tests/unit/use-order-live.test.tsx`
 - Modifier : `app/orders/[orderId]/page.tsx`, `app/boutique/orders/page.tsx`
