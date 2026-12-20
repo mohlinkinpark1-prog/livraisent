@@ -850,6 +850,8 @@ git commit -m "feat(boutique): réception et traitement des commandes"
 
 ### Task 11: Espace livreur - inscription et disponibilité
 
+> **Fait le 20/12/2026 sur le PC de Momo.** Pas de nouvelle migration : `register_driver` (0004) et les droits RLS de `driver_profiles` (0002) suffisaient, vérifiés sur livraisent-dev (inscription → rôle livreur, une seule fois ; mise à jour de sa propre ligne seulement ; `is_active` non modifiable ; compte suspendu → 0 ligne). Moto ajoutée aux véhicules (`lib/driver/vehicles.ts`, comme la contrainte en base). `startHeartbeat(driverId, { immediate })` : position toutes les 30 s, une première tout de suite au passage en ligne. Page `/livreur` : inscription pour un client, sinon interrupteur « En ligne » et stats du jour (livrées, gains, en cours).
+
 **Fichiers :**
 - Créer : `app/livreur/page.tsx`, `app/actions/driver.ts`, `lib/geo/heartbeat.ts`, `supabase/migrations/0006_driver.sql`, `tests/unit/heartbeat.test.ts`
 
