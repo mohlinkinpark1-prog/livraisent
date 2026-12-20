@@ -1,10 +1,14 @@
 import 'server-only'
 import { createServerClient } from '@supabase/ssr'
+import { io } from 'next/cache'
 import { cookies } from 'next/headers'
 import { supabaseEnv } from './env'
 
 /** Client Supabase pour Server Components, Server Actions et Route Handlers. */
 export async function createServerSupabase() {
+  // supabase-js lit l'heure (Date.now) pour vérifier la session : avec Cache
+  // Components, io() garde ces lectures hors du prérendu (immédiat en requête).
+  await io()
   const { url, key } = supabaseEnv()
   const cookieStore = await cookies()
   return createServerClient(url, key, {
