@@ -455,6 +455,8 @@ git commit -m "feat(client): catalogue des boutiques et produits"
 
 ### Task 5: Panier
 
+> **Fait le 20/12/2026.** Ajouts : `cartCount`, quantité bornée 1–99, panier relu validé (un JSON abîmé donne `null`), `hooks/useCart.ts` (useSyncExternalStore, suit aussi les autres onglets), `AddToCartButton` (désactivé si la boutique est fermée) et `CartLink` (compteur). Écart : le lien retour vers la boutique ne vide plus le panier ; un bouton « Vider le panier » le fait. `tests/setup.ts` démonte les rendus entre tests.
+
 **Fichiers :**
 - Créer : `lib/cart.ts`, `app/cart/page.tsx`, `components/cart/CartLineRow.tsx`, `tests/unit/cart.test.ts`
 

@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
+import { AddToCartButton } from '@/components/cart/AddToCartButton'
+import { CartLink } from '@/components/cart/CartLink'
 import { ProductCard } from '@/components/shop/ProductCard'
 import { getShopWithProducts } from '@/lib/queries/shops'
 
@@ -32,7 +34,10 @@ async function ShopContent({ params }: Props) {
         <ul className="grid gap-3 sm:grid-cols-2">
           {products.map((product) => (
             <li key={product.id}>
-              <ProductCard product={product} />
+              <ProductCard
+                product={product}
+                action={<AddToCartButton product={product} shopName={shop.name} disabled={!shop.is_open} />}
+              />
             </li>
           ))}
         </ul>
@@ -44,9 +49,12 @@ async function ShopContent({ params }: Props) {
 export default function ShopPage({ params }: Props) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-4 sm:p-8">
-      <Link href="/" className="text-sm text-emerald-700 underline dark:text-emerald-400">
-        ← Toutes les boutiques
-      </Link>
+      <div className="flex items-center justify-between">
+        <Link href="/" className="text-sm text-emerald-700 underline dark:text-emerald-400">
+          ← Toutes les boutiques
+        </Link>
+        <CartLink />
+      </div>
       <Suspense fallback={<p className="text-zinc-500">Chargement…</p>}>
         <ShopContent params={params} />
       </Suspense>

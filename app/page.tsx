@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import { CartLink } from '@/components/cart/CartLink'
 import { ShopCard } from '@/components/shop/ShopCard'
 import { getOpenShops } from '@/lib/queries/shops'
 
@@ -26,7 +27,10 @@ export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-4 sm:p-8">
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-semibold">Livraisent</h1>
+        <div className="flex items-center justify-between">
+          <h1 className="text-3xl font-semibold">Livraisent</h1>
+          <CartLink />
+        </div>
         <p className="text-zinc-600 dark:text-zinc-400">
           Vos boutiques de quartier, livrées chez vous. Paiement à la livraison.
         </p>
