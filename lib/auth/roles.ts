@@ -66,6 +66,7 @@ export const ROLE_THEME: Record<Role | 'visitor', RoleTheme> = {
     label: 'Espace boutique',
     links: [
       { href: '/boutique', label: 'Tableau de bord' },
+      { href: '/boutique/orders', label: 'Commandes' },
       { href: '/boutique/products', label: 'Produits' },
       { href: '/boutique/settings', label: 'Réglages' },
     ],

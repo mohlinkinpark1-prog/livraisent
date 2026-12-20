@@ -44,10 +44,10 @@ async function BoutiqueHome() {
       )}
       {shop.is_active && <OpenToggle isOpen={shop.is_open} />}
       <section className="grid grid-cols-2 gap-3">
-        <div className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
+        <Link href="/boutique/orders" className="rounded-xl border border-zinc-200 p-4 hover:bg-brand-soft dark:border-zinc-800">
           <p className="text-3xl font-semibold">{pending}</p>
           <p className="text-sm text-zinc-500">commande{pending > 1 ? 's' : ''} en attente</p>
-        </div>
+        </Link>
         <Link href="/boutique/products" className="rounded-xl border border-zinc-200 p-4 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900">
           <p className="text-3xl font-semibold">{onSale}</p>
           <p className="text-sm text-zinc-500">

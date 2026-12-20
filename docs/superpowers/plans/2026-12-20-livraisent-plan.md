@@ -797,6 +797,8 @@ git commit -m "feat(boutique): inscription et gestion du catalogue"
 
 ### Task 10: Espace boutique - commandes entrantes
 
+> **Fait le 20/12/2026 sur le PC de Momo.** Migration `20261220205110_0007_shop_order_transitions.sql` appliquée sur livraisent-dev : `shop_accept_order`, `shop_mark_ready`, `shop_reject_order` (motif obligatoire, `cancelled_by = boutique`), toutes en security definer via `private.lock_shop_order` (commande de sa boutique, verrouillée). Aucune modification directe des commandes (42501). Tests pgTAP `supabase/tests/shop_transitions_test.sql`, vérifiés sur la base de dev dans une transaction annulée. Page `/boutique/orders` : à accepter, en préparation, prêtes ou en livraison, terminées du jour (minuit heure d'Alger), part de la boutique mise en avant, bouton Actualiser en attendant le temps réel (tâche 14). Actions `app/actions/shop-orders.ts`, machine à états `lib/orders/state-machine.ts`.
+
 **Fichiers :**
 - Créer : `lib/orders/state-machine.ts`, `app/boutique/orders/page.tsx`, `supabase/migrations/0005_shop_order_transitions.sql`, `tests/unit/state-machine.test.ts`, `tests/db/shop-transitions.test.ts`
 

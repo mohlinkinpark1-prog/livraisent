@@ -30,7 +30,7 @@ describe('interfaces par rôle', () => {
   })
 
   it('chaque espace a son menu', () => {
-    expect(ROLE_THEME.boutique.links.map((l) => l.href)).toEqual(['/boutique', '/boutique/products', '/boutique/settings'])
+    expect(ROLE_THEME.boutique.links.map((l) => l.href)).toEqual(['/boutique', '/boutique/orders', '/boutique/products', '/boutique/settings'])
     expect(ROLE_THEME.livreur.links[0].href).toBe('/livreur')
     expect(ROLE_THEME.client.links.map((l) => l.href)).toEqual(['/', '/cart'])
   })
