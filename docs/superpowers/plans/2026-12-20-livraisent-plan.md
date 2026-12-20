@@ -324,6 +324,15 @@ git commit -m "feat(db): schéma initial et RLS par rôle"
 
 ### Task 3: Authentification et rôles
 
+> **Fait le 20/12/2026.** Écarts avec le texte ci-dessous, imposés par les versions actuelles :
+> - Next.js 16 a renommé `middleware.ts` en **`proxy.ts`** (fonction `proxy`, runtime Node). Le test est `tests/unit/proxy.test.ts`.
+> - Supabase recommande la **clé publishable** (`sb_publishable_…`) : variable `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` au lieu de `ANON_KEY`. Session vérifiée par `auth.getClaims()`.
+> - Pages d'auth : le formulaire est dans un `<Suspense>` (Cache Components de Next 16 l'exige pour lire `searchParams`).
+> - Ajouts : `lib/auth/validation.ts` (Zod, messages français, `safeNextPath` contre les redirections externes), `app/auth/callback/route.ts` (lien de confirmation d'email), `supabase/tests/roles_test.sql` (14 tests pgTAP, verts en local et sur le projet de dev), tests `require-role` et `auth-validation`.
+> - Le trigger `handle_new_user` met **toujours** le rôle `client`, même si les métadonnées d'inscription demandent autre chose.
+> - Le conseiller Supabase signale `register_shop` / `register_driver` comme appelables par un compte connecté : c'est voulu, les deux fonctions vérifient elles-mêmes le rôle.
+> - Configuration Supabase à faire dans le tableau de bord avant la mise en ligne : Authentication → URL Configuration → Site URL et Redirect URLs (`https://<domaine>/auth/callback`).
+
 **Fichiers :**
 - Créer : `lib/supabase/client.ts`, `lib/supabase/server.ts`, `lib/supabase/admin.ts`, `lib/types.ts`, `lib/auth/require-role.ts`, `middleware.ts`, `app/(auth)/login/page.tsx`, `app/(auth)/signup/page.tsx`, `supabase/migrations/0003_roles.sql`, `tests/unit/middleware.test.ts`, `tests/db/roles.test.ts`
 

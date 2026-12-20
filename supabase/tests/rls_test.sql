@@ -26,7 +26,9 @@ insert into profiles (id, role, full_name) values
   ('00000000-0000-0000-0000-0000000000c2', 'boutique', 'Boutique 2'),
   ('00000000-0000-0000-0000-0000000000d1', 'livreur', 'Livreur 1'),
   ('00000000-0000-0000-0000-0000000000d2', 'livreur', 'Livreur inactif'),
-  ('00000000-0000-0000-0000-0000000000ad', 'admin', 'Admin');
+  ('00000000-0000-0000-0000-0000000000ad', 'admin', 'Admin')
+-- le trigger handle_new_user (migration 0004) a déjà créé des profils client
+on conflict (id) do update set role = excluded.role, full_name = excluded.full_name;
 
 insert into driver_profiles (id, vehicle_type, is_active) values
   ('00000000-0000-0000-0000-0000000000d1', 'moto', true),

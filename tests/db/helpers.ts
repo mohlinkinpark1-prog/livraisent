@@ -2,11 +2,11 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { randomUUID } from 'node:crypto'
 
 const url = process.env.SUPABASE_TEST_URL
-const anonKey = process.env.SUPABASE_TEST_ANON_KEY
+const publishableKey = process.env.SUPABASE_TEST_PUBLISHABLE_KEY
 const serviceKey = process.env.SUPABASE_TEST_SERVICE_ROLE_KEY
 
 /** Vrai si les variables du projet Supabase de test sont présentes. */
-export const hasTestDb = Boolean(url && anonKey && serviceKey)
+export const hasTestDb = Boolean(url && publishableKey && serviceKey)
 
 const noSession = { auth: { persistSession: false, autoRefreshToken: false } }
 
@@ -36,7 +36,7 @@ export async function createTestUser(role: TestRole): Promise<{ id: string; clie
     if (driver.error) throw driver.error
   }
 
-  const client = createClient(url!, anonKey!, noSession)
+  const client = createClient(url!, publishableKey!, noSession)
   const signIn = await client.auth.signInWithPassword({ email, password })
   if (signIn.error) throw signIn.error
   return { id, client }
