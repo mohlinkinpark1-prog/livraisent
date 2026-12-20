@@ -3,6 +3,7 @@ import { Suspense } from 'react'
 import { CourseOfferCard } from '@/components/driver/CourseOfferCard'
 import { RefreshButton } from '@/components/shop/RefreshButton'
 import { requireRole } from '@/lib/auth/require-role'
+import { getMyCounterOffers } from '@/lib/queries/counter-offers'
 import { getCurrentCourse, getOpenCourses } from '@/lib/queries/courses'
 import { getMyDriver } from '@/lib/queries/driver'
 import { createServerSupabase } from '@/lib/supabase/server'
@@ -25,7 +26,11 @@ async function OffersContent() {
   }
 
   const position = driver.current_lat !== null && driver.current_lng !== null ? { lat: driver.current_lat, lng: driver.current_lng } : null
-  const [current, offers] = await Promise.all([getCurrentCourse(supabase, profile.id), getOpenCourses(supabase, position)])
+  const [current, offers, myCounters] = await Promise.all([
+    getCurrentCourse(supabase, profile.id),
+    getOpenCourses(supabase, position),
+    getMyCounterOffers(supabase, profile.id),
+  ])
 
   return (
     <>
@@ -46,7 +51,7 @@ async function OffersContent() {
       {offers.length === 0 ? (
         <p className="text-zinc-500">Aucune course prête pour le moment.</p>
       ) : (
-        offers.map((o) => <CourseOfferCard key={o.id} offer={o} disabled={current !== null} />)
+        offers.map((o) => <CourseOfferCard key={o.id} offer={o} disabled={current !== null} myCounter={myCounters.get(o.id) ?? null} />)
       )}
     </>
   )

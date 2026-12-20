@@ -127,3 +127,22 @@ export async function setOnline(online: boolean): Promise<Result> {
   revalidatePath('/livreur')
   return {}
 }
+
+const feeSchema = z.int({ error: 'Prix invalide' }).min(1, { error: 'Prix invalide' }).max(100_000, { error: 'Prix invalide' })
+
+/** Le livreur propose un autre prix de livraison pour une course prête. */
+export async function counterOffer(orderId: string, feeDzd: number): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!courseId.safeParse(orderId).success) return { ok: false, error: 'Course introuvable' }
+  const fee = feeSchema.safeParse(feeDzd)
+  if (!fee.success) return { ok: false, error: 'Indiquez un prix en dinars' }
+  const { supabase, userId } = await currentUser()
+  if (!userId) return { ok: false, error: 'Connectez-vous' }
+
+  const { error } = await supabase.rpc('driver_counter_offer', { p_order_id: orderId, p_fee_dzd: fee.data })
+  if (error) {
+    return { ok: false, error: error.code === BUSINESS_ERROR ? error.message : 'Action impossible pour le moment, réessayez' }
+  }
+  revalidatePath('/livreur/offers')
+  notifyLater('counter_offer', orderId)
+  return { ok: true }
+}

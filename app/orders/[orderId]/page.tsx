@@ -3,8 +3,10 @@ import { notFound, redirect } from 'next/navigation'
 import { Suspense } from 'react'
 import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge'
 import { EnableNotifications } from '@/components/notifications/EnableNotifications'
+import { CounterOffers } from '@/components/orders/CounterOffers'
 import { LiveOrderTracking } from '@/components/orders/LiveOrderTracking'
 import { formatDzd } from '@/lib/money'
+import { getPendingCounterOffers } from '@/lib/queries/counter-offers'
 import { getOrderDetail } from '@/lib/queries/orders'
 import { createServerSupabase } from '@/lib/supabase/server'
 
@@ -20,6 +22,9 @@ async function OrderContent({ params }: Props) {
   const detail = await getOrderDetail(supabase, orderId, userId)
   if (!detail) notFound()
   const { order, items, shopName, shop, deliveryCode, tracking } = detail
+  // Prix négociable tant qu'aucun livreur n'a pris la course
+  const negotiable = order.customer_id === userId && order.driver_id === null && ['pending', 'accepted', 'ready'].includes(order.status)
+  const counterOffers = negotiable ? await getPendingCounterOffers(supabase, order.id) : []
 
   return (
     <>
@@ -52,6 +57,14 @@ async function OrderContent({ params }: Props) {
 
       {!['delivered', 'cancelled', 'failed'].includes(order.status) && (
         <EnableNotifications reason="Soyez prévenu quand la boutique accepte et quand le livreur arrive." />
+      )}
+      {negotiable && (
+        <CounterOffers
+          orderId={order.id}
+          subtotalDzd={order.subtotal_dzd}
+          proposedFeeDzd={order.delivery_fee_dzd}
+          initialOffers={counterOffers}
+        />
       )}
       <LiveOrderTracking
         initialOrder={{ id: order.id, status: order.status, driver_id: order.driver_id, cancel_reason: order.cancel_reason }}

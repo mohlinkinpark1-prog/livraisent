@@ -5,7 +5,16 @@ import { formatDzd } from '@/lib/money'
 import { sendPushToUsers, type PushPayload } from '@/lib/notifications/send'
 import { createAdminClient } from '@/lib/supabase/admin'
 
-export type OrderEvent = 'created' | 'accepted' | 'rejected' | 'ready' | 'assigned' | 'picked_up' | 'delivered'
+export type OrderEvent =
+  | 'created'
+  | 'accepted'
+  | 'rejected'
+  | 'ready'
+  | 'assigned'
+  | 'picked_up'
+  | 'delivered'
+  | 'counter_offer'
+  | 'counter_accepted'
 
 /** Livreurs prévenus d'une course prête : en ligne, vus il y a moins de 10 min, à moins de 15 km. */
 const DRIVER_RADIUS_KM = 15
@@ -14,6 +23,8 @@ const DRIVER_SEEN_MS = 10 * 60_000
 type OrderInfo = {
   id: string
   customer_id: string
+  driver_id?: string | null
+  delivery_fee_dzd?: number
   total_dzd: number
   shop_amount_dzd: number
   driver_amount_dzd: number
@@ -56,6 +67,15 @@ export function messagesFor(event: OrderEvent, o: OrderInfo, driverIds: string[]
       ]
     case 'picked_up':
       return [{ to: client, payload: { title: 'Votre commande arrive', body: `Préparez ${formatDzd(o.total_dzd)} en espèces et votre code`, url: clientUrl } }]
+    case 'counter_offer':
+      return [{ to: client, payload: { title: 'Un livreur propose un autre prix', body: 'Acceptez ou refusez son offre', url: clientUrl } }]
+    case 'counter_accepted':
+      return [
+        {
+          to: o.driver_id ? [o.driver_id] : [],
+          payload: { title: 'Prix accepté', body: `Course à ${formatDzd(o.delivery_fee_dzd ?? o.driver_amount_dzd)} : allez à ${shopName}`, url: `/livreur/course/${o.id}` },
+        },
+      ]
     case 'delivered':
       return [
         { to: client, payload: { title: 'Commande livrée', body: 'Merci et bon appétit !', url: clientUrl } },
@@ -74,7 +94,7 @@ export async function notifyOrderEvent(event: OrderEvent, orderId: string): Prom
     const admin = createAdminClient()
     const { data } = await admin
       .from('orders')
-      .select('id, customer_id, total_dzd, shop_amount_dzd, driver_amount_dzd, cancel_reason, shop:shops(name, owner_id, lat, lng)')
+      .select('id, customer_id, driver_id, delivery_fee_dzd, total_dzd, shop_amount_dzd, driver_amount_dzd, cancel_reason, shop:shops(name, owner_id, lat, lng)')
       .eq('id', orderId)
       .maybeSingle()
     const order = data as unknown as OrderInfo | null

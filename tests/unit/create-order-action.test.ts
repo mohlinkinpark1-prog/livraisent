@@ -29,7 +29,7 @@ describe('createOrder', () => {
     rpc.mockReset().mockResolvedValue({ data: { id: 'o1' }, error: null })
   })
 
-  it('appelle create_order avec les identifiants et quantités seulement (aucun prix)', async () => {
+  it('appelle create_order avec les identifiants et quantités seulement (aucun prix de produit)', async () => {
     await expect(createOrder(valid)).resolves.toEqual({ orderId: 'o1' })
     expect(rpc).toHaveBeenCalledWith('create_order', {
       p_shop_id: valid.shopId,
@@ -38,7 +38,17 @@ describe('createOrder', () => {
       p_lat: valid.lat,
       p_lng: valid.lng,
       p_notes: 'Bâtiment B',
+      p_delivery_fee_dzd: null,
     })
+  })
+
+  it('transmet le prix de livraison proposé par le client', async () => {
+    await createOrder({ ...valid, deliveryFeeDzd: 250 })
+    expect(rpc.mock.calls.at(-1)?.[1]).toMatchObject({ p_delivery_fee_dzd: 250 })
+  })
+
+  it('refuse un prix de livraison non entier', async () => {
+    await expect(createOrder({ ...valid, deliveryFeeDzd: 99.5 })).resolves.toEqual({ error: 'Prix de livraison invalide' })
   })
 
   it('refuse sans connexion, sans appeler la base', async () => {

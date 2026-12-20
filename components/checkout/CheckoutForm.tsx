@@ -8,12 +8,14 @@ import { useCart } from '@/hooks/useCart'
 import { cartTotal, saveCart } from '@/lib/cart'
 import { formatDzd } from '@/lib/money'
 import { createOrder } from '@/lib/orders/create-order'
+import type { DeliveryFeeRange } from '@/lib/queries/settings'
 
-export function CheckoutForm({ deliveryFeeDzd }: { deliveryFeeDzd: number }) {
+export function CheckoutForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
   const cart = useCart()
   const router = useRouter()
   const [address, setAddress] = useState<AddressValue | null>(null)
   const [notes, setNotes] = useState('')
+  const [feeInput, setFeeInput] = useState(String(feeRange.suggestedDzd))
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
@@ -29,11 +31,18 @@ export function CheckoutForm({ deliveryFeeDzd }: { deliveryFeeDzd: number }) {
   }
 
   const subtotal = cartTotal(cart)
+  const fee = Number(feeInput)
+  const feeValid = feeInput.trim() !== '' && Number.isInteger(fee) && fee >= feeRange.minDzd && fee <= feeRange.maxDzd
+  const deliveryFeeDzd = feeValid ? fee : feeRange.suggestedDzd
 
   function submit() {
     if (!cart) return
     if (!address) {
       setError('Choisissez une adresse de livraison')
+      return
+    }
+    if (!feeValid) {
+      setError(`Prix de livraison entre ${formatDzd(feeRange.minDzd)} et ${formatDzd(feeRange.maxDzd)}`)
       return
     }
     setError(null)
@@ -45,6 +54,7 @@ export function CheckoutForm({ deliveryFeeDzd }: { deliveryFeeDzd: number }) {
         lat: address.lat,
         lng: address.lng,
         notes: notes.trim() || undefined,
+        deliveryFeeDzd: fee,
       })
       if ('error' in result) {
         setError(result.error)
@@ -89,13 +99,35 @@ export function CheckoutForm({ deliveryFeeDzd }: { deliveryFeeDzd: number }) {
         </label>
       </section>
 
+      <section className="flex flex-col gap-2">
+        <h2 className="font-medium">Prix de la livraison</h2>
+        <label className="flex flex-col gap-1 text-sm">
+          Votre proposition (DA)
+          <input
+            type="number"
+            inputMode="numeric"
+            min={feeRange.minDzd}
+            max={feeRange.maxDzd}
+            step={10}
+            value={feeInput}
+            onChange={(e) => setFeeInput(e.target.value)}
+            aria-invalid={!feeValid}
+            className="border bg-white px-4 py-3 text-base tabular-nums dark:bg-zinc-900"
+          />
+        </label>
+        <p className="text-sm text-zinc-500">
+          Prix conseillé : {formatDzd(feeRange.suggestedDzd)} (entre {formatDzd(feeRange.minDzd)} et {formatDzd(feeRange.maxDzd)}).
+          Un livreur accepte votre prix ou vous propose le sien, que vous êtes libre d’accepter.
+        </p>
+      </section>
+
       <section className="flex flex-col gap-1 border-t border-zinc-200 pt-4 dark:border-zinc-800">
         <div className="flex justify-between">
           <span>Sous-total</span>
           <span className="tabular-nums">{formatDzd(subtotal)}</span>
         </div>
         <div className="flex justify-between">
-          <span>Livraison</span>
+          <span>Livraison (proposée)</span>
           <span className="tabular-nums">{formatDzd(deliveryFeeDzd)}</span>
         </div>
         <div className="flex justify-between text-lg font-semibold">

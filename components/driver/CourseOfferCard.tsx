@@ -2,22 +2,54 @@
 
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
-import { acceptCourse } from '@/app/actions/driver'
-import { errorBox, primaryButton } from '@/components/shop/boutique-ui'
+import { acceptCourse, counterOffer } from '@/app/actions/driver'
+import { errorBox, inputClass, primaryButton } from '@/components/shop/boutique-ui'
 import { formatKm } from '@/lib/geo/distance'
 import { formatDzd } from '@/lib/money'
+import type { CounterOffer } from '@/lib/queries/counter-offers'
 import type { CourseOffer } from '@/lib/queries/courses'
 
 /** Une course prête : gain, trajet, argent à encaisser, bouton Accepter. */
-export function CourseOfferCard({ offer, disabled }: { offer: CourseOffer; disabled?: boolean }) {
+export function CourseOfferCard({
+  offer,
+  disabled,
+  myCounter = null,
+}: {
+  offer: CourseOffer
+  disabled?: boolean
+  myCounter?: CounterOffer | null
+}) {
   const router = useRouter()
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
+  const [counterOpen, setCounterOpen] = useState(false)
+  const [counterFee, setCounterFee] = useState('')
+  const waiting = myCounter?.status === 'pending'
+
+  function sendCounter() {
+    const fee = Number(counterFee)
+    if (!Number.isInteger(fee) || fee <= 0) {
+      setError('Indiquez un prix en dinars')
+      return
+    }
+    setError(null)
+    startTransition(async () => {
+      const result = await counterOffer(offer.id, fee)
+      if (result.ok) {
+        setCounterOpen(false)
+        setCounterFee('')
+        router.refresh()
+      } else setError(result.error)
+    })
+  }
 
   return (
     <article className="flex flex-col gap-3 card p-5">
       <header className="flex items-baseline justify-between gap-2">
-        <p className="text-2xl font-semibold tabular-nums text-link">{formatDzd(offer.driver_amount_dzd)}</p>
+        <div>
+          <p className="text-2xl font-semibold tabular-nums text-link">{formatDzd(offer.driver_amount_dzd)}</p>
+          <p className="text-xs text-zinc-500">prix proposé par le client</p>
+        </div>
         <p className="text-sm text-zinc-500">
           {offer.tripKm !== null ? `trajet ${formatKm(offer.tripKm)}` : ''}
         </p>
@@ -41,6 +73,15 @@ export function CourseOfferCard({ offer, disabled }: { offer: CourseOffer; disab
         Encaisser {formatDzd(offer.total_dzd)} auprès du client · remettre {formatDzd(offer.shop_amount_dzd)} à la boutique
       </p>
 
+      {waiting && (
+        <p role="status" className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+          Vous proposez {formatDzd(myCounter!.fee_dzd)} : en attente de la réponse du client.
+        </p>
+      )}
+      {myCounter?.status === 'declined' && (
+        <p className="text-sm text-zinc-500">Le client a refusé votre prix de {formatDzd(myCounter.fee_dzd)}.</p>
+      )}
+
       {error && (
         <p role="alert" className={errorBox}>
           {error}
@@ -62,8 +103,41 @@ export function CourseOfferCard({ offer, disabled }: { offer: CourseOffer; disab
         }}
         className={`${primaryButton} min-h-12 text-lg`}
       >
-        {pending ? 'Acceptation…' : 'Accepter la course'}
+        {pending ? 'Envoi…' : `Accepter à ${formatDzd(offer.driver_amount_dzd)}`}
       </button>
+
+      {counterOpen ? (
+        <div className="flex flex-wrap items-end gap-2">
+          <label className="flex flex-1 flex-col gap-1 text-sm">
+            Votre prix (DA)
+            <input
+              type="number"
+              inputMode="numeric"
+              min={1}
+              step={10}
+              value={counterFee}
+              onChange={(e) => setCounterFee(e.target.value)}
+              className={inputClass}
+              autoFocus
+            />
+          </label>
+          <button type="button" disabled={pending || disabled} onClick={sendCounter} className="btn-ghost min-h-12">
+            Envoyer
+          </button>
+          <button type="button" onClick={() => setCounterOpen(false)} className="min-h-12 px-3 text-sm underline">
+            Annuler
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          disabled={pending || disabled}
+          onClick={() => setCounterOpen(true)}
+          className="btn-ghost min-h-12"
+        >
+          {waiting ? 'Changer mon prix' : 'Proposer un autre prix'}
+        </button>
+      )}
     </article>
   )
 }

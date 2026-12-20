@@ -1260,6 +1260,12 @@ git commit -m "feat(livreur): app Android Capacitor avec GPS en arrière-plan"
 
 ---
 
+## Après l'essai sur PC (21/12/2026)
+
+- **Prix de livraison négocié** (choix de Momo) : le client propose un prix en commandant (prix conseillé = `delivery_fee_dzd`, fourchette `delivery_fee_min_dzd`–`delivery_fee_max_dzd`, 100–3000 DA). Un livreur accepte la course à ce prix ou fait une contre-offre (`driver_counter_offer`, une par livreur, remplaçable). Le client voit les contre-offres en direct et en accepte une (`customer_accept_counter_offer` : course attribuée à ce livreur, frais, total et part livreur recalculés) ou les refuse. Migration 0014, table `fee_counter_offers` (lecture : le livreur, le client, l'admin ; écriture uniquement par fonctions). Notifications : contre-offre → client ; prix accepté → livreur.
+- **Position approximative** : la précision GPS est enregistrée (`accuracy_m`, migration 0013). Au-delà de 1 km (PC sans GPS, position par IP), la carte affiche « position approximative » sans heure d'arrivée, et le livreur est invité à utiliser son téléphone.
+- **Brave** : si l'abonnement push échoue sur Brave, l'app explique le réglage « Utiliser les services Google pour la messagerie push » (brave://settings/privacy).
+
 ## Auto-revue du plan
 
 - **Couverture de la spec** : espaces client (4, 5, 6, 7, 8, 14), boutique (9, 10), livreur (11, 12, 13), admin (16), GPS/carte (6, 13, 14), notifications (15), sécurité/RLS (2, 3), erreurs (6, 7, 12, 13, 14), tests (chaque tâche + 17), lots (mappés 1→18). Paiement espèces et partage boutique/livreur : tâches 7, 10, 13 + checklist 17. GPS en arrière-plan : tâche 18. Marché Algérie (DZD, Alger) : contraintes globales. Gratuit au lancement : aucune tâche de facturation.

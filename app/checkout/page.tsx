@@ -1,13 +1,13 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { CheckoutForm } from '@/components/checkout/CheckoutForm'
-import { getDeliveryFeeDzd } from '@/lib/queries/settings'
+import { getDeliveryFeeRange } from '@/lib/queries/settings'
 
 export const metadata: Metadata = { title: 'Commander · Livraisent' }
 
 async function Checkout() {
-  const fee = await getDeliveryFeeDzd()
-  return <CheckoutForm deliveryFeeDzd={fee} />
+  const range = await getDeliveryFeeRange()
+  return <CheckoutForm feeRange={range} />
 }
 
 export default function CheckoutPage() {
