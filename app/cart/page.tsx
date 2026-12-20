@@ -13,7 +13,7 @@ export default function CartPage() {
     return (
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
         <h1 className="text-2xl font-semibold">Votre panier est vide</h1>
-        <Link href="/" className="rounded-lg bg-emerald-600 px-4 py-2 font-medium text-white hover:bg-emerald-700">
+        <Link href="/" className="rounded-lg bg-accent px-4 py-2 font-medium text-accent-fg hover:bg-accent-hover">
           Voir les boutiques
         </Link>
       </main>
@@ -22,7 +22,7 @@ export default function CartPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 p-4 sm:p-8">
-      <Link href={`/shops/${cart.shopId}`} className="text-sm text-emerald-700 underline dark:text-emerald-400">
+      <Link href={`/shops/${cart.shopId}`} className="text-sm text-link underline">
         ← Retour à {cart.shopName}
       </Link>
       <h1 className="text-2xl font-semibold">Panier · {cart.shopName}</h1>
@@ -44,7 +44,7 @@ export default function CartPage() {
       <div className="flex flex-col gap-2 sm:flex-row-reverse">
         <Link
           href="/checkout"
-          className="rounded-lg bg-emerald-600 px-4 py-3 text-center font-medium text-white hover:bg-emerald-700 sm:flex-1"
+          className="rounded-lg bg-accent px-4 py-3 text-center font-medium text-accent-fg hover:bg-accent-hover sm:flex-1"
         >
           Commander
         </Link>

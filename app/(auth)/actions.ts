@@ -2,7 +2,9 @@
 
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { postLoginPath } from '@/lib/auth/roles'
 import { parseSignIn, parseSignUp, safeNextPath } from '@/lib/auth/validation'
+import type { Role } from '@/lib/types'
 import { createServerSupabase } from '@/lib/supabase/server'
 
 export type AuthState = { error?: string; info?: string } | undefined
@@ -24,10 +26,12 @@ export async function signIn(_prev: AuthState, form: FormData): Promise<AuthStat
   if (!parsed.ok) return { error: parsed.error }
 
   const supabase = await createServerSupabase()
-  const { error } = await supabase.auth.signInWithPassword(parsed.data)
+  const { data, error } = await supabase.auth.signInWithPassword(parsed.data)
   if (error) return { error: authMessage(error.code) }
 
-  redirect(safeNextPath(form.get('next')))
+  // Chaque rôle arrive dans son espace (une boutique sur son tableau de bord…)
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', data.user.id).maybeSingle<{ role: Role }>()
+  redirect(postLoginPath(profile?.role ?? 'client', safeNextPath(form.get('next'))))
 }
 
 export async function signUp(_prev: AuthState, form: FormData): Promise<AuthState> {

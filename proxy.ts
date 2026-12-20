@@ -1,6 +1,15 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { homeFor } from '@/lib/auth/roles'
 import { supabaseEnv } from '@/lib/supabase/env'
+import type { Role } from '@/lib/types'
+
+/** Redirection qui garde les cookies de session rafraîchis par Supabase. */
+function redirectWithCookies(url: URL, from: NextResponse): NextResponse {
+  const res = NextResponse.redirect(url)
+  for (const cookie of from.cookies.getAll()) res.cookies.set(cookie)
+  return res
+}
 
 const PROTECTED_PREFIXES = ['/boutique', '/livreur', '/admin', '/checkout', '/orders']
 
@@ -43,6 +52,22 @@ export async function proxy(request: NextRequest) {
     login.search = ''
     login.searchParams.set('next', `${pathname}${search}`)
     return NextResponse.redirect(login)
+  }
+
+  // L'accueil public est celui des clients : les autres rôles vont dans leur espace.
+  if (data?.claims && pathname === '/') {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', data.claims.sub)
+      .maybeSingle<{ role: Role }>()
+    const home = profile ? homeFor(profile.role) : '/'
+    if (home !== '/') {
+      const target = request.nextUrl.clone()
+      target.pathname = home
+      target.search = ''
+      return redirectWithCookies(target, response)
+    }
   }
 
   return response

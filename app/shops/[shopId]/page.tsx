@@ -50,7 +50,7 @@ export default function ShopPage({ params }: Props) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-4 sm:p-8">
       <div className="flex items-center justify-between">
-        <Link href="/" className="text-sm text-emerald-700 underline dark:text-emerald-400">
+        <Link href="/" className="text-sm text-link underline">
           ← Toutes les boutiques
         </Link>
         <CartLink />

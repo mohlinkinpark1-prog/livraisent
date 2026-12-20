@@ -36,10 +36,10 @@ export function OrderTimeline({ status, cancelReason }: Props) {
           >
             <span
               aria-hidden="true"
-              className={`h-3 w-3 shrink-0 rounded-full ${done ? 'bg-emerald-600' : 'border border-zinc-300 dark:border-zinc-600'}`}
+              className={`h-3 w-3 shrink-0 rounded-full ${done ? 'bg-brand' : 'border border-zinc-300 dark:border-zinc-600'}`}
             />
             <span
-              className={`${done ? 'done font-medium' : 'text-zinc-500'} ${index === current ? 'text-emerald-700 dark:text-emerald-400' : ''}`}
+              className={`${done ? 'done font-medium' : 'text-zinc-500'} ${index === current ? 'text-link' : ''}`}
             >
               {step.label}
             </span>

@@ -23,7 +23,7 @@ export function ProductAdminRow({ product }: { product: MyProduct }) {
 
   if (editing) {
     return (
-      <li className="rounded-xl border border-emerald-600 p-3">
+      <li className="rounded-xl border border-link p-3">
         <ProductForm product={product} onDone={() => setEditing(false)} />
       </li>
     )
@@ -39,12 +39,12 @@ export function ProductAdminRow({ product }: { product: MyProduct }) {
         <div className="flex flex-1 flex-col">
           <span className="font-medium">{product.name}</span>
           {product.description && <span className="text-sm text-zinc-500">{product.description}</span>}
-          <span className="font-semibold text-emerald-700 dark:text-emerald-400">{formatDzd(product.price_dzd)}</span>
+          <span className="font-semibold text-link">{formatDzd(product.price_dzd)}</span>
         </div>
         <span
           className={`h-fit rounded-full px-2 py-0.5 text-xs ${
             product.is_available
-              ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+              ? 'bg-brand-soft text-link'
               : 'bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
           }`}
         >

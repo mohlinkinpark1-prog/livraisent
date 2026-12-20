@@ -4,7 +4,7 @@ import type { CartLine } from '@/lib/cart'
 import { formatDzd } from '@/lib/money'
 
 const btn =
-  'flex h-8 w-8 items-center justify-center rounded-full border border-zinc-300 text-lg leading-none hover:border-emerald-600 dark:border-zinc-700'
+  'flex h-8 w-8 items-center justify-center rounded-full border border-zinc-300 text-lg leading-none hover:border-link dark:border-zinc-700'
 
 export function CartLineRow({ line, onQuantity }: { line: CartLine; onQuantity: (q: number) => void }) {
   return (

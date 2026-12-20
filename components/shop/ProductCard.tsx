@@ -14,7 +14,7 @@ export function ProductCard({ product, action }: { product: Product; action?: Re
         <h3 className="font-medium">{product.name}</h3>
         {product.description && <p className="text-sm text-zinc-500">{product.description}</p>}
         <div className="mt-auto flex items-center justify-between gap-2">
-          <span data-testid="price" className="font-semibold text-emerald-700 dark:text-emerald-400">
+          <span data-testid="price" className="font-semibold text-link">
             {formatDzd(product.price_dzd)}
           </span>
           {action}

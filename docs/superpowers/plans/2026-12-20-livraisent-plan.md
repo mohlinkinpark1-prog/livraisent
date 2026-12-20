@@ -783,6 +783,18 @@ git commit -m "feat(boutique): inscription et gestion du catalogue"
 
 ---
 
+### Task 9b: Interfaces par rôle (ajoutée le 20/12/2026 à la demande de Momo)
+
+> **Fait le 20/12/2026.** Une seule app ; après la connexion, tout change selon le rôle.
+> - `lib/auth/roles.ts` : accueil par rôle (client `/`, boutique `/boutique`, livreur `/livreur`, admin `/admin`), `postLoginPath` (page demandée si le rôle y a droit, sinon son accueil ; un client peut entrer dans `/boutique` et `/livreur` pour s'inscrire), menu et nom de chaque espace. Tests `tests/unit/roles.test.ts`.
+> - `signIn` redirige vers l'espace du rôle ; le proxy renvoie une boutique, un livreur ou un admin qui ouvre `/` vers son accueil.
+> - Barre du haut commune `components/layout/AppHeader.tsx` (menu du rôle, nom, déconnexion ; connexion / inscription pour un visiteur) ; elle pose `data-role`, qui choisit la palette.
+> - **Couleurs, règle 60-30-10** (skill ui-ux-pro-max) dans `app/globals.css`, jetons Tailwind `surface` (60 % fond), `brand` / `link` (30 % barre, menu, liens), `accent` (10 % boutons d'action) : client orange + bleu, boutique bleu + vert, livreur ardoise + orange, admin neutre + violet (pas de palette admin dans ui-ux-pro-max : choix par défaut). Contraste ≥ 4,5:1. Les badges de statut de commande gardent leurs couleurs de sens (succès, alerte).
+> - `/livreur` et `/admin` existent comme pages d'accueil provisoires (contenu aux tâches 11 et 16).
+> - Pour un nouvel écran : utiliser `bg-accent text-accent-fg` pour l'action principale, `text-link` pour les liens, jamais de couleur de marque en dur.
+
+---
+
 ### Task 10: Espace boutique - commandes entrantes
 
 **Fichiers :**

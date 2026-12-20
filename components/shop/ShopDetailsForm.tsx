@@ -72,7 +72,7 @@ export function ShopDetailsForm({ shop }: { shop?: MyShop }) {
           {error}
         </p>
       )}
-      {saved && shop && <p className="text-sm text-emerald-700 dark:text-emerald-400">Réglages enregistrés.</p>}
+      {saved && shop && <p className="text-sm text-link">Réglages enregistrés.</p>}
       <button type="submit" disabled={pending} className={primaryButton}>
         {pending ? 'Enregistrement…' : shop ? 'Enregistrer' : 'Ouvrir ma boutique'}
       </button>

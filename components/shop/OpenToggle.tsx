@@ -24,7 +24,7 @@ export function OpenToggle({ isOpen }: { isOpen: boolean }) {
           })
         }}
         className={`flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-left font-medium disabled:opacity-60 ${
-          isOpen ? 'bg-emerald-600 text-white' : 'bg-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200'
+          isOpen ? 'bg-accent text-accent-fg' : 'bg-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200'
         }`}
       >
         <span>{isOpen ? 'Boutique ouverte : vous recevez des commandes' : 'Boutique fermée : aucune commande possible'}</span>

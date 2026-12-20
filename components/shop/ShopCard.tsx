@@ -5,14 +5,14 @@ export function ShopCard({ shop }: { shop: Shop }) {
   return (
     <Link
       href={`/shops/${shop.id}`}
-      className="flex flex-col gap-1 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm transition hover:border-emerald-500 dark:border-zinc-800 dark:bg-zinc-900"
+      className="flex flex-col gap-1 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm transition hover:border-link dark:border-zinc-800 dark:bg-zinc-900"
     >
       <div className="flex items-start justify-between gap-2">
         <h2 className="text-lg font-semibold">{shop.name}</h2>
         <span
           className={
             shop.is_open
-              ? 'shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+              ? 'shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-medium text-link'
               : 'shrink-0 rounded-full bg-zinc-200 px-2 py-0.5 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
           }
         >

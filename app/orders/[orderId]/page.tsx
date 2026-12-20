@@ -38,7 +38,7 @@ async function OrderContent({ params }: Props) {
       </header>
 
       {deliveryCode && (
-        <section className="rounded-2xl border-2 border-emerald-600 p-4 text-center">
+        <section className="rounded-2xl border-2 border-link p-4 text-center">
           <h2 className="text-sm font-medium">Code de livraison</h2>
           <p className="my-2 font-mono text-5xl font-bold tracking-[0.3em]" aria-label={`Code ${deliveryCode.split('').join(' ')}`}>
             {deliveryCode}
@@ -84,7 +84,7 @@ async function OrderContent({ params }: Props) {
 export default function OrderPage({ params }: Props) {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-4 sm:p-8">
-      <Link href="/" className="text-sm text-emerald-700 underline dark:text-emerald-400">
+      <Link href="/" className="text-sm text-link underline">
         ← Retour aux boutiques
       </Link>
       <Suspense fallback={<p className="text-zinc-500">Chargement de la commande…</p>}>

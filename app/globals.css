@@ -1,13 +1,78 @@
 @import "tailwindcss";
 
+/*
+ * Couleurs par rôle, règle 60-30-10 :
+ *   60 % --surface (fond des pages)
+ *   30 % --brand   (barre du haut, menu, liens, titres mis en avant)
+ *   10 % --accent  (boutons d'action principaux seulement)
+ * Palettes tirées de ui-ux-pro-max (« Food Delivery / On-Demand » pour les
+ * clients, « Classifieds / Buy-Sell » pour les boutiques, « Logistics/Delivery »
+ * pour les livreurs ; l'admin n'a pas de palette dédiée : neutre par défaut),
+ * tons assombris pour garder un contraste d'au moins 4,5:1 avec le texte.
+ * Le rôle vient de l'attribut data-role posé par la barre du haut (AppHeader).
+ */
 :root {
   --background: #ffffff;
   --foreground: #171717;
+
+  /* Visiteur et client : orange appétissant + bleu de confiance */
+  --surface: #fff7ed;
+  --brand: #c2410c;
+  --brand-fg: #ffffff;
+  --brand-soft: #ffedd5;
+  --link: #c2410c;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-fg: #ffffff;
+}
+
+/* Boutique : bleu « vendeur » + vert des ventes */
+body:has([data-role="boutique"]) {
+  --surface: #eff6ff;
+  --brand: #1d4ed8;
+  --brand-fg: #ffffff;
+  --brand-soft: #dbeafe;
+  --link: #1d4ed8;
+  --accent: #15803d;
+  --accent-hover: #166534;
+  --accent-fg: #ffffff;
+}
+
+/* Livreur : ardoise très lisible dehors + orange « livraison » */
+body:has([data-role="livreur"]) {
+  --surface: #f8fafc;
+  --brand: #0f172a;
+  --brand-fg: #ffffff;
+  --brand-soft: #e2e8f0;
+  --link: #c2410c;
+  --accent: #ea580c;
+  --accent-hover: #c2410c;
+  --accent-fg: #000000;
+}
+
+/* Admin : neutre + violet */
+body:has([data-role="admin"]) {
+  --surface: #f4f4f5;
+  --brand: #27272a;
+  --brand-fg: #ffffff;
+  --brand-soft: #e4e4e7;
+  --link: #6d28d9;
+  --accent: #6d28d9;
+  --accent-hover: #5b21b6;
+  --accent-fg: #ffffff;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-brand: var(--brand);
+  --color-brand-fg: var(--brand-fg);
+  --color-brand-soft: var(--brand-soft);
+  --color-link: var(--link);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -17,10 +82,22 @@
     --background: #0a0a0a;
     --foreground: #ededed;
   }
+  :root,
+  body:has([data-role]) {
+    --surface: #0a0a0a;
+    --brand-soft: #1f2937;
+    --link: #fdba74;
+  }
+  body:has([data-role="boutique"]) {
+    --link: #93c5fd;
+  }
+  body:has([data-role="admin"]) {
+    --link: #c4b5fd;
+  }
 }
 
 body {
-  background: var(--background);
+  background: var(--surface);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }

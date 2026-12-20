@@ -10,7 +10,7 @@ import type { LatLng } from '@/lib/types'
 export type AddressValue = { address: string; lat: number; lng: number }
 
 const input =
-  'w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base outline-none focus:border-emerald-600 dark:border-zinc-700 dark:bg-zinc-900'
+  'w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base outline-none focus:border-link dark:border-zinc-700 dark:bg-zinc-900'
 
 function pointLabel(p: LatLng): string {
   return `Point choisi sur la carte (${p.lat.toFixed(5)}, ${p.lng.toFixed(5)})`
@@ -81,7 +81,7 @@ export function AddressPicker({ value, onChange }: { value: AddressValue | null;
           type="button"
           onClick={useMyPosition}
           disabled={geo.loading}
-          className="shrink-0 rounded-lg border border-zinc-300 px-3 py-2 text-sm font-medium hover:border-emerald-600 disabled:opacity-60 dark:border-zinc-700"
+          className="shrink-0 rounded-lg border border-zinc-300 px-3 py-2 text-sm font-medium hover:border-link disabled:opacity-60 dark:border-zinc-700"
         >
           {geo.loading ? 'Localisation…' : 'Ma position'}
         </button>
@@ -110,7 +110,7 @@ export function AddressPicker({ value, onChange }: { value: AddressValue | null;
       <p className="text-xs text-zinc-500">Touchez la carte pour placer le point de livraison exactement.</p>
 
       {value && (
-        <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
+        <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm text-link">
           Livraison : {value.address}
         </p>
       )}

@@ -1,7 +1,5 @@
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
-import { BoutiqueNav } from '@/components/shop/BoutiqueNav'
 import { ProductAdminRow } from '@/components/shop/ProductAdminRow'
 import { ProductForm } from '@/components/shop/ProductForm'
 import { requireRole } from '@/lib/auth/require-role'
@@ -19,7 +17,6 @@ async function ProductsContent() {
     <>
       <header className="flex flex-col gap-3">
         <h1 className="text-2xl font-semibold">Mes produits</h1>
-        <BoutiqueNav current="/boutique/products" />
       </header>
       <section aria-labelledby="ajout" className="flex flex-col gap-2 rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
         <h2 id="ajout" className="font-medium">
@@ -48,9 +45,6 @@ async function ProductsContent() {
 export default function BoutiqueProductsPage() {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-4 sm:p-8">
-      <Link href="/" className="text-sm text-emerald-700 underline dark:text-emerald-400">
-        ← Accueil
-      </Link>
       <Suspense fallback={<p className="text-zinc-500">Chargement des produits…</p>}>
         <ProductsContent />
       </Suspense>
