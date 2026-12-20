@@ -99,13 +99,15 @@ livraisent/
 
 ### Task 1: Socle du projet
 
+> **Fait le 20/12/2026** dans le cloud : Next.js 16.5, React 19.3, Tailwind 4.3, Vitest 5. `@types/node` passé en `^22` (requis par Vitest 5). `tests/db/**` exclu de `npm test` (lancé par `npm run test:db`, tâche 2).
+
 **Fichiers :**
-- Créer : `package.json`, `tsconfig.json`, `next.config.ts`, `tailwind.config.ts`, `vitest.config.ts`, `tests/smoke.test.ts`, `.env.example`, `README.md`
+- Créer : `package.json`, `tsconfig.json`, `next.config.ts` (Tailwind v4 : pas de `tailwind.config.ts`, la config vit dans `app/globals.css`), `vitest.config.ts`, `tests/smoke.test.ts`, `.env.example`, `README.md`
 
 **Interfaces :**
 - Produit : `npm run dev`, `npm run build`, `npm test` opérationnels pour toutes les tâches suivantes.
 
-- [ ] **Étape 1 : Scaffolder Next.js dans le dossier projet**
+- [x] **Étape 1 : Scaffolder Next.js dans le dossier projet**
 
 Dans `C:\Users\momo\Desktop\livraisent` ou dans le clone cloud (le dossier contient déjà `docs/` et `.git/`) :
 
@@ -115,14 +117,14 @@ npx create-next-app@latest . --ts --tailwind --app --eslint --use-npm --no-src-d
 
 Si le CLI refuse le dossier non vide, scafolder dans `_scaffold/` puis déplacer le contenu à la racine et supprimer `_scaffold/`.
 
-- [ ] **Étape 2 : Installer les dépendances du projet**
+- [x] **Étape 2 : Installer les dépendances du projet**
 
 ```powershell
 npm i @supabase/supabase-js maplibre-gl web-push zod
-npm i -D vitest @vitejs/plugin-react jsdom @testing-library/react @testing-library/jest-dom @testing-library/user-event vite-tsconfig-paths
+npm i -D @types/node@^22 vitest @vitejs/plugin-react jsdom @testing-library/dom @types/web-push @testing-library/react @testing-library/jest-dom @testing-library/user-event vite-tsconfig-paths
 ```
 
-- [ ] **Étape 3 : Écrire le test fumée qui échoue**
+- [x] **Étape 3 : Écrire le test fumée qui échoue**
 
 `tests/smoke.test.ts` :
 
@@ -136,7 +138,7 @@ describe('smoke', () => {
 })
 ```
 
-- [ ] **Étape 4 : Configurer Vitest**
+- [x] **Étape 4 : Configurer Vitest**
 
 `vitest.config.ts` :
 
@@ -158,12 +160,12 @@ export default defineConfig({
 `tests/setup.ts` : `import '@testing-library/jest-dom/vitest'`.
 Ajouter `"test": "vitest run"` et `"test:watch": "vitest"` dans `package.json`.
 
-- [ ] **Étape 5 : Lancer les tests et la compilation**
+- [x] **Étape 5 : Lancer les tests et la compilation**
 
 Run : `npm test` puis `npm run build`
 Attendu : 1 test PASS, build sans erreur.
 
-- [ ] **Étape 6 : Créer `.env.example`**
+- [x] **Étape 6 : Créer `.env.example`**
 
 ```
 NEXT_PUBLIC_SUPABASE_URL=
@@ -182,7 +184,7 @@ NEXT_PUBLIC_DEFAULT_LNG=3.0588
 
 Ajouter aussi `lib/money.ts` (`formatDzd`) avec son test `tests/unit/money.test.ts` (`formatDzd(1500)` contient `1` `500` et `DA`, sans décimales), utilisé dès la tâche 4.
 
-- [ ] **Étape 7 : Commit**
+- [x] **Étape 7 : Commit**
 
 ```powershell
 git add -A
