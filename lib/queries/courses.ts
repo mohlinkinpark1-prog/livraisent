@@ -11,6 +11,7 @@ export type Course = {
   delivery_address: string
   delivery_lat: number
   delivery_lng: number
+  notes: string | null
   ready_at: string | null
   shop: { name: string; address: string; lat: number; lng: number; phone: string | null } | null
 }
@@ -23,7 +24,7 @@ export type CourseOffer = Course & {
 }
 
 const COLUMNS =
-  'id, status, total_dzd, shop_amount_dzd, driver_amount_dzd, delivery_address, delivery_lat, delivery_lng, ready_at, shop:shops(name, address, lat, lng, phone)'
+  'id, status, total_dzd, shop_amount_dzd, driver_amount_dzd, delivery_address, delivery_lat, delivery_lng, notes, ready_at, shop:shops(name, address, lat, lng, phone)'
 
 /** Ajoute les distances et trie : boutiques les plus proches d'abord, puis les plus anciennes. */
 export function rankOffers(courses: Course[], driver: Point | null): CourseOffer[] {
@@ -50,6 +51,13 @@ export async function getOpenCourses(supabase: SupabaseClient, driver: Point | n
     .limit(50)
   if (error) throw new Error(`Impossible de charger les courses : ${error.message}`)
   return rankOffers((data ?? []) as unknown as Course[], driver)
+}
+
+/** Une course du livreur connecté (RLS : la sienne), null sinon. */
+export async function getDriverCourse(supabase: SupabaseClient, orderId: string, driverId: string): Promise<Course | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(orderId)) return null
+  const { data } = await supabase.from('orders').select(COLUMNS).eq('id', orderId).eq('driver_id', driverId).maybeSingle()
+  return (data as unknown as Course) ?? null
 }
 
 /** Course en cours du livreur (une à la fois), null s'il n'en a pas. */

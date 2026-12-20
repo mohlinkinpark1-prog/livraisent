@@ -56,6 +56,56 @@ export async function acceptCourse(orderId: string): Promise<{ ok: true } | { ok
   return { ok: true }
 }
 
+/** Le livreur a récupéré la commande à la boutique. */
+export async function markPickedUp(orderId: string): Promise<Result> {
+  if (!courseId.safeParse(orderId).success) return { error: 'Course introuvable' }
+  const { supabase, userId } = await currentUser()
+  if (!userId) return { error: 'Connectez-vous' }
+  const { error } = await supabase.rpc('mark_picked_up', { p_order_id: orderId })
+  if (error) return { error: error.code === BUSINESS_ERROR ? error.message : 'Action impossible pour le moment, réessayez' }
+  revalidatePath(`/livreur/course/${orderId}`)
+  revalidatePath(`/orders/${orderId}`)
+  revalidatePath('/boutique/orders')
+  return {}
+}
+
+export type DeliveryResult = { ok: true } | { ok: false; error: string; remaining?: number }
+
+const deliverySchema = z.object({
+  code: z.string().trim().regex(/^\d{4}$/, { error: 'Le code fait 4 chiffres' }),
+  cashReceivedDzd: z
+    .number({ error: 'Indiquez le montant reçu' })
+    .int({ error: 'Montant en dinars entiers' })
+    .min(0, { error: 'Montant reçu invalide' })
+    .max(10_000_000, { error: 'Montant reçu invalide' }),
+})
+
+/**
+ * Livraison : le client donne son code à 4 chiffres. Après 5 mauvais codes,
+ * le code est bloqué (déblocage par l'admin).
+ */
+export async function confirmDelivery(orderId: string, code: string, cashReceivedDzd: number): Promise<DeliveryResult> {
+  if (!courseId.safeParse(orderId).success) return { ok: false, error: 'Course introuvable' }
+  const parsed = deliverySchema.safeParse({ code, cashReceivedDzd })
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? 'Saisie invalide' }
+
+  const { supabase, userId } = await currentUser()
+  if (!userId) return { ok: false, error: 'Connectez-vous' }
+  const { data, error } = await supabase.rpc('confirm_delivery', {
+    p_order_id: orderId,
+    p_code: parsed.data.code,
+    p_cash_received_dzd: parsed.data.cashReceivedDzd,
+  })
+  if (error) return { ok: false, error: error.code === BUSINESS_ERROR ? error.message : 'Action impossible pour le moment, réessayez' }
+
+  const result = data as { ok: boolean; error?: string; remaining?: number }
+  if (!result?.ok) return { ok: false, error: result?.error ?? 'Code incorrect', remaining: result?.remaining }
+  revalidatePath('/livreur', 'layout')
+  revalidatePath(`/orders/${orderId}`)
+  revalidatePath('/boutique/orders')
+  return { ok: true }
+}
+
 /** Passe en ligne (reçoit les courses) ou hors ligne. */
 export async function setOnline(online: boolean): Promise<Result> {
   if (typeof online !== 'boolean') return { error: 'Valeur invalide' }

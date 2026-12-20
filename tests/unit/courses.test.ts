@@ -11,6 +11,7 @@ const course = (id: string, shopLat: number, readyAt: string): Course => ({
   delivery_address: 'Bab Ezzouar',
   delivery_lat: 36.72,
   delivery_lng: 3.18,
+  notes: null,
   ready_at: readyAt,
   shop: { name: id, address: 'Alger', lat: shopLat, lng: 3.05, phone: null },
 })

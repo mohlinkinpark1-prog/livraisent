@@ -15,7 +15,7 @@ vi.mock('@/lib/supabase/server', () => ({
   }),
 }))
 
-const { acceptCourse, registerDriver, setOnline } = await import('@/app/actions/driver')
+const { acceptCourse, confirmDelivery, markPickedUp, registerDriver, setOnline } = await import('@/app/actions/driver')
 
 describe('actions livreur', () => {
   beforeEach(() => {
@@ -67,5 +67,24 @@ describe('actions livreur', () => {
     rpc.mockResolvedValueOnce({ data: null, error: { code: 'P0001', message: 'Course déjà prise' } })
     await expect(acceptCourse(id)).resolves.toEqual({ ok: false, error: 'Course déjà prise' })
     await expect(acceptCourse('pas-un-id')).resolves.toEqual({ ok: false, error: 'Course introuvable' })
+  })
+
+  it('récupère la commande', async () => {
+    const id = '00000000-0000-4000-8000-0000000006c1'
+    await expect(markPickedUp(id)).resolves.toEqual({})
+    expect(rpc).toHaveBeenCalledWith('mark_picked_up', { p_order_id: id })
+  })
+
+  it('livraison : vérifie la saisie puis relaie la réponse de la base', async () => {
+    const id = '00000000-0000-4000-8000-0000000006c1'
+    await expect(confirmDelivery(id, '12', 1200)).resolves.toEqual({ ok: false, error: 'Le code fait 4 chiffres' })
+    await expect(confirmDelivery(id, '1234', -5)).resolves.toEqual({ ok: false, error: 'Montant reçu invalide' })
+    expect(rpc).not.toHaveBeenCalled()
+
+    rpc.mockResolvedValueOnce({ data: { ok: false, error: 'Code incorrect', remaining: 3 }, error: null })
+    await expect(confirmDelivery(id, '0000', 1200)).resolves.toEqual({ ok: false, error: 'Code incorrect', remaining: 3 })
+    rpc.mockResolvedValueOnce({ data: { ok: true, order: {} }, error: null })
+    await expect(confirmDelivery(id, ' 1234 ', 1200)).resolves.toEqual({ ok: true })
+    expect(rpc).toHaveBeenLastCalledWith('confirm_delivery', { p_order_id: id, p_code: '1234', p_cash_received_dzd: 1200 })
   })
 })

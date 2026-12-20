@@ -5,6 +5,7 @@ import { OnlineToggle } from '@/components/driver/OnlineToggle'
 import { requireRole } from '@/lib/auth/require-role'
 import { VEHICLE_LABELS } from '@/lib/driver/vehicles'
 import { formatDzd } from '@/lib/money'
+import { getCurrentCourse } from '@/lib/queries/courses'
 import { getDriverDayStats, getMyDriver } from '@/lib/queries/driver'
 import { createServerSupabase } from '@/lib/supabase/server'
 
@@ -32,9 +33,10 @@ async function LivreurHome() {
   }
 
   const supabase = await createServerSupabase() // appelle io() : l'heure ci-dessous est lue à la requête
-  const [driver, stats] = await Promise.all([
+  const [driver, stats, current] = await Promise.all([
     getMyDriver(supabase, profile.id),
     getDriverDayStats(supabase, profile.id, new Date()),
+    getCurrentCourse(supabase, profile.id),
   ])
   if (!driver || !driver.is_active) {
     return (
@@ -57,7 +59,12 @@ async function LivreurHome() {
         <Stat value={formatDzd(stats.earnedDzd)} label="gagnés aujourd’hui" />
         <Stat value={stats.inProgress} label="en cours" />
       </section>
-      {driver.is_online && (
+      {current && (
+        <Link href={`/livreur/course/${current.id}`} className="flex min-h-14 items-center justify-center rounded-xl bg-accent text-lg font-semibold text-accent-fg hover:bg-accent-hover">
+          Reprendre ma course en cours
+        </Link>
+      )}
+      {driver.is_online && !current && (
         <Link href="/livreur/offers" className="flex min-h-12 items-center justify-center rounded-xl border-2 border-link font-semibold text-link hover:bg-brand-soft">
           Voir les courses disponibles
         </Link>

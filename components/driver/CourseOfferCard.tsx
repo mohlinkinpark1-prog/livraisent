@@ -53,7 +53,7 @@ export function CourseOfferCard({ offer, disabled }: { offer: CourseOffer; disab
           setError(null)
           startTransition(async () => {
             const result = await acceptCourse(offer.id)
-            if (result.ok) router.push(`/orders/${offer.id}`)
+            if (result.ok) router.push(`/livreur/course/${offer.id}`)
             else {
               setError(result.error)
               router.refresh()

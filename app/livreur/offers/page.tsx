@@ -36,7 +36,7 @@ async function OffersContent() {
       {current && (
         <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
           Vous avez une course en cours.{' '}
-          <Link href={`/orders/${current.id}`} className="font-medium text-link underline">
+          <Link href={`/livreur/course/${current.id}`} className="font-medium text-link underline">
             La reprendre
           </Link>{' '}
           avant d’en accepter une autre.
