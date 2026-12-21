@@ -1,4 +1,7 @@
+'use client'
+
 import type { OrderStatus } from '@/lib/types'
+import { useT } from '@/components/i18n/LocaleProvider'
 
 export const STATUS_LABELS: Record<OrderStatus, string> = {
   pending: 'En attente de la boutique',
@@ -23,9 +26,10 @@ const TONES: Record<OrderStatus, string> = {
 }
 
 export function OrderStatusBadge({ status, kind = 'shop' }: { status: OrderStatus; kind?: 'shop' | 'errand' }) {
+  const t = useT()
   return (
     <span className={`inline-block rounded-full px-3 py-1 text-xs font-medium ${TONES[status]}`}>
-      {kind === 'errand' && status === 'ready' ? 'Recherche d’un livreur' : STATUS_LABELS[status]}
+      {t(kind === 'errand' && status === 'ready' ? 'Recherche d’un livreur' : STATUS_LABELS[status])}
     </span>
   )
 }

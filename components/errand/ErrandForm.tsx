@@ -6,11 +6,13 @@ import { AddressPicker, type AddressValue } from '@/components/map/AddressPicker
 import { formatDzd } from '@/lib/money'
 import { createErrand } from '@/lib/orders/create-errand'
 import type { DeliveryFeeRange } from '@/lib/queries/settings'
+import { useT } from '@/components/i18n/LocaleProvider'
 
 const fieldClass = 'border bg-white px-4 py-3 text-base dark:bg-zinc-900'
 
 /** Livraison libre : un colis d'une adresse à une autre, sans boutique. */
 export function ErrandForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
+  const t = useT()
   const router = useRouter()
   const [pickup, setPickup] = useState<AddressValue | null>(null)
   const [dropoff, setDropoff] = useState<AddressValue | null>(null)
@@ -31,11 +33,11 @@ export function ErrandForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
   const budgetValid = !withPurchase || (budgetInput.trim() !== '' && Number.isInteger(budget) && budget >= 1 && budget <= purchaseMax)
 
   function submit() {
-    if (!pickup) return setError('Choisissez l’adresse de départ')
-    if (!dropoff) return setError('Choisissez l’adresse de livraison')
-    if (!description.trim()) return setError('Décrivez ce qu’il faut livrer')
-    if (!budgetValid) return setError(`Budget d’achat entre 1 et ${formatDzd(purchaseMax)}`)
-    if (!feeValid) return setError(`Prix de livraison entre ${formatDzd(feeRange.minDzd)} et ${formatDzd(feeRange.maxDzd)}`)
+    if (!pickup) return setError(t('Choisissez l’adresse de départ'))
+    if (!dropoff) return setError(t('Choisissez l’adresse de livraison'))
+    if (!description.trim()) return setError(t('Décrivez ce qu’il faut livrer'))
+    if (!budgetValid) return setError(t('Budget d’achat entre 1 et {max}', { max: formatDzd(purchaseMax) }))
+    if (!feeValid) return setError(t('Prix de livraison entre {min} et {max}', { min: formatDzd(feeRange.minDzd), max: formatDzd(feeRange.maxDzd) }))
     setError(null)
     startTransition(async () => {
       const result = await createErrand({
@@ -56,30 +58,30 @@ export function ErrandForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
   return (
     <div className="flex flex-col gap-4">
       <section className="flex flex-col gap-2">
-        <h2 className="font-medium">1. {withPurchase ? 'Où le livreur fait les achats' : 'Où le livreur récupère le colis'}</h2>
+        <h2 className="font-medium">1. {withPurchase ? t('Où le livreur fait les achats') : t('Où le livreur récupère le colis')}</h2>
         <AddressPicker value={pickup} onChange={setPickup} label="Adresse de départ" markerLabel="Départ" />
         <label className="flex flex-col gap-1 text-sm">
-          Téléphone sur place (facultatif)
+          {t('Téléphone sur place (facultatif)')}
           <input type="tel" inputMode="tel" value={pickupPhone} onChange={(e) => setPickupPhone(e.target.value)} placeholder="0555123456" className={fieldClass} />
         </label>
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-medium">2. Où le livrer</h2>
+        <h2 className="font-medium">{t('2. Où le livrer')}</h2>
         <AddressPicker value={dropoff} onChange={setDropoff} label="Adresse de livraison" markerLabel="Arrivée" />
         <label className="flex flex-col gap-1 text-sm">
-          Téléphone du destinataire (facultatif)
+          {t('Téléphone du destinataire (facultatif)')}
           <input type="tel" inputMode="tel" value={recipientPhone} onChange={(e) => setRecipientPhone(e.target.value)} placeholder="0555123456" className={fieldClass} />
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          Indications pour le livreur (bâtiment, étage, repère…)
+          {t('Indications pour le livreur (bâtiment, étage, repère…)')}
           <textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} rows={2} className={fieldClass} />
         </label>
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-medium">3. Quoi livrer</h2>
-        <div role="radiogroup" aria-label="Type de course" className="grid grid-cols-2 gap-2">
+        <h2 className="font-medium">{t('3. Quoi livrer')}</h2>
+        <div role="radiogroup" aria-label={t('Type de course')} className="grid grid-cols-2 gap-2">
           {[
             { value: false, label: 'Transporter un colis' },
             { value: true, label: 'Acheter pour moi' },
@@ -94,24 +96,24 @@ export function ErrandForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
                 withPurchase === o.value ? 'border-brand bg-brand text-brand-fg' : 'border-black/10 bg-white dark:border-white/10 dark:bg-zinc-900'
               }`}
             >
-              {o.label}
+              {t(o.label)}
             </button>
           ))}
         </div>
         <label className="flex flex-col gap-1 text-sm">
-          {withPurchase ? 'Liste des achats' : 'Description du colis'}
+          {withPurchase ? t('Liste des achats') : t('Description du colis')}
           <input
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             maxLength={300}
-            placeholder={withPurchase ? 'Ex. 2 kg de tomates, 1 pain, 1 bouteille d’eau' : 'Ex. un sac de vêtements, des clés, un carton moyen'}
+            placeholder={withPurchase ? t('Ex. 2 kg de tomates, 1 pain, 1 bouteille d’eau') : t('Ex. un sac de vêtements, des clés, un carton moyen')}
             className={fieldClass}
           />
         </label>
         {withPurchase && (
           <>
             <label className="flex flex-col gap-1 text-sm">
-              Budget maximum des achats (DA)
+              {t('Budget maximum des achats (DA)')}
               <input
                 type="number"
                 inputMode="numeric"
@@ -125,17 +127,16 @@ export function ErrandForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
               />
             </label>
             <p className="text-sm text-zinc-500">
-              Le livreur avance l’argent (jusqu’à {formatDzd(purchaseMax)}), photographie le ticket de caisse et vous le rembourse à la
-              livraison : vous payez le montant du ticket plus la livraison.
+              {t('Le livreur avance l’argent (jusqu’à {max}), photographie le ticket de caisse et vous le rembourse à la livraison : vous payez le montant du ticket plus la livraison.', { max: formatDzd(purchaseMax) })}
             </p>
           </>
         )}
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-medium">4. Prix de la livraison</h2>
+        <h2 className="font-medium">{t('4. Prix de la livraison')}</h2>
         <label className="flex flex-col gap-1 text-sm">
-          Votre proposition (DA)
+          {t('Votre proposition (DA)')}
           <input
             type="number"
             inputMode="numeric"
@@ -149,20 +150,22 @@ export function ErrandForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
           />
         </label>
         <p className="text-sm text-zinc-500">
-          Prix conseillé : {formatDzd(feeRange.suggestedDzd)} (entre {formatDzd(feeRange.minDzd)} et {formatDzd(feeRange.maxDzd)}). Un
-          livreur accepte votre prix ou vous propose le sien. Vous payez le livreur en espèces ; le destinataire lui donne le code de
-          livraison que vous recevrez.
+          {t('Prix conseillé : {suggested} (entre {min} et {max}). Un livreur accepte votre prix ou vous propose le sien. Vous payez le livreur en espèces ; le destinataire lui donne le code de livraison que vous recevrez.', {
+            suggested: formatDzd(feeRange.suggestedDzd),
+            min: formatDzd(feeRange.minDzd),
+            max: formatDzd(feeRange.maxDzd),
+          })}
         </p>
       </section>
 
       {error && (
         <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
-          {error}
+          {t(error)}
         </p>
       )}
 
       <button type="button" onClick={submit} disabled={pending} className="btn-primary min-h-14 text-lg">
-        {pending ? 'Envoi…' : `Trouver un livreur · ${feeValid ? formatDzd(fee) : '…'}${withPurchase ? ' + achats' : ''}`}
+        {pending ? t('Envoi…') : `${t('Trouver un livreur')} · ${feeValid ? formatDzd(fee) : '…'}${withPurchase ? ` + ${t('achats')}` : ''}`}
       </button>
     </div>
   )

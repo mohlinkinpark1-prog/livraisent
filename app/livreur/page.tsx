@@ -10,6 +10,7 @@ import { formatDzd } from '@/lib/money'
 import { getCurrentCourse } from '@/lib/queries/courses'
 import { getDriverDayStats, getMyDocuments, getMyDriver } from '@/lib/queries/driver'
 import { createServerSupabase } from '@/lib/supabase/server'
+import { getT } from '@/lib/i18n/server'
 
 function Stat({ value, label }: { value: string | number; label: string }) {
   return (
@@ -21,13 +22,14 @@ function Stat({ value, label }: { value: string | number; label: string }) {
 }
 
 async function LivreurHome() {
+  const t = await getT()
   const profile = await requireRole(['client', 'livreur'], '/livreur')
   if (profile.role === 'client') {
     return (
       <>
-        <h1 className="text-3xl font-bold">Devenir livreur</h1>
+        <h1 className="text-3xl font-bold">{t('Devenir livreur')}</h1>
         <p className="text-zinc-600 dark:text-zinc-400">
-          Livrez les commandes des boutiques de votre quartier, quand vous voulez.
+          {t('Livrez les commandes des boutiques de votre quartier, quand vous voulez.')}
         </p>
         <DriverRegisterForm />
       </>
@@ -43,8 +45,8 @@ async function LivreurHome() {
   if (!driver || !driver.is_active) {
     return (
       <>
-        <h1 className="text-3xl font-bold">Compte livreur suspendu</h1>
-        <p className="text-zinc-600 dark:text-zinc-400">Contactez l’équipe Wassalli pour le réactiver.</p>
+        <h1 className="text-3xl font-bold">{t('Compte livreur suspendu')}</h1>
+        <p className="text-zinc-600 dark:text-zinc-400">{t('Contactez l’équipe Wassalli pour le réactiver.')}</p>
       </>
     )
   }
@@ -54,15 +56,14 @@ async function LivreurHome() {
     return (
       <>
         <header>
-          <h1 className="text-3xl font-bold">Bonjour{profile.full_name ? ` ${profile.full_name}` : ''}</h1>
-          <p className="text-sm text-zinc-500">Véhicule : {VEHICLE_LABELS[driver.vehicle_type]}</p>
+          <h1 className="text-3xl font-bold">{t('Bonjour')}{profile.full_name ? ` ${profile.full_name}` : ''}</h1>
+          <p className="text-sm text-zinc-500">{t('Véhicule :')} {t(VEHICLE_LABELS[driver.vehicle_type])}</p>
         </header>
         {driver.verification_status === 'pending' ? (
           <section className="card flex flex-col gap-1 p-4">
-            <h2 className="font-medium">Documents en cours de vérification</h2>
+            <h2 className="font-medium">{t('Documents en cours de vérification')}</h2>
             <p className="text-sm text-zinc-600 dark:text-zinc-400">
-              L’équipe Wassalli vérifie vos documents. Revenez ici : dès qu’ils sont validés, vous pourrez passer en ligne et
-              recevoir des courses.
+              {t('L’équipe Wassalli vérifie vos documents. Revenez ici : dès qu’ils sont validés, vous pourrez passer en ligne et recevoir des courses.')}
             </p>
           </section>
         ) : (
@@ -81,34 +82,35 @@ async function LivreurHome() {
   return (
     <>
       <header>
-        <h1 className="text-3xl font-bold">Bonjour{profile.full_name ? ` ${profile.full_name}` : ''}</h1>
-        <p className="text-sm text-zinc-500">Véhicule : {VEHICLE_LABELS[driver.vehicle_type]}</p>
+        <h1 className="text-3xl font-bold">{t('Bonjour')}{profile.full_name ? ` ${profile.full_name}` : ''}</h1>
+        <p className="text-sm text-zinc-500">{t('Véhicule :')} {t(VEHICLE_LABELS[driver.vehicle_type])}</p>
       </header>
       <OnlineToggle driverId={driver.id} isOnline={driver.is_online} />
-      <EnableNotifications reason="Soyez prévenu dès qu’une course est prête près de vous." />
-      <section aria-label="Aujourd’hui" className="grid grid-cols-3 gap-3">
-        <Stat value={stats.delivered} label={`livrée${stats.delivered > 1 ? 's' : ''} aujourd’hui`} />
-        <Stat value={formatDzd(stats.earnedDzd)} label="gagnés aujourd’hui" />
-        <Stat value={stats.inProgress} label="en cours" />
+      <EnableNotifications reason={t('Soyez prévenu dès qu’une course est prête près de vous.')} />
+      <section aria-label={t('Aujourd’hui')} className="grid grid-cols-3 gap-3">
+        <Stat value={stats.delivered} label={t(stats.delivered > 1 ? 'livrées aujourd’hui' : 'livrée aujourd’hui')} />
+        <Stat value={formatDzd(stats.earnedDzd)} label={t('gagnés aujourd’hui')} />
+        <Stat value={stats.inProgress} label={t('en cours')} />
       </section>
       {current && (
         <Link href={`/livreur/course/${current.id}`} className="btn-primary min-h-14 text-lg">
-          Reprendre ma course en cours
+          {t('Reprendre ma course en cours')}
         </Link>
       )}
       {driver.is_online && !current && (
         <Link href="/livreur/offers" className="flex min-h-12 items-center justify-center rounded-xl border-2 border-link font-semibold text-link hover:bg-brand-soft">
-          Voir les courses disponibles
+          {t('Voir les courses disponibles')}
         </Link>
       )}
     </>
   )
 }
 
-export default function LivreurPage() {
+export default async function LivreurPage() {
+  const t = await getT()
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
-      <Suspense fallback={<p className="text-zinc-500">Chargement…</p>}>
+      <Suspense fallback={<p className="text-zinc-500">{t('Chargement…')}</p>}>
         <LivreurHome />
       </Suspense>
     </main>

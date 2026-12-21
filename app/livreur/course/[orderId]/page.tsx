@@ -6,6 +6,7 @@ import { getDriverCourse } from '@/lib/queries/courses'
 import { getMyDriver } from '@/lib/queries/driver'
 import { getMyRating, getUserCards } from '@/lib/queries/user-cards'
 import { createServerSupabase } from '@/lib/supabase/server'
+import { getT } from '@/lib/i18n/server'
 
 type Props = { params: Promise<{ orderId: string }> }
 
@@ -24,10 +25,11 @@ async function CourseContent({ params }: Props) {
   return <DriverCourse course={course} driverId={profile.id} vehicle={driver.vehicle_type} initialPosition={position} customer={cards[course.customer_id]} myRating={myRating} />
 }
 
-export default function CoursePage(props: Props) {
+export default async function CoursePage(props: Props) {
+  const t = await getT()
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
-      <Suspense fallback={<p className="text-zinc-500">Chargement de la course…</p>}>
+      <Suspense fallback={<p className="text-zinc-500">{t('Chargement de la course…')}</p>}>
         <CourseContent {...props} />
       </Suspense>
     </main>

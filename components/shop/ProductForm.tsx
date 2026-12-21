@@ -4,11 +4,13 @@ import { useRef, useState, useTransition } from 'react'
 import { createProduct, updateProduct } from '@/app/actions/shop'
 import { IMAGE_ACCEPT, IMAGE_EXTENSIONS, MAX_IMAGE_BYTES } from '@/lib/shop/images'
 import { errorBox, inputClass, primaryButton, secondaryButton } from './boutique-ui'
+import { useT } from '@/components/i18n/LocaleProvider'
 
 export type ProductFormValues = { id: string; name: string; description: string | null; price_dzd: number }
 
 /** Ajout (sans `product`) ou modification d'un produit, photo facultative. */
 export function ProductForm({ product, onDone }: { product?: ProductFormValues; onDone?: () => void }) {
+  const t = useT()
   const [name, setName] = useState(product?.name ?? '')
   const [description, setDescription] = useState(product?.description ?? '')
   const [price, setPrice] = useState(product ? String(product.price_dzd) : '')
@@ -20,11 +22,11 @@ export function ProductForm({ product, onDone }: { product?: ProductFormValues; 
   function pickImage(file: File | null) {
     setError(null)
     if (file && !IMAGE_EXTENSIONS[file.type]) {
-      setError('Photo refusée : formats acceptés JPEG, PNG ou WebP')
+      setError(t('Photo refusée : formats acceptés JPEG, PNG ou WebP'))
       return
     }
     if (file && file.size > MAX_IMAGE_BYTES) {
-      setError('Photo trop lourde (2 Mo maximum)')
+      setError(t('Photo trop lourde (2 Mo maximum)'))
       return
     }
     setImage(file)
@@ -55,15 +57,15 @@ export function ProductForm({ product, onDone }: { product?: ProductFormValues; 
   return (
     <form onSubmit={submit} className="flex flex-col gap-3" aria-label={product ? `Modifier ${product.name}` : 'Ajouter un produit'}>
       <label className="flex flex-col gap-1 text-sm">
-        Nom du produit
+        {t('Nom du produit')}
         <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} className={inputClass} />
       </label>
       <label className="flex flex-col gap-1 text-sm">
-        Description (facultatif)
+        {t('Description (facultatif)')}
         <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} rows={2} className={inputClass} />
       </label>
       <label className="flex flex-col gap-1 text-sm">
-        Prix en dinars (DA)
+        {t('Prix en dinars (DA)')}
         <input
           value={price}
           onChange={(e) => setPrice(e.target.value)}
@@ -74,7 +76,7 @@ export function ProductForm({ product, onDone }: { product?: ProductFormValues; 
         />
       </label>
       <label className="flex flex-col gap-1 text-sm">
-        {product ? 'Remplacer la photo (facultatif)' : 'Photo (facultatif, 2 Mo maximum)'}
+        {product ? t('Remplacer la photo (facultatif)') : t('Photo (facultatif, 2 Mo maximum)')}
         <input
           ref={fileRef}
           type="file"
@@ -85,16 +87,16 @@ export function ProductForm({ product, onDone }: { product?: ProductFormValues; 
       </label>
       {error && (
         <p role="alert" className={errorBox}>
-          {error}
+          {t(error)}
         </p>
       )}
       <div className="flex gap-2">
         <button type="submit" disabled={pending} className={primaryButton}>
-          {pending ? 'Enregistrement…' : product ? 'Enregistrer' : 'Ajouter le produit'}
+          {pending ? t('Enregistrement…') : product ? t('Enregistrer') : t('Ajouter le produit')}
         </button>
         {product && onDone && (
           <button type="button" onClick={onDone} className={secondaryButton}>
-            Annuler
+            {t('Annuler')}
           </button>
         )}
       </div>

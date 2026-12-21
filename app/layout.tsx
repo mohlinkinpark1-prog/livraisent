@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Cairo, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
 import { AppHeader, AppHeaderFallback } from "@/components/layout/AppHeader";
+import { LocaleProvider } from "@/components/i18n/LocaleProvider";
+import { LOCALE_COOKIE } from "@/lib/i18n/core";
+import { getLocale } from "@/lib/i18n/server";
 import { RegisterSW } from "@/components/notifications/RegisterSW";
 import "./globals.css";
 
@@ -23,17 +26,35 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#1b2a4a" };
 
+/** Langue lue dans le cookie : donnée aux composants client et serveur. */
+async function LocaleRoot({ children }: { children: React.ReactNode }) {
+  const locale = await getLocale();
+  return <LocaleProvider locale={locale}>{children}</LocaleProvider>;
+}
+
+// Avant le premier affichage : sens de lecture (arabe = droite à gauche) selon le cookie
+const setDir = `try{var m=document.cookie.match(/(?:^|; )${LOCALE_COOKIE}=(ar|fr)/);if(m){document.documentElement.lang=m[1];document.documentElement.dir=m[1]==="ar"?"rtl":"ltr"}}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr"
+      dir="ltr"
+      suppressHydrationWarning
       className={`${body.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: setDir }} />
+      </head>
       <body className="min-h-full flex flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:pb-0">
         <Suspense fallback={<AppHeaderFallback />}>
-          <AppHeader />
+          <LocaleRoot>
+            <Suspense fallback={<AppHeaderFallback />}>
+              <AppHeader />
+            </Suspense>
+            {children}
+          </LocaleRoot>
         </Suspense>
-        {children}
         <RegisterSW />
       </body>
     </html>

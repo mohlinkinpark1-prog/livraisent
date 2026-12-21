@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useT } from '@/components/i18n/LocaleProvider'
 import { useCart } from '@/hooks/useCart'
 import type { NavLink } from '@/lib/auth/roles'
 import { cartCount } from '@/lib/cart'
@@ -49,7 +50,7 @@ function useActive(links: NavLink[]) {
 function Badge({ count }: { count: number }) {
   if (count <= 0) return null
   return (
-    <span className="absolute -top-1 -right-2 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-bold text-accent-fg tabular-nums">
+    <span className="absolute -top-1 -end-2 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-bold text-accent-fg tabular-nums">
       {count}
     </span>
   )
@@ -59,9 +60,10 @@ function Badge({ count }: { count: number }) {
 export function NavLinks({ links }: { links: NavLink[] }) {
   const active = useActive(links)
   const count = cartCount(useCart())
+  const t = useT()
 
   return (
-    <nav aria-label="Menu principal" className="hidden items-center gap-1 rounded-full bg-black/[0.04] p-1 text-sm sm:flex dark:bg-white/[0.06]">
+    <nav aria-label={t('Menu principal')} className="hidden items-center gap-1 rounded-full bg-black/[0.04] p-1 text-sm sm:flex dark:bg-white/[0.06]">
       {links.map((l) => {
         const on = l.href === active
         return (
@@ -73,7 +75,7 @@ export function NavLinks({ links }: { links: NavLink[] }) {
               on ? 'bg-brand text-brand-fg shadow-sm' : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white'
             }`}
           >
-            {l.label}
+            {t(l.label)}
             {l.href === '/cart' && <Badge count={count} />}
           </Link>
         )
@@ -86,11 +88,12 @@ export function NavLinks({ links }: { links: NavLink[] }) {
 export function BottomTabs({ links }: { links: NavLink[] }) {
   const active = useActive(links)
   const count = cartCount(useCart())
+  const t = useT()
   if (links.length < 2) return null
 
   return (
     <nav
-      aria-label="Menu"
+      aria-label={t('Menu')}
       className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex justify-around rounded-[1.75rem] bg-white/85 p-1.5 shadow-[var(--shadow-lift)] ring-1 ring-black/5 backdrop-blur-xl sm:hidden dark:bg-zinc-900/85 dark:ring-white/10"
     >
       {links.map((l) => {
@@ -109,7 +112,7 @@ export function BottomTabs({ links }: { links: NavLink[] }) {
               <Icon aria-hidden className="h-5 w-5" strokeWidth={on ? 2.4 : 2} />
               {l.href === '/cart' && <Badge count={count} />}
             </span>
-            {l.label}
+            {t(l.label)}
           </Link>
         )
       })}

@@ -7,11 +7,13 @@ import { formatDzd } from '@/lib/money'
 import { canTransition } from '@/lib/orders/state-machine'
 import type { ShopOrder } from '@/lib/queries/shop-orders'
 import { errorBox, inputClass, primaryButton, secondaryButton } from './boutique-ui'
+import { useT } from '@/components/i18n/LocaleProvider'
 
 const REASONS = ['Produit en rupture', 'Boutique sur le point de fermer', 'Adresse trop loin']
 
 /** Une commande reçue, avec les actions permises par son statut. */
 export function ShopOrderCard({ order }: { order: ShopOrder }) {
+  const t = useT()
   const [error, setError] = useState<string | null>(null)
   const [rejecting, setRejecting] = useState(false)
   const [reason, setReason] = useState('')
@@ -38,8 +40,8 @@ export function ShopOrderCard({ order }: { order: ShopOrder }) {
     <article className="flex flex-col gap-3 card p-4">
       <header className="flex items-start justify-between gap-2">
         <div>
-          <p className="font-semibold">Commande de {time}</p>
-          <p className="text-sm text-zinc-500">N° {order.id.slice(0, 8)}</p>
+          <p className="font-semibold">{t('Commande de {time}', { time })}</p>
+          <p className="text-sm text-zinc-500">{t('N°')} {order.id.slice(0, 8)}</p>
         </div>
         <OrderStatusBadge status={order.status} />
       </header>
@@ -56,24 +58,24 @@ export function ShopOrderCard({ order }: { order: ShopOrder }) {
       </ul>
 
       <dl className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1 border-t border-zinc-200 pt-2 text-sm dark:border-zinc-800">
-        <dt>Total payé par le client</dt>
-        <dd className="text-right tabular-nums">{formatDzd(order.total_dzd)}</dd>
-        <dt className="font-semibold">Votre part (remise par le livreur)</dt>
-        <dd className="text-right font-semibold tabular-nums text-link">{formatDzd(order.shop_amount_dzd)}</dd>
+        <dt>{t('Total payé par le client')}</dt>
+        <dd className="text-end tabular-nums">{formatDzd(order.total_dzd)}</dd>
+        <dt className="font-semibold">{t('Votre part (remise par le livreur)')}</dt>
+        <dd className="text-end font-semibold tabular-nums text-link">{formatDzd(order.shop_amount_dzd)}</dd>
       </dl>
 
       <p className="text-sm">
-        <span className="text-zinc-500">Livraison : </span>
+        <span className="text-zinc-500">{t('Livraison :')} </span>
         {order.delivery_address}
       </p>
       {order.notes && (
         <p className="text-sm">
-          <span className="text-zinc-500">Indications : </span>
+          <span className="text-zinc-500">{t('Indications :')} </span>
           {order.notes}
         </p>
       )}
       {order.status === 'cancelled' && order.cancel_reason && (
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">Motif : {order.cancel_reason}</p>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">{t('Motif :')} {t(order.cancel_reason)}</p>
       )}
 
       {rejecting ? (
@@ -85,22 +87,22 @@ export function ShopOrderCard({ order }: { order: ShopOrder }) {
           }}
         >
           <label className="flex flex-col gap-1 text-sm">
-            Motif (le client le verra)
+            {t('Motif (le client le verra)')}
             <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} required className={inputClass} autoFocus />
           </label>
           <div className="flex flex-wrap gap-2">
             {REASONS.map((r) => (
-              <button key={r} type="button" onClick={() => setReason(r)} className={secondaryButton}>
-                {r}
+              <button key={r} type="button" onClick={() => setReason(t(r))} className={secondaryButton}>
+                {t(r)}
               </button>
             ))}
           </div>
           <div className="flex gap-2">
             <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-red-700 px-4 font-medium text-white hover:bg-red-800 disabled:opacity-60">
-              {order.status === 'pending' ? 'Refuser la commande' : 'Annuler la commande'}
+              {order.status === 'pending' ? t('Refuser la commande') : t('Annuler la commande')}
             </button>
             <button type="button" onClick={() => setRejecting(false)} className={secondaryButton}>
-              Retour
+              {t('Retour')}
             </button>
           </div>
         </form>
@@ -108,26 +110,26 @@ export function ShopOrderCard({ order }: { order: ShopOrder }) {
         <div className="flex flex-wrap gap-2">
           {order.status === 'pending' && (
             <button type="button" disabled={pending} onClick={() => run(() => acceptOrder(order.id))} className={`${primaryButton} min-h-11`}>
-              Accepter
+              {t('Accepter')}
             </button>
           )}
           {order.status === 'accepted' && (
             <button type="button" disabled={pending} onClick={() => run(() => markOrderReady(order.id))} className={`${primaryButton} min-h-11`}>
-              Commande prête
+              {t('Commande prête')}
             </button>
           )}
           {canCancel && (
             <button type="button" disabled={pending} onClick={() => setRejecting(true)} className={`${secondaryButton} min-h-11`}>
-              {order.status === 'pending' ? 'Refuser' : 'Annuler'}
+              {order.status === 'pending' ? t('Refuser') : t('Annuler')}
             </button>
           )}
         </div>
       )}
-      {order.status === 'ready' && <p className="text-sm text-zinc-500">En attente d’un livreur.</p>}
+      {order.status === 'ready' && <p className="text-sm text-zinc-500">{t('En attente d’un livreur.')}</p>}
 
       {error && (
         <p role="alert" className={errorBox}>
-          {error}
+          {t(error)}
         </p>
       )}
     </article>

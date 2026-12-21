@@ -10,6 +10,7 @@ import { formatDzd } from '@/lib/money'
 import type { CounterOffer } from '@/lib/queries/counter-offers'
 import type { CourseOffer } from '@/lib/queries/courses'
 import type { UserCard } from '@/lib/queries/user-cards'
+import { useT } from '@/components/i18n/LocaleProvider'
 
 /** Une course prête : gain, trajet, argent à encaisser, bouton Accepter. */
 export function CourseOfferCard({
@@ -24,6 +25,7 @@ export function CourseOfferCard({
   /** Fiche du client : prénom, note, commandes reçues. */
   customer?: UserCard
 }) {
+  const t = useT()
   const router = useRouter()
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -34,7 +36,7 @@ export function CourseOfferCard({
   function sendCounter() {
     const fee = Number(counterFee)
     if (!Number.isInteger(fee) || fee <= 0) {
-      setError('Indiquez un prix en dinars')
+      setError(t('Indiquez un prix en dinars'))
       return
     }
     setError(null)
@@ -53,32 +55,32 @@ export function CourseOfferCard({
       <header className="flex items-baseline justify-between gap-2">
         <div>
           <p className="text-2xl font-semibold tabular-nums text-link">{formatDzd(offer.driver_amount_dzd)}</p>
-          <p className="text-xs text-zinc-500">prix proposé par le client</p>
+          <p className="text-xs text-zinc-500">{t('prix proposé par le client')}</p>
         </div>
         <p className="text-sm text-zinc-500">
-          {offer.tripKm !== null ? `trajet ${formatKm(offer.tripKm)}` : ''}
+          {offer.tripKm !== null ? `${t('trajet')} ${formatKm(offer.tripKm)}` : ''}
         </p>
       </header>
 
-      <PersonCard card={customer} fallback="Client" compact />
+      <PersonCard card={customer} fallback={t('Client')} compact />
 
       <ol className="flex flex-col gap-2 text-sm">
         <li>
           <span className="font-medium">
-            {offer.kind === 'errand' ? 'Retrait : point de départ' : `Retrait : ${offer.pickup?.name ?? 'Boutique'}`}
+            {offer.kind === 'errand' ? t('Retrait : point de départ') : `${t('Retrait :')} ${offer.pickup?.name ?? t('Boutique')}`}
           </span>
-          {offer.toShopKm !== null && <span className="text-zinc-500"> · à {formatKm(offer.toShopKm)} de vous</span>}
+          {offer.toShopKm !== null && <span className="text-zinc-500"> · {t('à {km} de vous', { km: formatKm(offer.toShopKm) })}</span>}
           <br />
           <span className="text-zinc-600 dark:text-zinc-400">{offer.pickup?.address}</span>
           {offer.kind === 'errand' && offer.item_description && (
             <>
               <br />
-              <span>{offer.purchase_budget_dzd ? 'Achats' : 'Colis'} : {offer.item_description}</span>
+              <span>{offer.purchase_budget_dzd ? t('Achats') : t('Colis')} : {offer.item_description}</span>
               {offer.purchase_budget_dzd ? (
                 <>
                   <br />
                   <span className="font-medium text-accent">
-                    Achats à avancer : jusqu’à {formatDzd(offer.purchase_budget_dzd)}, remboursés à la livraison (photo du ticket demandée)
+                    {t('Achats à avancer : jusqu’à {amount}, remboursés à la livraison (photo du ticket demandée)', { amount: formatDzd(offer.purchase_budget_dzd) })}
                   </span>
                 </>
               ) : null}
@@ -86,7 +88,7 @@ export function CourseOfferCard({
           )}
         </li>
         <li>
-          <span className="font-medium">Livraison</span>
+          <span className="font-medium">{t('Livraison')}</span>
           <br />
           <span className="text-zinc-600 dark:text-zinc-400">{offer.delivery_address}</span>
         </li>
@@ -94,22 +96,22 @@ export function CourseOfferCard({
 
       <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
         {offer.kind === 'errand'
-          ? `Livraison libre : encaisser ${formatDzd(offer.total_dzd)}, tout est pour vous`
-          : `Encaisser ${formatDzd(offer.total_dzd)} auprès du client · remettre ${formatDzd(offer.shop_amount_dzd)} à la boutique`}
+          ? t('Livraison libre : encaisser {total}, tout est pour vous', { total: formatDzd(offer.total_dzd) })
+          : t('Encaisser {total} auprès du client · remettre {shop} à la boutique', { total: formatDzd(offer.total_dzd), shop: formatDzd(offer.shop_amount_dzd) })}
       </p>
 
       {waiting && (
         <p role="status" className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
-          Vous proposez {formatDzd(myCounter!.fee_dzd)} : en attente de la réponse du client.
+          {t('Vous proposez {fee} : en attente de la réponse du client.', { fee: formatDzd(myCounter!.fee_dzd) })}
         </p>
       )}
       {myCounter?.status === 'declined' && (
-        <p className="text-sm text-zinc-500">Le client a refusé votre prix de {formatDzd(myCounter.fee_dzd)}.</p>
+        <p className="text-sm text-zinc-500">{t('Le client a refusé votre prix de {fee}.', { fee: formatDzd(myCounter.fee_dzd) })}</p>
       )}
 
       {error && (
         <p role="alert" className={errorBox}>
-          {error}
+          {t(error)}
         </p>
       )}
       <button
@@ -128,13 +130,13 @@ export function CourseOfferCard({
         }}
         className={`${primaryButton} min-h-12 text-lg`}
       >
-        {pending ? 'Envoi…' : `Accepter à ${formatDzd(offer.driver_amount_dzd)}`}
+        {pending ? t('Envoi…') : t('Accepter à {fee}', { fee: formatDzd(offer.driver_amount_dzd) })}
       </button>
 
       {counterOpen ? (
         <div className="flex flex-wrap items-end gap-2">
           <label className="flex flex-1 flex-col gap-1 text-sm">
-            Votre prix (DA)
+            {t('Votre prix (DA)')}
             <input
               type="number"
               inputMode="numeric"
@@ -147,10 +149,10 @@ export function CourseOfferCard({
             />
           </label>
           <button type="button" disabled={pending || disabled} onClick={sendCounter} className="btn-ghost min-h-12">
-            Envoyer
+            {t('Envoyer')}
           </button>
           <button type="button" onClick={() => setCounterOpen(false)} className="min-h-12 px-3 text-sm underline">
-            Annuler
+            {t('Annuler')}
           </button>
         </div>
       ) : (
@@ -160,7 +162,7 @@ export function CourseOfferCard({
           onClick={() => setCounterOpen(true)}
           className="btn-ghost min-h-12"
         >
-          {waiting ? 'Changer mon prix' : 'Proposer un autre prix'}
+          {waiting ? t('Changer mon prix') : t('Proposer un autre prix')}
         </button>
       )}
     </article>

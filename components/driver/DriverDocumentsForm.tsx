@@ -14,6 +14,7 @@ import {
   type DocumentType,
 } from '@/lib/driver/documents'
 import { createBrowserClient } from '@/lib/supabase/client'
+import { useT } from '@/components/i18n/LocaleProvider'
 
 type Props = {
   driverId: string
@@ -26,6 +27,7 @@ type Props = {
 
 /** Le livreur photographie ses documents puis les envoie pour validation. */
 export function DriverDocumentsForm({ driverId, vehicle, uploaded, plateNumber, rejectionNote }: Props) {
+  const t = useT()
   const router = useRouter()
   const docs = requiredDocuments(vehicle)
   const needsPlate = vehicle !== 'vélo'
@@ -62,7 +64,7 @@ export function DriverDocumentsForm({ driverId, vehicle, uploaded, plateNumber, 
       onSubmit={(e) => {
         e.preventDefault()
         if (needsPlate && !isValidPlate(plate)) {
-          setError('Numéro d’immatriculation invalide (ex. 12345 116 16)')
+          setError(t('Numéro d’immatriculation invalide (ex. 12345 116 16)'))
           return
         }
         setError(null)
@@ -74,14 +76,14 @@ export function DriverDocumentsForm({ driverId, vehicle, uploaded, plateNumber, 
       }}
     >
       <div>
-        <h2 className="font-medium">Vérification de votre compte</h2>
+        <h2 className="font-medium">{t('Vérification de votre compte')}</h2>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          Avant votre première course, l’équipe Wassalli vérifie vos documents. Ils restent privés : seuls vous et l’équipe les voyez.
+          {t('Avant votre première course, l’équipe Wassalli vérifie vos documents. Ils restent privés : seuls vous et l’équipe les voyez.')}
         </p>
       </div>
       {rejectionNote && (
         <p role="note" className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
-          À corriger : {rejectionNote}
+          {t('À corriger :')} {rejectionNote}
         </p>
       )}
 
@@ -89,19 +91,19 @@ export function DriverDocumentsForm({ driverId, vehicle, uploaded, plateNumber, 
         {docs.map((doc) => (
           <li key={doc} className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200 pt-3 dark:border-zinc-800">
             <span className="text-sm">
-              <span className="font-medium">{DOCUMENT_LABELS[doc].title}</span>
-              {done.has(doc) && <span className="text-green-700 dark:text-green-400"> · envoyée ✓</span>}
+              <span className="font-medium">{t(DOCUMENT_LABELS[doc].title)}</span>
+              {done.has(doc) && <span className="text-green-700 dark:text-green-400"> · {t('envoyée ✓')}</span>}
               <br />
-              <span className="text-zinc-500">{DOCUMENT_LABELS[doc].hint}</span>
+              <span className="text-zinc-500">{t(DOCUMENT_LABELS[doc].hint)}</span>
             </span>
             <label className={`btn-ghost min-h-11 cursor-pointer ${busy ? 'pointer-events-none opacity-60' : ''}`}>
-              {busy === doc ? 'Envoi…' : done.has(doc) ? 'Remplacer' : 'Prendre la photo'}
+              {busy === doc ? t('Envoi…') : done.has(doc) ? t('Remplacer') : t('Prendre la photo')}
               <input
                 type="file"
                 accept="image/*"
                 capture="environment"
                 className="sr-only"
-                aria-label={DOCUMENT_LABELS[doc].title}
+                aria-label={t(DOCUMENT_LABELS[doc].title)}
                 disabled={busy !== null}
                 onChange={(e) => {
                   void upload(doc, e.target.files?.[0])
@@ -115,7 +117,7 @@ export function DriverDocumentsForm({ driverId, vehicle, uploaded, plateNumber, 
 
       {needsPlate && (
         <label className="flex flex-col gap-1 text-sm">
-          Numéro d’immatriculation
+          {t('Numéro d’immatriculation')}
           <input
             value={plate}
             onChange={(e) => setPlate(e.target.value.slice(0, 20))}
@@ -128,14 +130,14 @@ export function DriverDocumentsForm({ driverId, vehicle, uploaded, plateNumber, 
 
       {error && (
         <p role="alert" className={errorBox}>
-          {error}
+          {t(error)}
         </p>
       )}
       <button type="submit" disabled={pending || busy !== null || !ready} className={`${primaryButton} min-h-12`}>
-        {pending ? 'Envoi…' : 'Envoyer pour vérification'}
+        {pending ? t('Envoi…') : t('Envoyer pour vérification')}
       </button>
       {missing.length > 0 && (
-        <p className="text-xs text-zinc-500">Il manque : {missing.map((d) => DOCUMENT_LABELS[d].title.toLowerCase()).join(', ')}.</p>
+        <p className="text-xs text-zinc-500">{t('Il manque :')} {missing.map((d) => t(DOCUMENT_LABELS[d].title).toLowerCase()).join(', ')}.</p>
       )}
     </form>
   )

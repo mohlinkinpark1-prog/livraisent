@@ -1,3 +1,6 @@
+'use client'
+
+import { useT } from '@/components/i18n/LocaleProvider'
 import { formatDeliveries, formatRating, type UserCard } from '@/lib/queries/user-cards'
 
 type Props = {
@@ -9,6 +12,7 @@ type Props = {
 
 /** Fiche publique : initiale, prénom, note, nombre de courses et véhicule. */
 export function PersonCard({ card, fallback, compact = false }: Props) {
+  const t = useT()
   const name = card?.first_name ?? fallback
   const initial = (card?.first_name ?? fallback).trim().charAt(0).toUpperCase() || '?'
   return (
@@ -22,11 +26,11 @@ export function PersonCard({ card, fallback, compact = false }: Props) {
       <span className="flex flex-col text-sm">
         <span className="font-medium">
           {name}
-          {card?.vehicle_type && <span className="font-normal text-zinc-500"> · {card.vehicle_type}</span>}
+          {card?.vehicle_type && <span className="font-normal text-zinc-500"> · {t(card.vehicle_type)}</span>}
         </span>
         {card && (
           <span className="text-zinc-600 dark:text-zinc-400">
-            {formatRating(card)} · {formatDeliveries(card)}
+            {formatRating(card, t)} · {formatDeliveries(card, t)}
           </span>
         )}
       </span>

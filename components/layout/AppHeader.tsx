@@ -1,7 +1,9 @@
 import { LogOut } from 'lucide-react'
 import Link from 'next/link'
 import { signOut } from '@/app/(auth)/actions'
+import { LanguageSwitch } from '@/components/i18n/LanguageSwitch'
 import { RoleLive } from '@/components/live/RoleLive'
+import { getT } from '@/lib/i18n/server'
 import { homeFor, ROLE_THEME } from '@/lib/auth/roles'
 import { createServerSupabase } from '@/lib/supabase/server'
 import type { Role } from '@/lib/types'
@@ -36,11 +38,11 @@ export function LogoMark({ className = 'h-8 w-8' }: { className?: string }) {
 /** Logo + nom (avec l'arabe) + nom de l'espace. */
 export function Logo({ label }: { label?: string | null }) {
   return (
-    <span className="flex items-center gap-2.5">
+    <span className="flex shrink-0 items-center gap-2">
       <LogoMark />
       <span className="flex flex-col leading-none">
-        <span className="font-display text-lg font-extrabold tracking-tight text-brand dark:text-white">
-          Wassalli <span className="text-sm font-bold" lang="ar">وصّلي</span>
+        <span className="font-display text-lg font-extrabold tracking-tight whitespace-nowrap text-brand dark:text-white">
+          Wassalli <span className="hidden text-sm font-bold sm:inline" lang="ar">وصّلي</span>
         </span>
         {label && <span className="mt-0.5 text-[11px] font-medium text-zinc-500">{label}</span>}
       </span>
@@ -62,6 +64,7 @@ function initials(name: string): string {
 /** Barre du haut : verre dépoli collant ; menu, couleur et accueil changent selon le rôle. */
 export async function AppHeader() {
   const viewer = await getViewer()
+  const t = await getT()
   const theme = ROLE_THEME[viewer?.role ?? 'visitor']
 
   return (
@@ -70,12 +73,13 @@ export async function AppHeader() {
         className="sticky top-0 z-40 border-b border-black/5 bg-surface/80 backdrop-blur-xl dark:border-white/10"
         data-role={viewer?.role ?? 'visitor'}
       >
-        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-4">
-          <Link href={viewer ? homeFor(viewer.role) : '/'} aria-label="Accueil Wassalli">
-            <Logo label={theme.label} />
+        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4">
+          <Link href={viewer ? homeFor(viewer.role) : '/'} aria-label={t('Accueil Wassalli')}>
+            <Logo label={theme.label ? t(theme.label) : null} />
           </Link>
           <NavLinks links={theme.links} />
-          <div className="flex items-center gap-2 text-sm">
+          <div className="flex items-center gap-1 text-sm">
+            <LanguageSwitch />
             {viewer ? (
               <>
                 <span className="text-zinc-500">
@@ -90,8 +94,8 @@ export async function AppHeader() {
                 <form action={signOut}>
                   <button
                     type="submit"
-                    aria-label="Déconnexion"
-                    title="Déconnexion"
+                    aria-label={t('Déconnexion')}
+                    title={t('Déconnexion')}
                     className="grid h-10 w-10 place-items-center rounded-full text-zinc-500 transition hover:bg-black/5 hover:text-zinc-900 dark:hover:bg-white/10 dark:hover:text-white"
                   >
                     <LogOut aria-hidden className="h-[18px] w-[18px]" />
@@ -100,12 +104,12 @@ export async function AppHeader() {
               </>
             ) : (
               <>
-                <Link href="/login" className="inline-flex min-h-10 items-center rounded-full px-4 font-semibold hover:bg-black/5 dark:hover:bg-white/10">
-                  Connexion
+                <Link href="/login" className="inline-flex min-h-10 items-center rounded-full px-2 font-semibold whitespace-nowrap hover:bg-black/5 dark:hover:bg-white/10">
+                  {t('Connexion')}
                 </Link>
-                <Link href="/signup" className="btn-primary min-h-10 px-4 text-sm whitespace-nowrap">
-                  <span className="sm:hidden">S’inscrire</span>
-                  <span className="hidden sm:inline">Créer un compte</span>
+                <Link href="/signup" className="btn-primary min-h-10 px-3 text-sm whitespace-nowrap sm:px-4">
+                  <span className="sm:hidden">{t('S’inscrire')}</span>
+                  <span className="hidden sm:inline">{t('Créer un compte')}</span>
                 </Link>
               </>
             )}

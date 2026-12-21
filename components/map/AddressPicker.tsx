@@ -6,6 +6,7 @@ import { useGeolocation } from '@/hooks/useGeolocation'
 import { defaultCenter } from '@/lib/config'
 import { reverseGeocode, searchAddress, type Place } from '@/lib/geo/geocode'
 import type { LatLng } from '@/lib/types'
+import { useT } from '@/components/i18n/LocaleProvider'
 
 export type AddressValue = { address: string; lat: number; lng: number }
 
@@ -32,6 +33,7 @@ export function AddressPicker({
   label?: string
   markerLabel?: string
 }) {
+  const t = useT()
   const geo = useGeolocation()
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<Place[]>([])
@@ -74,7 +76,7 @@ export function AddressPicker({
 
   const visibleResults = query.trim().length >= 3 ? results : []
   const center = value ?? defaultCenter()
-  const markers = useMemo(() => (value ? [{ lat: value.lat, lng: value.lng, label: markerLabel }] : []), [value, markerLabel])
+  const markers = useMemo(() => (value ? [{ lat: value.lat, lng: value.lng, label: t(markerLabel) }] : []), [value, markerLabel, t])
 
   return (
     <div className="flex flex-col gap-3">
@@ -83,8 +85,8 @@ export function AddressPicker({
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Saisir l'adresse"
-          aria-label={label}
+          placeholder={t("Saisir l'adresse")}
+          aria-label={t(label)}
           autoComplete="street-address"
           className={input}
         />
@@ -94,22 +96,22 @@ export function AddressPicker({
           disabled={geo.loading}
           className="btn-ghost min-h-12 shrink-0 text-sm"
         >
-          {geo.loading ? 'Localisation…' : 'Ma position'}
+          {geo.loading ? t('Localisation…') : t('Ma position')}
         </button>
       </div>
 
       {geo.error && (
         <p role="alert" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
-          {geo.error}
+          {t(geo.error)}
         </p>
       )}
 
-      {searching && query.trim().length >= 3 && <p className="text-sm text-zinc-500">Recherche…</p>}
+      {searching && query.trim().length >= 3 && <p className="text-sm text-zinc-500">{t('Recherche…')}</p>}
       {visibleResults.length > 0 && (
         <ul className="card flex flex-col divide-y divide-zinc-100 overflow-hidden dark:divide-zinc-800">
           {visibleResults.map((place) => (
             <li key={`${place.label}-${place.lat}-${place.lng}`}>
-              <button type="button" onClick={() => choose(place)} className="w-full px-3 py-2 text-left text-sm hover:bg-zinc-50 dark:hover:bg-zinc-900">
+              <button type="button" onClick={() => choose(place)} className="w-full px-3 py-2 text-start text-sm hover:bg-zinc-50 dark:hover:bg-zinc-900">
                 {place.label}
               </button>
             </li>
@@ -118,11 +120,11 @@ export function AddressPicker({
       )}
 
       <MapView center={center} markers={markers} onMapClick={pickPoint} className="h-64" />
-      <p className="text-xs text-zinc-500">Touchez la carte pour placer le point de livraison exactement.</p>
+      <p className="text-xs text-zinc-500">{t('Touchez la carte pour placer le point de livraison exactement.')}</p>
 
       {value && (
         <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm text-link">
-          Livraison : {value.address}
+          {t('Livraison :')} {value.address}
         </p>
       )}
     </div>

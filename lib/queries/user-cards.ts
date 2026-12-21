@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { translate, type T } from '@/lib/i18n/core'
 
 /** Fiche publique : prénom, note, courses livrées, véhicule. Jamais de contact. */
 export type UserCard = {
@@ -39,15 +40,15 @@ export async function getMyRating(supabase: SupabaseClient, orderId: string, use
 }
 
 /** « 4,6 ★ (12 avis) », ou « Nouveau » sans note. */
-export function formatRating(card: Pick<UserCard, 'rating_avg' | 'rating_count'>): string {
-  if (card.rating_avg === null || card.rating_count === 0) return 'Nouveau, pas encore noté'
+export function formatRating(card: Pick<UserCard, 'rating_avg' | 'rating_count'>, t: T = (s, v) => translate('fr', s, v)): string {
+  if (card.rating_avg === null || card.rating_count === 0) return t('Nouveau, pas encore noté')
   const avg = card.rating_avg.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-  return `${avg} ★ (${card.rating_count} avis)`
+  return t('{avg} ★ ({n} avis)', { avg, n: card.rating_count })
 }
 
 /** « 1 course », « 12 courses » (livreur) ou « 3 commandes » (client). */
-export function formatDeliveries(card: Pick<UserCard, 'role' | 'deliveries_count'>): string {
+export function formatDeliveries(card: Pick<UserCard, 'role' | 'deliveries_count'>, t: T = (s, v) => translate('fr', s, v)): string {
   const n = card.deliveries_count
-  const word = card.role === 'livreur' ? 'course' : 'commande'
-  return `${n} ${word}${n > 1 ? 's' : ''} ${card.role === 'livreur' ? 'livrée' : 'reçue'}${n > 1 ? 's' : ''}`
+  if (card.role === 'livreur') return t(n > 1 ? '{n} courses livrées' : '{n} course livrée', { n })
+  return t(n > 1 ? '{n} commandes reçues' : '{n} commande reçue', { n })
 }

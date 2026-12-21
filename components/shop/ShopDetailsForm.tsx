@@ -6,9 +6,11 @@ import { registerShop, updateShopSettings } from '@/app/actions/shop'
 import { AddressPicker, type AddressValue } from '@/components/map/AddressPicker'
 import type { MyShop } from '@/lib/queries/boutique'
 import { errorBox, inputClass, primaryButton } from './boutique-ui'
+import { useT } from '@/components/i18n/LocaleProvider'
 
 /** Inscription d'une nouvelle boutique (sans `shop`) ou modification de ses informations. */
 export function ShopDetailsForm({ shop }: { shop?: MyShop }) {
+  const t = useT()
   const router = useRouter()
   const [name, setName] = useState(shop?.name ?? '')
   const [description, setDescription] = useState(shop?.description ?? '')
@@ -24,7 +26,7 @@ export function ShopDetailsForm({ shop }: { shop?: MyShop }) {
     e.preventDefault()
     setSaved(false)
     if (!address) {
-      setError('Choisissez l’adresse de la boutique')
+      setError(t('Choisissez l’adresse de la boutique'))
       return
     }
     setError(null)
@@ -43,17 +45,17 @@ export function ShopDetailsForm({ shop }: { shop?: MyShop }) {
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1 text-sm">
-        Nom de la boutique
+        {t('Nom de la boutique')}
         <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} className={inputClass} />
       </label>
       {shop && (
         <label className="flex flex-col gap-1 text-sm">
-          Description (facultatif)
+          {t('Description (facultatif)')}
           <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} rows={2} className={inputClass} />
         </label>
       )}
       <label className="flex flex-col gap-1 text-sm">
-        Téléphone de la boutique
+        {t('Téléphone de la boutique')}
         <input
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
@@ -64,17 +66,17 @@ export function ShopDetailsForm({ shop }: { shop?: MyShop }) {
         />
       </label>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm">Adresse de la boutique (les livreurs viennent la chercher ici)</legend>
+        <legend className="mb-1 text-sm">{t('Adresse de la boutique (les livreurs viennent la chercher ici)')}</legend>
         <AddressPicker value={address} onChange={setAddress} />
       </fieldset>
       {error && (
         <p role="alert" className={errorBox}>
-          {error}
+          {t(error)}
         </p>
       )}
-      {saved && shop && <p className="text-sm text-link">Réglages enregistrés.</p>}
+      {saved && shop && <p className="text-sm text-link">{t('Réglages enregistrés.')}</p>}
       <button type="submit" disabled={pending} className={primaryButton}>
-        {pending ? 'Enregistrement…' : shop ? 'Enregistrer' : 'Ouvrir ma boutique'}
+        {pending ? t('Enregistrement…') : shop ? t('Enregistrer') : t('Ouvrir ma boutique')}
       </button>
     </form>
   )

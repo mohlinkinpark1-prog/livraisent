@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge'
+import { dateLocale, translator, type Locale, type T } from '@/lib/i18n/core'
 import { formatDzd } from '@/lib/money'
 import { formatWhen, type HistoryEntry } from '@/lib/queries/history'
 
@@ -9,19 +10,22 @@ type Props = {
   hrefFor: (e: HistoryEntry) => string
   /** Montant affiché : total payé (client) ou part du livreur. */
   amount: 'total' | 'driver'
+  /** Langue de la page (français par défaut). */
+  locale?: Locale
 }
 
 /** Liste de commandes passées : boutique ou colis, date, statut, montant. */
-export function HistoryList({ entries, hrefFor, amount }: Props) {
+export function HistoryList({ entries, hrefFor, amount, locale = 'fr' }: Props) {
+  const t: T = translator(locale)
   return (
     <ul className="card divide-y divide-zinc-200 dark:divide-zinc-800">
       {entries.map((e) => (
         <li key={e.id}>
           <Link href={hrefFor(e)} className="flex flex-wrap items-center justify-between gap-2 p-4 hover:bg-brand-soft/50">
             <span className="flex flex-col text-sm">
-              <span className="font-medium">{e.kind === 'errand' ? `Colis : ${e.item_description ?? 'livraison libre'}` : (e.shop?.name ?? 'Boutique')}</span>
+              <span className="font-medium">{e.kind === 'errand' ? `${t('Colis :')} ${e.item_description ?? t('livraison libre')}` : (e.shop?.name ?? t('Boutique'))}</span>
               <span className="text-zinc-500">
-                {formatWhen(e.created_at)} · {e.delivery_address}
+                {formatWhen(e.created_at, dateLocale(locale))} · {e.delivery_address}
               </span>
             </span>
             <span className="flex items-center gap-3">

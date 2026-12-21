@@ -6,16 +6,17 @@ import { formatAccuracy, isApproximate } from '@/lib/geo/accuracy'
 import type { DriverPosition } from '@/hooks/useOrderLive'
 import { formatDuration, getRoute, type RouteResult } from '@/lib/geo/route'
 import type { LatLng, OrderStatus } from '@/lib/types'
+import { useT } from '@/components/i18n/LocaleProvider'
 
 const STALE_MS = 2 * 60_000
 const ETA_REFRESH_MS = 30_000
 
 /** « En direct » si la position a moins de 2 min, sinon « Position il y a X min ». */
-export function freshness(updatedAt: string, now: Date): { live: boolean; label: string } {
+export function freshness(updatedAt: string, now: Date): { live: boolean; label: string; minutes: number } {
   const age = now.getTime() - new Date(updatedAt).getTime()
-  if (age < STALE_MS) return { live: true, label: 'En direct' }
+  if (age < STALE_MS) return { live: true, label: 'En direct', minutes: 0 }
   const min = Math.round(age / 60_000)
-  return { live: false, label: min < 60 ? `Position il y a ${min} min` : 'Position il y a plus d’une heure' }
+  return { live: false, label: min < 60 ? `Position il y a ${min} min` : 'Position il y a plus d’une heure', minutes: min }
 }
 
 function useNow(everyMs: number): Date {
@@ -37,6 +38,7 @@ type Props = {
 
 /** Carte du suivi : boutique, adresse de livraison et livreur, avec l'heure d'arrivée estimée. */
 export function DeliveryTracker({ status, shop, destination, driverPosition, kind = 'shop' }: Props) {
+  const t = useT()
   const now = useNow(15_000)
   const [route, setRoute] = useState<RouteResult | null>(null)
   const positionRef = useRef(driverPosition)
@@ -69,14 +71,14 @@ export function DeliveryTracker({ status, shop, destination, driverPosition, kin
   }, [onTheWay, hasPosition, nextLat, nextLng])
 
   const markers = useMemo(() => {
-    const list = [{ ...destination, label: 'Adresse de livraison', color: '#1d4ed8' }]
+    const list = [{ ...destination, label: t('Adresse de livraison'), color: '#1d4ed8' }]
     if (shop) list.push({ lat: shop.lat, lng: shop.lng, label: shop.name, color: '#15803d' })
     if (driverPosition && onTheWay) {
-      const label = isApproximate(driverPosition.accuracyM) ? 'Livreur (position approximative)' : 'Livreur'
+      const label = isApproximate(driverPosition.accuracyM) ? t('Livreur (position approximative)') : t('Livreur')
       list.push({ lat: driverPosition.lat, lng: driverPosition.lng, label, color: '#ea580c' })
     }
     return list
-  }, [destination, shop, driverPosition, onTheWay])
+  }, [destination, shop, driverPosition, onTheWay, t])
 
   const fresh = driverPosition ? freshness(driverPosition.updatedAt, now) : null
   const approximate = isApproximate(driverPosition?.accuracyM)
@@ -93,19 +95,20 @@ export function DeliveryTracker({ status, shop, destination, driverPosition, kin
               }`}
             >
               <span aria-hidden className={`h-2 w-2 rounded-full ${fresh.live ? 'animate-pulse bg-current' : 'bg-zinc-500'}`} />
-              {fresh.label}
+              {fresh.live ? t('En direct') : fresh.minutes < 60 ? t('Position il y a {n} min', { n: fresh.minutes }) : t('Position il y a plus d’une heure')}
             </span>
           ) : (
-            <span className="text-zinc-500">En attente de la position du livreur…</span>
+            <span className="text-zinc-500">{t('En attente de la position du livreur…')}</span>
           )}
           {approximate && driverPosition?.accuracyM && (
             <span role="note" className="rounded-full bg-amber-100 px-3 py-1 text-amber-900 dark:bg-amber-950 dark:text-amber-200">
-              Position approximative du livreur ({formatAccuracy(driverPosition.accuracyM)})
+              {t('Position approximative du livreur ({accuracy})', { accuracy: formatAccuracy(driverPosition.accuracyM) })}
             </span>
           )}
           {route && fresh?.live && !approximate && (
             <span>
-              {status === 'assigned' ? (kind === 'errand' ? 'Arrivée au départ' : 'Arrivée à la boutique') : kind === 'errand' ? 'Arrivée à destination' : 'Arrivée chez vous'} dans environ{' '}
+              {t(status === 'assigned' ? (kind === 'errand' ? 'Arrivée au départ' : 'Arrivée à la boutique') : kind === 'errand' ? 'Arrivée à destination' : 'Arrivée chez vous')}{' '}
+              {t('dans environ')}{' '}
               <strong>{formatDuration(route.durationSeconds)}</strong>
             </span>
           )}

@@ -13,6 +13,7 @@ import {
   inputClass,
   primaryButton,
 } from "@/components/shop/boutique-ui";
+import { useT } from "@/components/i18n/LocaleProvider";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import { formatAccuracy, isApproximate } from "@/lib/geo/accuracy";
 import { formatKm } from "@/lib/geo/distance";
@@ -61,6 +62,7 @@ export function DriverCourse({
   myRating = null,
 }: Props) {
   const router = useRouter();
+  const t = useT();
   const active = course.status === "assigned" || course.status === "picked_up";
   const [position, setPosition] = useState<Fix | null>(initialPosition);
   const positionRef = useRef<LatLng | null>(position);
@@ -118,7 +120,7 @@ export function DriverCourse({
     const list = [
       {
         ...client,
-        label: `Client : ${course.delivery_address}`,
+        label: `${t("Client :")} ${course.delivery_address}`,
         color: "#1d4ed8",
       },
     ];
@@ -126,14 +128,14 @@ export function DriverCourse({
       list.push({
         ...shop,
         label: errand
-          ? `Départ : ${course.pickup?.address ?? ""}`
-          : `Boutique : ${course.pickup?.name ?? ""}`,
+          ? `${t("Départ :")} ${course.pickup?.address ?? ""}`
+          : `${t("Boutique :")} ${course.pickup?.name ?? ""}`,
         color: "#15803d",
       });
     if (position) {
       const label = isApproximate(position.accuracy)
-        ? "Vous (position approximative)"
-        : "Vous";
+        ? t("Vous (position approximative)")
+        : t("Vous");
       list.push({
         lat: position.lat,
         lng: position.lng,
@@ -149,16 +151,19 @@ export function DriverCourse({
     return (
       <>
         <section className="flex flex-col gap-3 card p-4">
-          <h1 className="text-3xl font-bold">Course livrée</h1>
+          <h1 className="text-3xl font-bold">{t("Course livrée")}</h1>
           {errand ? (
             <p>
-              Vous gardez toute la somme encaissée :{" "}
+              {t("Vous gardez toute la somme encaissée :")}{" "}
               <strong>{formatDzd(course.driver_amount_dzd)}</strong>.
             </p>
           ) : (
             <p>
-              Remettez {formatDzd(course.shop_amount_dzd)} à{" "}
-              {course.shop?.name ?? "la boutique"}. Votre part :{" "}
+              {t("Remettez {amount} à {shop}.", {
+                amount: formatDzd(course.shop_amount_dzd),
+                shop: course.shop?.name ?? t("la boutique"),
+              })}{" "}
+              {t("Votre part :")}{" "}
               <strong>{formatDzd(course.driver_amount_dzd)}</strong>.
             </p>
           )}
@@ -166,20 +171,20 @@ export function DriverCourse({
             href="/livreur/offers"
             className={`${primaryButton} min-h-12 text-center leading-8`}
           >
-            Voir d’autres courses
+            {t("Voir d’autres courses")}
           </Link>
         </section>
         {customer?.is_guest ? (
           <p className="text-sm text-zinc-500">
-            Ce client a commandé sans compte : il ne peut pas être noté.
+            {t("Ce client a commandé sans compte : il ne peut pas être noté.")}
           </p>
         ) : (
           <RateOrderForm
             orderId={course.id}
             who={
               customer?.first_name
-                ? `le client (${customer.first_name})`
-                : "le client"
+                ? t("le client ({name})", { name: customer.first_name })
+                : t("le client")
             }
             existing={myRating}
           />
@@ -193,20 +198,19 @@ export function DriverCourse({
       <header className="flex flex-col gap-1">
         <h1 className="text-3xl font-bold">
           {course.status === "assigned"
-            ? "Récupérer la commande"
-            : "Livrer le client"}
+            ? t("Récupérer la commande")
+            : t("Livrer le client")}
         </h1>
         <p className="text-sm text-zinc-500">
-          Étape {course.status === "assigned" ? "1" : "2"} sur 2
+          {t("Étape {n} sur 2", { n: course.status === "assigned" ? 1 : 2 })}
           {route &&
-            ` · ${formatKm(route.distanceMeters / 1000)} · environ ${formatDuration(route.durationSeconds)}`}
+            ` · ${formatKm(route.distanceMeters / 1000)} · ${t("environ")} ${formatDuration(route.durationSeconds)}`}
         </p>
       </header>
 
       {active && !screenOn && (
         <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
-          Gardez l’écran allumé et cette page ouverte : sinon votre position
-          n’est plus envoyée.
+          {t("Gardez l’écran allumé et cette page ouverte : sinon votre position n’est plus envoyée.")}
         </p>
       )}
       {position && isApproximate(position.accuracy) && (
@@ -214,15 +218,12 @@ export function DriverCourse({
           role="note"
           className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200"
         >
-          Position approximative ({formatAccuracy(position.accuracy!)}) : cet
-          appareil n’a pas de GPS et se situe par sa connexion internet. Faites
-          la course avec votre téléphone, GPS activé, pour que le client vous
-          voie au bon endroit.
+          {t("Position approximative ({accuracy}) : cet appareil n’a pas de GPS et se situe par sa connexion internet. Faites la course avec votre téléphone, GPS activé, pour que le client vous voie au bon endroit.", { accuracy: formatAccuracy(position.accuracy!) })}
         </p>
       )}
       {gpsError && (
         <p role="alert" className={errorBox}>
-          {gpsError}
+          {t(gpsError)}
         </p>
       )}
 
@@ -233,26 +234,26 @@ export function DriverCourse({
         className="h-72 sm:h-96"
       />
 
-      <PersonCard card={customer} fallback="Client" compact />
+      <PersonCard card={customer} fallback={t("Client")} compact />
 
       <section className="card flex flex-col gap-1 p-4 text-sm">
         {course.status === "assigned" ? (
           <>
             <p className="font-medium">
-              {errand ? "Point de départ" : course.pickup?.name}
+              {errand ? t("Point de départ") : course.pickup?.name}
             </p>
             <p className="text-zinc-600 dark:text-zinc-400">
               {course.pickup?.address}
             </p>
             {errand && course.item_description && !course.purchase_budget_dzd && (
-              <p>À récupérer : {course.item_description}</p>
+              <p>{t("À récupérer :")} {course.item_description}</p>
             )}
             {course.pickup?.phone && (
               <a
                 href={`tel:${course.pickup.phone}`}
                 className="text-link underline"
               >
-                {errand ? "Appeler au départ" : "Appeler la boutique"} (
+                {errand ? t("Appeler au départ") : t("Appeler la boutique")} (
                 {course.pickup.phone})
               </a>
             )}
@@ -262,7 +263,7 @@ export function DriverCourse({
             <p className="font-medium">{course.delivery_address}</p>
             {course.notes && (
               <p className="text-zinc-600 dark:text-zinc-400">
-                Indications : {course.notes}
+                {t("Indications :")} {course.notes}
               </p>
             )}
             {course.recipient_phone && (
@@ -270,7 +271,7 @@ export function DriverCourse({
                 href={`tel:${course.recipient_phone}`}
                 className="text-link underline"
               >
-                Appeler le destinataire ({course.recipient_phone})
+                {t("Appeler le destinataire")} ({course.recipient_phone})
               </a>
             )}
           </>
@@ -281,41 +282,41 @@ export function DriverCourse({
           rel="noopener noreferrer"
           className="mt-1 text-link underline"
         >
-          Ouvrir le trajet dans Google Maps
+          {t("Ouvrir le trajet dans Google Maps")}
         </a>
       </section>
 
       <dl className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1 rounded-xl bg-brand-soft p-4 text-sm">
-        <dt>À encaisser auprès du client</dt>
-        <dd className="text-right font-semibold tabular-nums">
+        <dt>{t("À encaisser auprès du client")}</dt>
+        <dd className="text-end font-semibold tabular-nums">
           {formatDzd(course.total_dzd)}
         </dd>
         {!errand && (
           <>
-            <dt>À remettre à la boutique</dt>
-            <dd className="text-right tabular-nums">
+            <dt>{t("À remettre à la boutique")}</dt>
+            <dd className="text-end tabular-nums">
               {formatDzd(course.shop_amount_dzd)}
             </dd>
           </>
         )}
         {course.purchase_amount_dzd != null && (
           <>
-            <dt>Dont achats avancés (ticket)</dt>
-            <dd className="text-right tabular-nums">
+            <dt>{t("Dont achats avancés (ticket)")}</dt>
+            <dd className="text-end tabular-nums">
               {formatDzd(course.purchase_amount_dzd)}
             </dd>
           </>
         )}
         {needsPurchase(course) && (
           <>
-            <dt>Achats (à rembourser par le client)</dt>
-            <dd className="text-right tabular-nums">
-              jusqu’à {formatDzd(course.purchase_budget_dzd ?? 0)}
+            <dt>{t("Achats (à rembourser par le client)")}</dt>
+            <dd className="text-end tabular-nums">
+              {t("jusqu’à {amount}", { amount: formatDzd(course.purchase_budget_dzd ?? 0) })}
             </dd>
           </>
         )}
-        <dt>Votre part (livraison)</dt>
-        <dd className="text-right font-semibold tabular-nums text-link">
+        <dt>{t("Votre part (livraison)")}</dt>
+        <dd className="text-end font-semibold tabular-nums text-link">
           {formatDzd(course.driver_amount_dzd - (course.purchase_amount_dzd ?? 0))}
         </dd>
       </dl>
@@ -346,13 +347,14 @@ function PickupButton({
   orderId: string;
   onDone: () => void;
 }) {
+  const t = useT();
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   return (
     <div className="flex flex-col gap-2">
       {error && (
         <p role="alert" className={errorBox}>
-          {error}
+          {t(error)}
         </p>
       )}
       <button
@@ -368,7 +370,7 @@ function PickupButton({
         }
         className={`${primaryButton} min-h-14 text-lg`}
       >
-        {pending ? "Enregistrement…" : "J’ai récupéré la commande"}
+        {pending ? t("Enregistrement…") : t("J’ai récupéré la commande")}
       </button>
     </div>
   );
@@ -383,6 +385,7 @@ function DeliveryForm({
   total: number;
   onDone: () => void;
 }) {
+  const t = useT();
   const [code, setCode] = useState("");
   const [cash, setCash] = useState(String(total));
   const [error, setError] = useState<string | null>(null);
@@ -400,15 +403,15 @@ function DeliveryForm({
           else
             setError(
               result.remaining !== undefined && result.remaining > 0
-                ? `${result.error} : encore ${result.remaining} essai${result.remaining > 1 ? "s" : ""}`
+                ? `${t(result.error)} : ${t(result.remaining > 1 ? "encore {n} essais" : "encore {n} essai", { n: result.remaining })}`
                 : result.error,
             );
         });
       }}
     >
-      <h2 className="font-medium">Livraison</h2>
+      <h2 className="font-medium">{t("Livraison")}</h2>
       <label className="flex flex-col gap-1 text-sm">
-        Code donné par le client (4 chiffres)
+        {t("Code donné par le client (4 chiffres)")}
         <input
           value={code}
           onChange={(e) =>
@@ -423,7 +426,7 @@ function DeliveryForm({
         />
       </label>
       <label className="flex flex-col gap-1 text-sm">
-        Montant reçu en espèces (DA)
+        {t("Montant reçu en espèces (DA)")}
         <input
           value={cash}
           onChange={(e) => setCash(e.target.value.replace(/\D/g, ""))}
@@ -434,12 +437,12 @@ function DeliveryForm({
       </label>
       {Number(cash) !== total && cash !== "" && (
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          Le total de la commande est {formatDzd(total)}.
+          {t("Le total de la commande est {total}.", { total: formatDzd(total) })}
         </p>
       )}
       {error && (
         <p role="alert" className={errorBox}>
-          {error}
+          {t(error)}
         </p>
       )}
       <button
@@ -447,11 +450,10 @@ function DeliveryForm({
         disabled={pending || code.length !== 4}
         className={`${primaryButton} min-h-14 text-lg`}
       >
-        {pending ? "Vérification…" : "Confirmer la livraison"}
+        {pending ? t("Vérification…") : t("Confirmer la livraison")}
       </button>
       <p className="text-xs text-zinc-500">
-        Après 5 mauvais codes, la livraison est bloquée et le support doit
-        intervenir.
+        {t("Après 5 mauvais codes, la livraison est bloquée et le support doit intervenir.")}
       </p>
     </form>
   );
