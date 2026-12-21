@@ -70,7 +70,7 @@ export async function AppHeader() {
   return (
     <>
       <header
-        className="sticky top-0 z-40 border-b border-black/5 bg-surface/80 backdrop-blur-xl dark:border-white/10"
+        className="sticky top-0 z-40 border-b border-black/5 bg-surface/80 backdrop-blur-xl print:hidden dark:border-white/10"
         data-role={viewer?.role ?? 'visitor'}
       >
         <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4">

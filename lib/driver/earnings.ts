@@ -30,7 +30,7 @@ export function earningOf(row: { driver_amount_dzd: number; purchase_amount_dzd?
 }
 
 /** Minuit (heure d'Alger) du jour de `at`, en millisecondes UTC. */
-function dayStartMs(at: Date): number {
+export function dayStartMs(at: Date): number {
   const local = new Date(at.getTime() + ALGIERS_OFFSET_MS)
   return Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()) - ALGIERS_OFFSET_MS
 }

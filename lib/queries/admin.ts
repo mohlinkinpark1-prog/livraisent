@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { dashboardSince, summarizeDashboard, type Dashboard, type DashOrder } from '@/lib/admin/dashboard'
 import { DRIVER_DOCS_BUCKET, documentPath, requiredDocuments, type DocumentType } from '@/lib/driver/documents'
 import type { OrderStatus } from '@/lib/types'
 
@@ -121,4 +122,18 @@ export async function getPendingDriverReviews(supabase: SupabaseClient): Promise
       return { ...row, documents }
     }),
   )
+}
+
+/** Commandes et inscriptions des 30 derniers jours (RLS : admin). */
+export async function getAdminDashboard(supabase: SupabaseClient, now: Date): Promise<Dashboard> {
+  const since = dashboardSince(now)
+  const [orders, users] = await Promise.all([
+    supabase
+      .from('orders')
+      .select('status, kind, created_at, total_dzd, platform_amount_dzd, shop_id, driver_id, shop:shops(name)')
+      .gte('created_at', since)
+      .limit(10000),
+    supabase.from('profiles').select('id', { count: 'exact', head: true }).gte('created_at', since),
+  ])
+  return summarizeDashboard((orders.data ?? []) as unknown as DashOrder[], users.count ?? 0, now)
 }

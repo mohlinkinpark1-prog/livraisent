@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  BarChart3,
   Bike,
   History,
   Trophy,
@@ -32,6 +33,7 @@ const ICONS: Record<string, LucideIcon> = {
   '/boutique/orders': ReceiptText,
   '/boutique/products': Package,
   '/boutique/settings': Settings,
+  '/boutique/stats': BarChart3,
   '/livreur': Bike,
   '/livreur/historique': History,
   '/livreur/gains': Wallet,
@@ -39,6 +41,7 @@ const ICONS: Record<string, LucideIcon> = {
   '/orders': ListOrdered,
   '/livreur/offers': MapPinned,
   '/admin': Shield,
+  '/admin/stats': BarChart3,
 }
 
 function useActive(links: NavLink[]) {
@@ -96,7 +99,7 @@ export function BottomTabs({ links }: { links: NavLink[] }) {
   return (
     <nav
       aria-label={t('Menu')}
-      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex justify-around rounded-[1.75rem] bg-white/85 p-1.5 shadow-[var(--shadow-lift)] ring-1 ring-black/5 backdrop-blur-xl sm:hidden dark:bg-zinc-900/85 dark:ring-white/10"
+      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex print:hidden justify-around rounded-[1.75rem] bg-white/85 p-1.5 shadow-[var(--shadow-lift)] ring-1 ring-black/5 backdrop-blur-xl sm:hidden dark:bg-zinc-900/85 dark:ring-white/10"
     >
       {links.map((l) => {
         const on = l.href === active

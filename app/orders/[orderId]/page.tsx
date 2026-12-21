@@ -6,6 +6,7 @@ import { EnableNotifications } from '@/components/notifications/EnableNotificati
 import { CancelErrandButton } from '@/components/errand/CancelErrandButton'
 import { OrderChat } from '@/components/chat/OrderChat'
 import { CounterOffers } from '@/components/orders/CounterOffers'
+import { ReorderButton } from '@/components/orders/ReorderButton'
 import { LiveOrderTracking } from '@/components/orders/LiveOrderTracking'
 import { PersonCard } from '@/components/profile/PersonCard'
 import { RateOrderForm } from '@/components/ratings/RateOrderForm'
@@ -123,6 +124,7 @@ async function OrderContent({ params }: Props) {
         </section>
       )}
       {chat && <OrderChat orderId={order.id} userId={userId} role="customer" initialMessages={chat} />}
+      {isCustomer && !errand && ['delivered', 'cancelled', 'failed'].includes(order.status) && <ReorderButton orderId={order.id} />}
       {delivered && isCustomer && order.driver_id && <RateOrderForm orderId={order.id} who={t('le livreur')} existing={myRating} />}
 
       <section aria-labelledby="recap" className="flex flex-col gap-2">

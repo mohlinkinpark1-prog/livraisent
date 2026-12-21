@@ -1,11 +1,25 @@
 'use client'
 
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
+import { Suspense } from 'react'
 import { CartLineRow } from '@/components/cart/CartLineRow'
 import { useCart } from '@/hooks/useCart'
 import { cartTotal, saveCart, setQuantity } from '@/lib/cart'
 import { formatDzd } from '@/lib/money'
 import { useT } from '@/components/i18n/LocaleProvider'
+
+/** Après « Recommander » : produits qui ne sont plus en vente. */
+function MissingNotice() {
+  const t = useT()
+  const missing = useSearchParams().get('indisponibles')
+  if (!missing) return null
+  return (
+    <p role="status" className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+      {t('Plus disponibles aujourd’hui : {items}', { items: missing })}
+    </p>
+  )
+}
 
 export default function CartPage() {
   const t = useT()
@@ -28,6 +42,9 @@ export default function CartPage() {
         {t('← Retour à {shop}', { shop: cart.shopName })}
       </Link>
       <h1 className="text-3xl font-bold">{t('Panier')} · {cart.shopName}</h1>
+      <Suspense fallback={null}>
+        <MissingNotice />
+      </Suspense>
 
       <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
         {cart.lines.map((line) => (

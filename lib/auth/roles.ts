@@ -73,6 +73,7 @@ export const ROLE_THEME: Record<Role | 'visitor', RoleTheme> = {
       { href: '/boutique', label: 'Tableau de bord' },
       { href: '/boutique/orders', label: 'Commandes' },
       { href: '/boutique/products', label: 'Produits' },
+      { href: '/boutique/stats', label: 'Stats' },
       { href: '/boutique/settings', label: 'Réglages' },
     ],
   },
@@ -88,6 +89,9 @@ export const ROLE_THEME: Record<Role | 'visitor', RoleTheme> = {
   },
   admin: {
     label: 'Administration',
-    links: [{ href: '/admin', label: 'Tableau de bord' }],
+    links: [
+      { href: '/admin', label: 'Tableau de bord' },
+      { href: '/admin/stats', label: 'Statistiques' },
+    ],
   },
 }
