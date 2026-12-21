@@ -1,0 +1,166 @@
+'use client'
+
+import { useState, useTransition } from 'react'
+import { adminCancelOrder, adminUnlockDeliveryCode, setAccountActive, updatePricing } from '@/app/actions/admin'
+import { errorBox, inputClass, primaryButton, secondaryButton } from '@/components/shop/boutique-ui'
+import type { Pricing } from '@/lib/queries/admin'
+
+function useAction() {
+  const [error, setError] = useState<string | null>(null)
+  const [pending, startTransition] = useTransition()
+  const run = (fn: () => Promise<{ error?: string }>, onOk?: () => void) => {
+    setError(null)
+    startTransition(async () => {
+      const r = await fn()
+      if (r.error) setError(r.error)
+      else onOk?.()
+    })
+  }
+  return { error, pending, run }
+}
+
+function InlineError({ error }: { error: string | null }) {
+  return error ? (
+    <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+      {error}
+    </p>
+  ) : null
+}
+
+/** Bouton Désactiver / Réactiver un compte (boutique ou livreur). */
+export function AccountToggle({ profileId, active, label }: { profileId: string; active: boolean; label: string }) {
+  const { error, pending, run } = useAction()
+  return (
+    <div className="flex flex-col items-end gap-1">
+      <button
+        type="button"
+        disabled={pending}
+        onClick={() => {
+          if (active && !window.confirm(`Désactiver ${label} ? Le compte ne pourra plus rien faire.`)) return
+          run(() => setAccountActive(profileId, !active))
+        }}
+        className={secondaryButton}
+      >
+        {pending ? '…' : active ? 'Désactiver' : 'Réactiver'}
+      </button>
+      <InlineError error={error} />
+    </div>
+  )
+}
+
+/** Débloque le code de livraison d'une commande. */
+export function UnlockCodeButton({ orderId }: { orderId: string }) {
+  const { error, pending, run } = useAction()
+  return (
+    <div className="flex flex-col gap-1">
+      <button type="button" disabled={pending} onClick={() => run(() => adminUnlockDeliveryCode(orderId))} className={secondaryButton}>
+        {pending ? 'Déblocage…' : 'Débloquer le code'}
+      </button>
+      <InlineError error={error} />
+    </div>
+  )
+}
+
+/** Annule une commande, avec un motif obligatoire. */
+export function CancelOrderForm({ orderId }: { orderId: string }) {
+  const { error, pending, run } = useAction()
+  const [open, setOpen] = useState(false)
+  const [reason, setReason] = useState('')
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)} className={secondaryButton}>
+        Annuler la commande
+      </button>
+    )
+  }
+  return (
+    <div className="flex flex-col gap-2">
+      <label className="flex flex-col gap-1 text-sm">
+        Motif (visible par le client)
+        <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} className={inputClass} autoFocus />
+      </label>
+      <div className="flex gap-2">
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => run(() => adminCancelOrder(orderId, reason), () => setOpen(false))}
+          className={primaryButton}
+        >
+          {pending ? 'Annulation…' : 'Confirmer l’annulation'}
+        </button>
+        <button type="button" onClick={() => setOpen(false)} className="px-2 text-sm underline">
+          Retour
+        </button>
+      </div>
+      <InlineError error={error} />
+    </div>
+  )
+}
+
+/** Prix de livraison (conseillé, minimum, maximum) et commission. */
+export function PricingForm({ initial }: { initial: Pricing }) {
+  const { error, pending, run } = useAction()
+  const [saved, setSaved] = useState(false)
+  const [values, setValues] = useState({
+    suggestedDzd: String(initial.suggestedDzd),
+    minDzd: String(initial.minDzd),
+    maxDzd: String(initial.maxDzd),
+    commissionPct: String(initial.commissionPct),
+  })
+  const field = (key: keyof typeof values, label: string, step = 10) => (
+    <label className="flex flex-col gap-1 text-sm">
+      {label}
+      <input
+        type="number"
+        inputMode="numeric"
+        step={step}
+        min={0}
+        value={values[key]}
+        onChange={(e) => {
+          setSaved(false)
+          setValues((v) => ({ ...v, [key]: e.target.value }))
+        }}
+        className={`${inputClass} tabular-nums`}
+      />
+    </label>
+  )
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={(e) => {
+        e.preventDefault()
+        run(
+          () =>
+            updatePricing({
+              suggestedDzd: Number(values.suggestedDzd),
+              minDzd: Number(values.minDzd),
+              maxDzd: Number(values.maxDzd),
+              commissionPct: Number(values.commissionPct),
+            }),
+          () => setSaved(true),
+        )
+      }}
+    >
+      <div className="grid gap-3 sm:grid-cols-4">
+        {field('suggestedDzd', 'Livraison conseillée (DA)')}
+        {field('minDzd', 'Minimum (DA)')}
+        {field('maxDzd', 'Maximum (DA)')}
+        {field('commissionPct', 'Commission (%)', 0.5)}
+      </div>
+      <p className="text-sm text-zinc-500">
+        Le client propose un prix entre le minimum et le maximum ; la commission est prise sur les produits, jamais sur la livraison.
+      </p>
+      <div className="flex items-center gap-3">
+        <button type="submit" disabled={pending} className={primaryButton}>
+          {pending ? 'Enregistrement…' : 'Enregistrer'}
+        </button>
+        {saved && <span role="status" className="text-sm text-link">Enregistré</span>}
+      </div>
+      {error && (
+        <p role="alert" className={errorBox}>
+          {error}
+        </p>
+      )}
+    </form>
+  )
+}

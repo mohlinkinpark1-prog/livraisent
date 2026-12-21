@@ -1109,6 +1109,8 @@ git commit -m "feat: notifications push"
 
 ### Task 16: Admin minimal
 
+> **Fait le 21/12/2026.** Fonctions `admin_set_account_active`, `admin_cancel_order`, `admin_unlock_delivery_code` et `admin_update_pricing` (migration 0015, 17 tests pgTAP), chacune refuse tout appel non admin. Page `/admin` : compteurs, commandes en cours (annuler avec motif, débloquer un code), boutiques et livreurs (désactiver / réactiver), prix de livraison et commission. Le compte admin se crée sans inscription (rôle donné en base).
+
 **Fichiers :**
 - Créer : `app/admin/page.tsx`, `app/actions/admin.ts`, `tests/unit/admin-actions.test.ts`, `tests/db/admin.test.ts`
 
