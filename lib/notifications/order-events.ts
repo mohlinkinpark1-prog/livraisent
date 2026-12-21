@@ -15,6 +15,7 @@ export type OrderEvent =
   | 'delivered'
   | 'counter_offer'
   | 'counter_accepted'
+  | 'admin_cancelled'
 
 /** Livreurs prévenus d'une course prête : en ligne, vus il y a moins de 10 min, à moins de 15 km. */
 const DRIVER_RADIUS_KM = 15
@@ -67,6 +68,13 @@ export function messagesFor(event: OrderEvent, o: OrderInfo, driverIds: string[]
       ]
     case 'picked_up':
       return [{ to: client, payload: { title: 'Votre commande arrive', body: `Préparez ${formatDzd(o.total_dzd)} en espèces et votre code`, url: clientUrl } }]
+    case 'admin_cancelled':
+      return [
+        {
+          to: [...client, ...owner, ...(o.driver_id ? [o.driver_id] : [])],
+          payload: { title: 'Commande annulée', body: o.cancel_reason ? `Motif : ${o.cancel_reason}` : 'Annulée par Livraisent', url: clientUrl },
+        },
+      ]
     case 'counter_offer':
       return [{ to: client, payload: { title: 'Un livreur propose un autre prix', body: 'Acceptez ou refusez son offre', url: clientUrl } }]
     case 'counter_accepted':

@@ -1,0 +1,89 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type { OrderStatus } from '@/lib/types'
+
+export type AdminShop = {
+  id: string
+  name: string
+  address: string
+  phone: string | null
+  is_open: boolean
+  is_active: boolean
+  owner_id: string
+  owner: { full_name: string; is_active: boolean } | null
+}
+
+export type AdminDriver = {
+  id: string
+  vehicle_type: string
+  is_active: boolean
+  is_online: boolean
+  last_seen_at: string | null
+  profile: { full_name: string; phone: string | null; is_active: boolean } | null
+}
+
+export type AdminOrder = {
+  id: string
+  status: OrderStatus
+  total_dzd: number
+  delivery_fee_dzd: number
+  delivery_address: string
+  created_at: string
+  shop: { name: string } | null
+  customer: { full_name: string; phone: string | null } | null
+  driver: { full_name: string; phone: string | null } | null
+  code: { failed_attempts: number; locked_at: string | null } | null
+}
+
+export type Pricing = { suggestedDzd: number; minDzd: number; maxDzd: number; commissionPct: number }
+
+const OPEN: OrderStatus[] = ['pending', 'accepted', 'ready', 'assigned', 'picked_up']
+
+/** Toutes les boutiques (RLS : l'admin voit aussi les désactivées). */
+export async function getAdminShops(supabase: SupabaseClient): Promise<AdminShop[]> {
+  const { data, error } = await supabase
+    .from('shops')
+    .select('id, name, address, phone, is_open, is_active, owner_id, owner:profiles(full_name, is_active)')
+    .order('name')
+  if (error) throw new Error(`Impossible de charger les boutiques : ${error.message}`)
+  return (data ?? []) as unknown as AdminShop[]
+}
+
+/** Tous les livreurs, en ligne d'abord. */
+export async function getAdminDrivers(supabase: SupabaseClient): Promise<AdminDriver[]> {
+  const { data, error } = await supabase
+    .from('driver_profiles')
+    .select('id, vehicle_type, is_active, is_online, last_seen_at, profile:profiles(full_name, phone, is_active)')
+    .order('is_online', { ascending: false })
+  if (error) throw new Error(`Impossible de charger les livreurs : ${error.message}`)
+  return (data ?? []) as unknown as AdminDriver[]
+}
+
+/** Commandes en cours, les plus anciennes d'abord. */
+export async function getAdminOpenOrders(supabase: SupabaseClient): Promise<AdminOrder[]> {
+  const { data, error } = await supabase
+    .from('orders')
+    .select(
+      'id, status, total_dzd, delivery_fee_dzd, delivery_address, created_at, shop:shops(name), customer:profiles!orders_customer_id_fkey(full_name, phone), driver:profiles!orders_driver_id_fkey(full_name, phone), code:delivery_codes(failed_attempts, locked_at)',
+    )
+    .in('status', OPEN)
+    .order('created_at', { ascending: true })
+    .limit(200)
+  if (error) throw new Error(`Impossible de charger les commandes : ${error.message}`)
+  return (data ?? []) as unknown as AdminOrder[]
+}
+
+/** Réglages de prix (lecture publique de platform_settings). */
+export async function getPricing(supabase: SupabaseClient): Promise<Pricing> {
+  const { data, error } = await supabase
+    .from('platform_settings')
+    .select('key, value')
+    .in('key', ['delivery_fee_dzd', 'delivery_fee_min_dzd', 'delivery_fee_max_dzd', 'platform_commission_pct'])
+  if (error) throw new Error(`Impossible de charger les réglages : ${error.message}`)
+  const v = new Map((data as Array<{ key: string; value: string }>).map((r) => [r.key, Number(r.value)]))
+  return {
+    suggestedDzd: v.get('delivery_fee_dzd') ?? 200,
+    minDzd: v.get('delivery_fee_min_dzd') ?? 100,
+    maxDzd: v.get('delivery_fee_max_dzd') ?? 3000,
+    commissionPct: v.get('platform_commission_pct') ?? 0,
+  }
+}
