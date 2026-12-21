@@ -1,11 +1,33 @@
 'use client'
 
 import { Download, FileUp } from 'lucide-react'
-import { useRef, useState, useTransition } from 'react'
+import { useMemo, useRef, useState, useTransition } from 'react'
 import { importProducts, type ImportResult } from '@/app/actions/shop'
 import { useT } from '@/components/i18n/LocaleProvider'
-import { parseImportFile, toCsv, toJson, type ExportProduct, type ParsedImport } from '@/lib/shop/import'
+import {
+  detectMapping,
+  parseTable,
+  rankTables,
+  readImportBytes,
+  toCsv,
+  toJson,
+  type Column,
+  type ColumnMapping,
+  type ExportProduct,
+  type ImportTable,
+  type ParsedImport,
+} from '@/lib/shop/import'
 import { errorBox } from './boutique-ui'
+
+/** Premier exemple non vide d'une colonne, pour s'y retrouver dans la liste. */
+function sampleOf(table: ImportTable, col: number): string {
+  for (const r of table.rows.slice(0, 20)) {
+    const v = r.cells[col]
+    const s = typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : ''
+    if (s) return ` · ${s.length > 24 ? s.slice(0, 24) + '…' : s}`
+  }
+  return ''
+}
 
 function download(name: string, content: string, type: string) {
   const url = URL.createObjectURL(new Blob([content], { type }))
@@ -16,33 +38,89 @@ function download(name: string, content: string, type: string) {
   URL.revokeObjectURL(url)
 }
 
+const TEXT_LIMIT = 5 * 1024 * 1024
+const BINARY_LIMIT = 60 * 1024 * 1024
+
+/** Colonnes proposées au commerçant, dans l'ordre affiché. */
+const COLUMN_LABELS: [Column, string][] = [
+  ['name', 'Nom du produit'],
+  ['price_dzd', 'Prix de vente'],
+  ['is_available', 'Stock ou disponibilité'],
+  ['description', 'Description'],
+  ['image_url', 'Image'],
+  ['active', 'Produit actif'],
+]
+
 /** Sauvegarde (export) et import du catalogue, avec aperçu avant d'écrire quoi que ce soit. */
 export function ProductImport({ shopName, products }: { shopName: string; products: ExportProduct[] }) {
   const t = useT()
   const input = useRef<HTMLInputElement>(null)
   const [fileName, setFileName] = useState<string | null>(null)
-  const [parsed, setParsed] = useState<ParsedImport | null>(null)
+  const [tables, setTables] = useState<ImportTable[]>([])
+  const [tableIndex, setTableIndex] = useState(0)
+  const [mapping, setMapping] = useState<ColumnMapping>({})
+  const [readError, setReadError] = useState<string | null>(null)
+  const [reading, setReading] = useState(false)
   const [updateExisting, setUpdateExisting] = useState(true)
   const [result, setResult] = useState<ImportResult | null>(null)
   const [pending, start] = useTransition()
 
   const stamp = () => new Date().toISOString().slice(0, 10)
+  const table = tables[tableIndex] as ImportTable | undefined
+  const parsed: ParsedImport | null = useMemo(
+    () => (readError ? { items: [], errors: [{ line: 1, reason: readError }] } : table ? parseTable(table, mapping) : null),
+    [readError, table, mapping],
+  )
+
+  function chooseTable(i: number, list = tables) {
+    setTableIndex(i)
+    setMapping(list[i] ? detectMapping(list[i]) : {})
+  }
 
   async function onFile(file: File | undefined) {
     setResult(null)
+    setTables([])
+    setReadError(null)
     if (!file) return
-    if (file.size > 5 * 1024 * 1024) {
-      setFileName(file.name)
-      setParsed({ items: [], errors: [{ line: 1, reason: t('Fichier trop lourd (5 Mo maximum)') }] })
+    setFileName(file.name)
+    const binary = /\.(xlsx|db|sqlite3?|db3|bak)$/i.test(file.name)
+    if (file.size > (binary ? BINARY_LIMIT : TEXT_LIMIT)) {
+      setReadError(binary ? 'Fichier trop lourd (60 Mo maximum)' : 'Fichier trop lourd (5 Mo maximum)')
       return
     }
-    setFileName(file.name)
-    setParsed(parseImportFile(file.name, await file.text()))
+    setReading(true)
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer())
+      const r = await readImportBytes(file.name, bytes, async (b) => (await import('@/lib/shop/sqlite')).readSqliteInBrowser(b))
+      if ('error' in r) return setReadError(r.error)
+      const ranked = rankTables(r.tables)
+      if (ranked.length === 0) return setReadError('Le fichier est vide')
+      setTables(ranked)
+      chooseTable(0, ranked)
+    } catch {
+      setReadError('Lecture du fichier impossible')
+    } finally {
+      setReading(false)
+    }
+  }
+
+  function setColumn(column: Column, value: string) {
+    setMapping((m) => {
+      const next = { ...m }
+      const col = value === '' ? undefined : Number(value)
+      // Une colonne ne sert qu'une fois : on la retire de l'information qui l'utilisait.
+      for (const k of Object.keys(next) as Column[]) if (col !== undefined && next[k] === col) delete next[k]
+      if (col === undefined) delete next[column]
+      else next[column] = col
+      return next
+    })
   }
 
   function reset() {
-    setParsed(null)
+    setTables([])
+    setReadError(null)
     setFileName(null)
+    setMapping({})
     if (input.current) input.current.value = ''
   }
 
@@ -61,7 +139,7 @@ export function ProductImport({ shopName, products }: { shopName: string; produc
         {t('Importer ou sauvegarder mes produits')}
       </h2>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        {t('Fichier accepté : une sauvegarde Wassalli, ou un tableur enregistré en CSV avec au moins les colonnes « nom » et « prix ». Les produits déjà présents sont reconnus par leur nom : rien n’est créé en double.')}
+        {t('Fichier accepté : Excel (.xlsx), CSV, JSON, une sauvegarde Wassalli ou la base d’un logiciel de caisse (.db, comme NexusPro). Les colonnes sont reconnues automatiquement et vous voyez l’aperçu avant d’importer. Les produits déjà présents sont reconnus par leur nom : rien n’est créé en double.')}
       </p>
 
       <div className="flex flex-wrap gap-2">
@@ -80,11 +158,17 @@ export function ProductImport({ shopName, products }: { shopName: string; produc
       <label className="btn-primary min-h-11 cursor-pointer self-start text-sm">
         <FileUp aria-hidden className="h-4 w-4" />
         {t('Choisir un fichier à importer')}
-        <input ref={input} type="file" accept=".csv,.txt,.json,text/csv,application/json" className="sr-only"
+        <input ref={input} type="file" className="sr-only" disabled={reading}
           onChange={(e) => void onFile(e.target.files?.[0])} />
       </label>
 
-      {parsed && (
+      {reading && (
+        <p role="status" className="text-sm text-zinc-600 dark:text-zinc-400">
+          {t('Lecture du fichier…')}
+        </p>
+      )}
+
+      {parsed && !reading && (
         <div className="neu-inset flex flex-col gap-3 rounded-2xl p-3 text-sm">
           <p className="font-medium">
             {fileName} ·{' '}
@@ -98,6 +182,45 @@ export function ProductImport({ shopName, products }: { shopName: string; produc
                 <li key={i}>{t(e.reason)}</li>
               ))}
             </ul>
+          )}
+          {table && (
+            <details open={!!parsed.missing} className="flex flex-col gap-2">
+              <summary className="cursor-pointer text-link">
+                {parsed.missing ? t('Choisir les colonnes') : t('Colonnes reconnues automatiquement (modifier)')}
+              </summary>
+              <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                {tables.length > 1 && (
+                  <label className="flex flex-col gap-1 sm:col-span-2">
+                    <span className="text-zinc-600 dark:text-zinc-400">{t('Feuille ou table')}</span>
+                    <select value={tableIndex} onChange={(e) => chooseTable(Number(e.target.value))}>
+                      {tables.map((tb, i) => (
+                        <option key={i} value={i}>
+                          {tb.name} ({t('{n} ligne(s)', { n: tb.rows.length })})
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {COLUMN_LABELS.map(([column, label]) => (
+                  <label key={column} className="flex flex-col gap-1">
+                    <span className="text-zinc-600 dark:text-zinc-400">
+                      {t(label)}
+                      {column === 'name' || column === 'price_dzd' ? ' *' : ''}
+                    </span>
+                    <select value={mapping[column] ?? ''} onChange={(e) => setColumn(column, e.target.value)}
+                      aria-invalid={parsed.missing?.includes(column as 'name' | 'price_dzd') || undefined}>
+                      <option value="">{t('— aucune —')}</option>
+                      {table.headers.map((h, i) => (
+                        <option key={i} value={i}>
+                          {h || t('Colonne {n}', { n: i + 1 })}
+                          {sampleOf(table, i)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ))}
+              </div>
+            </details>
           )}
           {parsed.items.length > 0 && (
             <ul className="flex flex-col gap-1">
@@ -117,7 +240,7 @@ export function ProductImport({ shopName, products }: { shopName: string; produc
               </summary>
               <ul className="mt-1 flex flex-col gap-0.5 text-zinc-600 dark:text-zinc-400">
                 {parsed.errors.slice(0, 50).map((e, i) => (
-                  <li key={i}>{t('Ligne {n}', { n: e.line })}{e.name ? ` (${e.name})` : ''} : {t(e.reason)}</li>
+                  <li key={i}>{e.line > 0 && <>{t('Ligne {n}', { n: e.line })}{e.name ? ` (${e.name})` : ''} : </>}{t(e.reason)}</li>
                 ))}
               </ul>
             </details>
@@ -158,7 +281,7 @@ export function ProductImport({ shopName, products }: { shopName: string; produc
           {result.skipped && result.skipped.length > 0 && (
             <ul className="mt-1">
               {result.skipped.slice(0, 20).map((e, i) => (
-                <li key={i}>{t('Ligne {n}', { n: e.line })}{e.name ? ` (${e.name})` : ''} : {t(e.reason)}</li>
+                <li key={i}>{e.line > 0 && <>{t('Ligne {n}', { n: e.line })}{e.name ? ` (${e.name})` : ''} : </>}{t(e.reason)}</li>
               ))}
             </ul>
           )}

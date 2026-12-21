@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { parseAvailable, parseImportFile, parsePrice, productKey, toCsv, toJson } from '@/lib/shop/import'
 
 describe('lecture des prix', () => {
@@ -94,5 +96,37 @@ describe('sauvegarde', () => {
 
   it('même clé de nom que la base', () => {
     expect(productKey('  Café   MOULU ')).toBe(productKey('cafe moulu'))
+  })
+})
+
+describe('adaptation automatique', () => {
+  it('fichier sans ligne d’en-tête : nom et prix devinés d’après le contenu', () => {
+    const r = parseImportFile('x.csv', 'REF-01;Pain de mie complet;120\nREF-02;Lait Candia 1 L;110\nREF-03;Huile 5 L;1150\n')
+    expect(r.items).toEqual([
+      { name: 'Pain de mie complet', price_dzd: 120 },
+      { name: 'Lait Candia 1 L', price_dzd: 110 },
+      { name: 'Huile 5 L', price_dzd: 1150 },
+    ])
+  })
+
+  it('en-têtes inhabituels, titre au-dessus, code-barre écarté', () => {
+    const csv = 'Mon inventaire\n\nCode barre,Article,PV,Qte en stock\n6130000000017,Biscuit Bimo,"45,00",3\n6130000000024,Jus Ramy 1L,"150,00",0\n'
+    const r = parseImportFile('x.csv', csv)
+    expect(r.items).toEqual([
+      { name: 'Biscuit Bimo', price_dzd: 45, is_available: true },
+      { name: 'Jus Ramy 1L', price_dzd: 150, is_available: false },
+    ])
+  })
+
+  it('en-têtes arabes avec article (السعر، اسم المنتج)', () => {
+    const r = parseImportFile('x.csv', 'اسم المنتج;سعر الشراء;سعر البيع\nخبز;10;15\n')
+    expect(r.items).toEqual([{ name: 'خبز', price_dzd: 15 }])
+  })
+
+  it('le fichier d’essai NexusPro donne 21 produits', () => {
+    const csv = readFileSync(join(__dirname, '../fixtures/import/inventaire-nexus.csv'), 'utf8')
+    const r = parseImportFile('inventaire-nexus-2026-12-21.csv', csv)
+    expect(r.items).toHaveLength(21)
+    expect(r.errors.map((e) => e.reason)).toEqual(['Déjà présent plus haut dans le fichier', 'Prix manquant ou illisible'])
   })
 })
