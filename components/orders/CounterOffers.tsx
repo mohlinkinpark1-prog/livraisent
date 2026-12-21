@@ -1,0 +1,108 @@
+'use client'
+
+import { useRouter } from 'next/navigation'
+import { useEffect, useState, useTransition } from 'react'
+import type { RealtimeChannel } from '@supabase/supabase-js'
+import { acceptCounterOffer, declineCounterOffer } from '@/app/actions/counter-offers'
+import { formatDzd } from '@/lib/money'
+import type { CounterOffer } from '@/lib/queries/counter-offers'
+import { createBrowserClient } from '@/lib/supabase/client'
+import { authRealtime } from '@/lib/supabase/realtime'
+
+type Props = { orderId: string; subtotalDzd: number; proposedFeeDzd: number; initialOffers: CounterOffer[] }
+
+/** Applique un changement Realtime à la liste des offres en attente (fonction pure, testée). */
+export function applyOfferChange(list: CounterOffer[], row: CounterOffer): CounterOffer[] {
+  const others = list.filter((o) => o.id !== row.id)
+  const next = row.status === 'pending' ? [...others, row] : others
+  return next.sort((a, b) => a.fee_dzd - b.fee_dzd)
+}
+
+/**
+ * Contre-offres des livreurs, en direct : le client accepte (la course part
+ * avec ce livreur au nouveau prix) ou refuse.
+ */
+export function CounterOffers({ orderId, subtotalDzd, proposedFeeDzd, initialOffers }: Props) {
+  const router = useRouter()
+  const [offers, setOffers] = useState(initialOffers)
+  const [error, setError] = useState<string | null>(null)
+  const [pending, startTransition] = useTransition()
+
+  useEffect(() => {
+    const supabase = createBrowserClient()
+    let channel: RealtimeChannel | null = null
+    let cancelled = false
+    void authRealtime(supabase).then(() => {
+      if (cancelled) return
+      channel = supabase
+        .channel(`counter-offers:${orderId}`)
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'fee_counter_offers', filter: `order_id=eq.${orderId}` },
+          (payload) => {
+            const row = payload.new as CounterOffer | undefined
+            if (row?.id) setOffers((list) => applyOfferChange(list, row))
+          },
+        )
+        .subscribe()
+    })
+    return () => {
+      cancelled = true
+      if (channel) void supabase.removeChannel(channel)
+    }
+  }, [orderId])
+
+  if (offers.length === 0) {
+    return (
+      <p className="text-sm text-zinc-500">
+        Vous proposez {formatDzd(proposedFeeDzd)} pour la livraison. Si un livreur propose un autre prix, il s’affichera ici.
+      </p>
+    )
+  }
+
+  const act = (fn: typeof acceptCounterOffer, id: string) => {
+    setError(null)
+    startTransition(async () => {
+      const result = await fn(id, orderId)
+      if (result.ok) {
+        setOffers((list) => list.filter((o) => o.id !== id))
+        router.refresh()
+      } else {
+        setError(result.error)
+        router.refresh()
+      }
+    })
+  }
+
+  return (
+    <section aria-labelledby="contre-offres" className="flex flex-col gap-2 card p-5">
+      <h2 id="contre-offres" className="font-medium">
+        Des livreurs proposent un autre prix
+      </h2>
+      <p className="text-sm text-zinc-500">Vous aviez proposé {formatDzd(proposedFeeDzd)}.</p>
+      <ul className="flex flex-col gap-2">
+        {offers.map((o) => (
+          <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200 pt-2 dark:border-zinc-800">
+            <span>
+              Livraison à <strong className="tabular-nums">{formatDzd(o.fee_dzd)}</strong>
+              <span className="text-sm text-zinc-500"> · total {formatDzd(subtotalDzd + o.fee_dzd)}</span>
+            </span>
+            <span className="flex gap-2">
+              <button type="button" disabled={pending} onClick={() => act(acceptCounterOffer, o.id)} className="btn-primary min-h-11">
+                Accepter
+              </button>
+              <button type="button" disabled={pending} onClick={() => act(declineCounterOffer, o.id)} className="btn-ghost min-h-11">
+                Refuser
+              </button>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {error && (
+        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+          {error}
+        </p>
+      )}
+    </section>
+  )
+}

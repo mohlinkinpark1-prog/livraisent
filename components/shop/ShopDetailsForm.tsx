@@ -1,0 +1,81 @@
+'use client'
+
+import { useRouter } from 'next/navigation'
+import { useState, useTransition } from 'react'
+import { registerShop, updateShopSettings } from '@/app/actions/shop'
+import { AddressPicker, type AddressValue } from '@/components/map/AddressPicker'
+import type { MyShop } from '@/lib/queries/boutique'
+import { errorBox, inputClass, primaryButton } from './boutique-ui'
+
+/** Inscription d'une nouvelle boutique (sans `shop`) ou modification de ses informations. */
+export function ShopDetailsForm({ shop }: { shop?: MyShop }) {
+  const router = useRouter()
+  const [name, setName] = useState(shop?.name ?? '')
+  const [description, setDescription] = useState(shop?.description ?? '')
+  const [phone, setPhone] = useState(shop?.phone ?? '')
+  const [address, setAddress] = useState<AddressValue | null>(
+    shop ? { address: shop.address, lat: shop.lat, lng: shop.lng } : null,
+  )
+  const [error, setError] = useState<string | null>(null)
+  const [saved, setSaved] = useState(false)
+  const [pending, startTransition] = useTransition()
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault()
+    setSaved(false)
+    if (!address) {
+      setError('Choisissez l’adresse de la boutique')
+      return
+    }
+    setError(null)
+    startTransition(async () => {
+      const base = { name, phone, address: address.address, lat: address.lat, lng: address.lng }
+      const result = shop ? await updateShopSettings({ ...base, description }) : await registerShop(base)
+      if (result.error) {
+        setError(result.error)
+        return
+      }
+      setSaved(true)
+      router.refresh()
+    })
+  }
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-4">
+      <label className="flex flex-col gap-1 text-sm">
+        Nom de la boutique
+        <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} className={inputClass} />
+      </label>
+      {shop && (
+        <label className="flex flex-col gap-1 text-sm">
+          Description (facultatif)
+          <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} rows={2} className={inputClass} />
+        </label>
+      )}
+      <label className="flex flex-col gap-1 text-sm">
+        Téléphone de la boutique
+        <input
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          inputMode="tel"
+          placeholder="0555123456"
+          required
+          className={inputClass}
+        />
+      </label>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1 text-sm">Adresse de la boutique (les livreurs viennent la chercher ici)</legend>
+        <AddressPicker value={address} onChange={setAddress} />
+      </fieldset>
+      {error && (
+        <p role="alert" className={errorBox}>
+          {error}
+        </p>
+      )}
+      {saved && shop && <p className="text-sm text-link">Réglages enregistrés.</p>}
+      <button type="submit" disabled={pending} className={primaryButton}>
+        {pending ? 'Enregistrement…' : shop ? 'Enregistrer' : 'Ouvrir ma boutique'}
+      </button>
+    </form>
+  )
+}

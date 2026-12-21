@@ -1,0 +1,44 @@
+'use client'
+
+import { useRouter } from 'next/navigation'
+import { useEffect, useRef } from 'react'
+import { DeliveryTracker } from '@/components/map/DeliveryTracker'
+import { OrderTimeline } from '@/components/orders/OrderTimeline'
+import { useOrderLive, type DriverPosition, type LiveOrder } from '@/hooks/useOrderLive'
+import type { LatLng } from '@/lib/types'
+
+type Props = {
+  initialOrder: LiveOrder
+  shop: (LatLng & { name: string }) | null
+  destination: LatLng
+  initialPosition: DriverPosition | null
+}
+
+/**
+ * Suivi en direct pour le client : badge et frise d'étapes, et carte du
+ * livreur une fois la commande prise en charge. Quand le statut change, la
+ * page serveur est rechargée (code de livraison, etc.).
+ */
+export function LiveOrderTracking({ initialOrder, shop, destination, initialPosition }: Props) {
+  const router = useRouter()
+  const { order, driverPosition } = useOrderLive(initialOrder.id, initialOrder, initialPosition)
+  const lastStatus = useRef(initialOrder.status)
+
+  useEffect(() => {
+    if (order.status === lastStatus.current) return
+    lastStatus.current = order.status
+    router.refresh()
+  }, [order.status, router])
+
+  const showMap = order.status === 'assigned' || order.status === 'picked_up'
+
+  return (
+    <section aria-labelledby="suivi" className="flex flex-col gap-3">
+      <h2 id="suivi" className="font-medium">
+        Suivi
+      </h2>
+      {showMap && <DeliveryTracker status={order.status} shop={shop} destination={destination} driverPosition={driverPosition} />}
+      <OrderTimeline status={order.status} cancelReason={order.cancel_reason} />
+    </section>
+  )
+}

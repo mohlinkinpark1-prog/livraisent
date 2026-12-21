@@ -1,0 +1,30 @@
+import { notFound } from 'next/navigation'
+import { Suspense } from 'react'
+import { DriverCourse } from '@/components/driver/DriverCourse'
+import { requireRole } from '@/lib/auth/require-role'
+import { getDriverCourse } from '@/lib/queries/courses'
+import { getMyDriver } from '@/lib/queries/driver'
+import { createServerSupabase } from '@/lib/supabase/server'
+
+type Props = { params: Promise<{ orderId: string }> }
+
+async function CourseContent({ params }: Props) {
+  const { orderId } = await params
+  const profile = await requireRole('livreur', `/livreur/course/${orderId}`)
+  const supabase = await createServerSupabase()
+  const [driver, course] = await Promise.all([getMyDriver(supabase, profile.id), getDriverCourse(supabase, orderId, profile.id)])
+  if (!driver || !course) notFound()
+
+  const position = driver.current_lat !== null && driver.current_lng !== null ? { lat: driver.current_lat, lng: driver.current_lng, accuracy: driver.accuracy_m ?? undefined } : null
+  return <DriverCourse course={course} driverId={profile.id} vehicle={driver.vehicle_type} initialPosition={position} />
+}
+
+export default function CoursePage(props: Props) {
+  return (
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 p-4 sm:p-8">
+      <Suspense fallback={<p className="text-zinc-500">Chargement de la course…</p>}>
+        <CourseContent {...props} />
+      </Suspense>
+    </main>
+  )
+}

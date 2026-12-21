@@ -1,0 +1,53 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+
+export type MyShop = {
+  id: string
+  name: string
+  description: string | null
+  address: string
+  lat: number
+  lng: number
+  phone: string | null
+  is_open: boolean
+  is_active: boolean
+}
+export type MyProduct = {
+  id: string
+  name: string
+  description: string | null
+  price_dzd: number
+  image_url: string | null
+  is_available: boolean
+}
+
+/** La boutique du compte connecté (null s'il n'en a pas encore). */
+export async function getMyShop(supabase: SupabaseClient, userId: string): Promise<MyShop | null> {
+  const { data, error } = await supabase
+    .from('shops')
+    .select('id, name, description, address, lat, lng, phone, is_open, is_active')
+    .eq('owner_id', userId)
+    .maybeSingle<MyShop>()
+  if (error) throw new Error(`Impossible de charger votre boutique : ${error.message}`)
+  return data
+}
+
+/** Tous les produits de la boutique, disponibles ou non. */
+export async function getMyProducts(supabase: SupabaseClient, shopId: string): Promise<MyProduct[]> {
+  const { data, error } = await supabase
+    .from('products')
+    .select('id, name, description, price_dzd, image_url, is_available')
+    .eq('shop_id', shopId)
+    .order('name')
+  if (error) throw new Error(`Impossible de charger vos produits : ${error.message}`)
+  return (data ?? []) as MyProduct[]
+}
+
+/** Nombre de commandes en attente d'acceptation. */
+export async function countPendingOrders(supabase: SupabaseClient, shopId: string): Promise<number> {
+  const { count } = await supabase
+    .from('orders')
+    .select('id', { count: 'exact', head: true })
+    .eq('shop_id', shopId)
+    .eq('status', 'pending')
+  return count ?? 0
+}
