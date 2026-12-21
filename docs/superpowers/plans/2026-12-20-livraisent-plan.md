@@ -1288,3 +1288,9 @@ git commit -m "feat(livreur): app Android Capacitor avec GPS en arrière-plan"
 - Un livreur non vérifié ne peut ni passer en ligne, ni voir les courses, ni accepter ou contre-proposer. Vélo : pièce d'identité seulement.
 - Les livreurs déjà inscrits sont marqués vérifiés par la migration (comptes de test).
 - Photos réduites en JPEG 1600 px dans le navigateur, puis envoyées directement à Supabase Storage. L'admin les voit par liens signés de 10 minutes.
+
+### Wassalli : nom, thème, historique, classement, délais
+
+- L'app s'appelle Wassalli (وصّلي). Thème « La Casbah » pour tous les espaces : ivoire #FBF8F3 (60 %), bleu nuit #1B2A4A (30 %), terre cuite #C24A27 (10 %, boutons). Police Cairo (latin et arabe). Logo : porte en arc et flèche (`LogoMark`, `app/icon.svg`).
+- Migration `0019_guests_ranking_timeouts` : un client invité ne peut pas être noté ; `get_driver_ranking` (prénom, véhicule, note, courses) ; course prête sans livreur relancée à 10 min et annulée à 30 min par `private.process_order_timeouts` (pg_cron chaque minute), notifications envoyées par `/api/cron/order-timeouts` (appelée par pg_net, sans secret : chaque événement n'est récupéré qu'une fois).
+- Pages : `/orders` (mes commandes), `/livreur/historique`, `/classement`.

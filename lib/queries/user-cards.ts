@@ -9,6 +9,8 @@ export type UserCard = {
   rating_count: number
   deliveries_count: number
   vehicle_type: string | null
+  /** Client qui a commandé sans compte : il ne peut pas être noté. */
+  is_guest?: boolean
 }
 
 export type MyRating = { stars: number; comment: string | null }

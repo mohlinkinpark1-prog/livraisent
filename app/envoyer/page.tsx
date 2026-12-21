@@ -3,7 +3,7 @@ import { Suspense } from 'react'
 import { ErrandForm } from '@/components/errand/ErrandForm'
 import { getDeliveryFeeRange } from '@/lib/queries/settings'
 
-export const metadata: Metadata = { title: 'Envoyer un colis · Livraisent' }
+export const metadata: Metadata = { title: 'Envoyer un colis · Wassalli' }
 
 async function Errand() {
   const range = await getDeliveryFeeRange()

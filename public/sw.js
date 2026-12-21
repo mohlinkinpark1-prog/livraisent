@@ -1,4 +1,4 @@
-// Service worker Livraisent : affiche les notifications push et ouvre la
+// Service worker Wassalli : affiche les notifications push et ouvre la
 // bonne page au clic. Pas de cache hors ligne ici (voir la tâche PWA).
 
 self.addEventListener('install', () => self.skipWaiting())
@@ -9,9 +9,9 @@ self.addEventListener('push', (event) => {
   try {
     data = event.data ? event.data.json() : {}
   } catch {
-    data = { title: 'Livraisent', body: event.data ? event.data.text() : '' }
+    data = { title: 'Wassalli', body: event.data ? event.data.text() : '' }
   }
-  const title = data.title || 'Livraisent'
+  const title = data.title || 'Wassalli'
   event.waitUntil(
     self.registration.showNotification(title, {
       body: data.body || '',

@@ -3,7 +3,7 @@ import { Suspense } from 'react'
 import { AuthForm } from '@/components/auth/AuthForm'
 import { safeNextPath, SIGNUP_INTENTS, type SignupIntent } from '@/lib/auth/validation'
 
-export const metadata: Metadata = { title: 'Inscription · Livraisent' }
+export const metadata: Metadata = { title: 'Inscription · Wassalli' }
 
 type Props = { searchParams: Promise<{ next?: string; as?: string }> }
 

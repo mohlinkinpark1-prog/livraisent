@@ -167,15 +167,21 @@ export function DriverCourse({
             Voir d’autres courses
           </Link>
         </section>
-        <RateOrderForm
-          orderId={course.id}
-          who={
-            customer?.first_name
-              ? `le client (${customer.first_name})`
-              : "le client"
-          }
-          existing={myRating}
-        />
+        {customer?.is_guest ? (
+          <p className="text-sm text-zinc-500">
+            Ce client a commandé sans compte : il ne peut pas être noté.
+          </p>
+        ) : (
+          <RateOrderForm
+            orderId={course.id}
+            who={
+              customer?.first_name
+                ? `le client (${customer.first_name})`
+                : "le client"
+            }
+            existing={myRating}
+          />
+        )}
       </>
     );
   }

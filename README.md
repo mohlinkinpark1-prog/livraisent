@@ -1,4 +1,4 @@
-# Livraisent
+# Wassalli
 
 Marketplace de livraison locale multi-boutiques pour l'Algérie : espaces client, boutique, livreur et admin, carte GPS en temps réel, paiement en espèces à la livraison (dinars).
 

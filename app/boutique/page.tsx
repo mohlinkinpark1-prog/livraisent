@@ -40,7 +40,7 @@ async function BoutiqueHome() {
       </header>
       {!shop.is_active && (
         <p role="alert" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-          Votre boutique a été désactivée par l’équipe Livraisent. Contactez le support.
+          Votre boutique a été désactivée par l’équipe Wassalli. Contactez le support.
         </p>
       )}
       {shop.is_active && <OpenToggle isOpen={shop.is_open} />}

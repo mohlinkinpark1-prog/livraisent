@@ -2,6 +2,9 @@
 
 import {
   Bike,
+  History,
+  Trophy,
+  ListOrdered,
   LayoutDashboard,
   type LucideIcon,
   MapPinned,
@@ -28,6 +31,9 @@ const ICONS: Record<string, LucideIcon> = {
   '/boutique/products': Package,
   '/boutique/settings': Settings,
   '/livreur': Bike,
+  '/livreur/historique': History,
+  '/classement': Trophy,
+  '/orders': ListOrdered,
   '/livreur/offers': MapPinned,
   '/admin': Shield,
 }

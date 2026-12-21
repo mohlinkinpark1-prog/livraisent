@@ -16,6 +16,8 @@ export type OrderEvent =
   | 'counter_offer'
   | 'counter_accepted'
   | 'admin_cancelled'
+  | 'reminder'
+  | 'expired'
 
 /** Livreurs prévenus d'une course prête : en ligne, vus il y a moins de 10 min, à moins de 15 km. */
 const DRIVER_RADIUS_KM = 15
@@ -65,6 +67,17 @@ export function messagesFor(event: OrderEvent, o: OrderInfo, driverIds: string[]
       return [
         { to: driverIds, payload: { title: 'Nouvelle course', body: `${shopName} · ${formatDzd(o.driver_amount_dzd)} pour vous`, url: '/livreur/offers' } },
       ]
+    case 'reminder':
+      return [
+        { to: driverIds, payload: { title: 'Course toujours disponible', body: `${shopName} · ${formatDzd(o.driver_amount_dzd)} pour vous, personne ne l’a encore prise`, url: '/livreur/offers' } },
+      ]
+    case 'expired':
+      return [
+        {
+          to: [...client, ...owner],
+          payload: { title: 'Commande annulée', body: 'Aucun livreur n’a pris la course à temps. Vous pouvez la repasser.', url: clientUrl },
+        },
+      ]
     case 'assigned':
       return [
         { to: client, payload: { title: 'Un livreur a pris votre commande', body: errand ? 'Il va chercher le colis au point de départ' : `Il va la chercher chez ${shopName}`, url: clientUrl } },
@@ -76,7 +89,7 @@ export function messagesFor(event: OrderEvent, o: OrderInfo, driverIds: string[]
       return [
         {
           to: [...client, ...owner, ...(o.driver_id ? [o.driver_id] : [])],
-          payload: { title: 'Commande annulée', body: o.cancel_reason ? `Motif : ${o.cancel_reason}` : 'Annulée par Livraisent', url: clientUrl },
+          payload: { title: 'Commande annulée', body: o.cancel_reason ? `Motif : ${o.cancel_reason}` : 'Annulée par Wassalli', url: clientUrl },
         },
       ]
     case 'counter_offer':
@@ -117,7 +130,7 @@ export async function notifyOrderEvent(event: OrderEvent, orderId: string): Prom
     const origin =
       order.shop ??
       (order.pickup_lat != null && order.pickup_lng != null ? { lat: order.pickup_lat, lng: order.pickup_lng } : null)
-    if (event === 'ready' && origin) {
+    if ((event === 'ready' || event === 'reminder') && origin) {
       const since = new Date(Date.now() - DRIVER_SEEN_MS).toISOString()
       const { data: drivers } = await admin
         .from('driver_profiles')
