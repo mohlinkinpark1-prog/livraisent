@@ -45,3 +45,4 @@ next-env.d.ts
 
 # worker MapLibre copié depuis node_modules (scripts/copy-maplibre-worker.mjs)
 /public/maplibre/
+/public/sqljs/
