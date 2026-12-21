@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
+import { DriverDocumentsForm } from '@/components/driver/DriverDocumentsForm'
 import { DriverRegisterForm } from '@/components/driver/DriverRegisterForm'
 import { OnlineToggle } from '@/components/driver/OnlineToggle'
 import { EnableNotifications } from '@/components/notifications/EnableNotifications'
@@ -7,7 +8,7 @@ import { requireRole } from '@/lib/auth/require-role'
 import { VEHICLE_LABELS } from '@/lib/driver/vehicles'
 import { formatDzd } from '@/lib/money'
 import { getCurrentCourse } from '@/lib/queries/courses'
-import { getDriverDayStats, getMyDriver } from '@/lib/queries/driver'
+import { getDriverDayStats, getMyDocuments, getMyDriver } from '@/lib/queries/driver'
 import { createServerSupabase } from '@/lib/supabase/server'
 
 function Stat({ value, label }: { value: string | number; label: string }) {
@@ -44,6 +45,35 @@ async function LivreurHome() {
       <>
         <h1 className="text-3xl font-bold">Compte livreur suspendu</h1>
         <p className="text-zinc-600 dark:text-zinc-400">Contactez l’équipe Livraisent pour le réactiver.</p>
+      </>
+    )
+  }
+
+  if (driver.verification_status !== 'approved') {
+    const uploaded = driver.verification_status === 'pending' ? [] : await getMyDocuments(supabase, driver.id)
+    return (
+      <>
+        <header>
+          <h1 className="text-3xl font-bold">Bonjour{profile.full_name ? ` ${profile.full_name}` : ''}</h1>
+          <p className="text-sm text-zinc-500">Véhicule : {VEHICLE_LABELS[driver.vehicle_type]}</p>
+        </header>
+        {driver.verification_status === 'pending' ? (
+          <section className="card flex flex-col gap-1 p-5">
+            <h2 className="font-medium">Documents en cours de vérification</h2>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              L’équipe Livraisent vérifie vos documents. Revenez ici : dès qu’ils sont validés, vous pourrez passer en ligne et
+              recevoir des courses.
+            </p>
+          </section>
+        ) : (
+          <DriverDocumentsForm
+            driverId={driver.id}
+            vehicle={driver.vehicle_type}
+            uploaded={uploaded}
+            plateNumber={driver.plate_number}
+            rejectionNote={driver.verification_status === 'rejected' ? driver.verification_note : null}
+          />
+        )}
       </>
     )
   }

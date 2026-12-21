@@ -20,6 +20,8 @@ insert into auth.users (id, email) values
 update profiles set role = 'livreur' where id = '00000000-0000-0000-0000-000000000902';
 update profiles set role = 'boutique' where id = '00000000-0000-0000-0000-000000000904';
 insert into driver_profiles (id, vehicle_type, is_online) values ('00000000-0000-0000-0000-000000000902', 'moto', true);
+-- Comptes livreurs déjà vérifiés (voir driver_verification_test.sql)
+update driver_profiles set verification_status = 'approved';
 insert into shops (id, owner_id, name, address, lat, lng, is_open) values
   ('00000000-0000-0000-0000-0000000009a1', '00000000-0000-0000-0000-000000000904', 'A', 'Ghazaouet', 35.09, -1.84, true);
 

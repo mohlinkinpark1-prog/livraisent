@@ -20,6 +20,8 @@ update profiles set full_name = 'Fouzi Benali' where id = '00000000-0000-0000-00
 update profiles set role = 'livreur', full_name = 'Karim Haddad', phone = '0555000111'
   where id = '00000000-0000-0000-0000-000000000a02';
 insert into driver_profiles (id, vehicle_type, is_online) values ('00000000-0000-0000-0000-000000000a02', 'scooter', true);
+-- Comptes livreurs déjà vérifiés (voir driver_verification_test.sql)
+update driver_profiles set verification_status = 'approved';
 
 -- Une course libre : créée, prise, puis encore en cours
 select pg_temp.login('00000000-0000-0000-0000-000000000a01');

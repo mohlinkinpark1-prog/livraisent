@@ -1281,3 +1281,10 @@ git commit -m "feat(livreur): app Android Capacitor avec GPS en arrière-plan"
 - Le client note le livreur sur la page de la commande livrée ; le livreur note le client sur l'écran « Course livrée ».
 - Fiche du livreur sur les contre-offres et dans le suivi ; fiche du client sur les offres et la course du livreur.
 - Pas encore de photo : il faudra un espace de stockage des avatars (à faire plus tard).
+
+### Vérification des livreurs
+
+- Migration `0018_driver_verification` : statut de vérification sur `driver_profiles` (none, pending, approved, rejected), espace privé `driver-documents` (« {id}/identite|permis|plaque »), RPC `submit_driver_documents` et `admin_review_driver`.
+- Un livreur non vérifié ne peut ni passer en ligne, ni voir les courses, ni accepter ou contre-proposer. Vélo : pièce d'identité seulement.
+- Les livreurs déjà inscrits sont marqués vérifiés par la migration (comptes de test).
+- Photos réduites en JPEG 1600 px dans le navigateur, puis envoyées directement à Supabase Storage. L'admin les voit par liens signés de 10 minutes.

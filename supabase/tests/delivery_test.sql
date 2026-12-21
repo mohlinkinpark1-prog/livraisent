@@ -23,6 +23,8 @@ update profiles set role = 'livreur'
 insert into driver_profiles (id, vehicle_type, is_online) values
   ('00000000-0000-0000-0000-000000000603', 'moto', true),
   ('00000000-0000-0000-0000-000000000604', 'moto', true);
+-- Comptes livreurs déjà vérifiés (voir driver_verification_test.sql)
+update driver_profiles set verification_status = 'approved';
 insert into shops (id, owner_id, name, address, lat, lng, is_open) values
   ('00000000-0000-0000-0000-0000000006a1', '00000000-0000-0000-0000-000000000602', 'A', 'Alger', 36.75, 3.05, true);
 insert into orders (id, customer_id, shop_id, driver_id, status, subtotal_dzd, delivery_fee_dzd, total_dzd,

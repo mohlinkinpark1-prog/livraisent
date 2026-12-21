@@ -21,6 +21,8 @@ update profiles set role = 'admin' where id = '00000000-0000-0000-0000-000000000
 update profiles set role = 'boutique' where id = '00000000-0000-0000-0000-000000000802';
 update profiles set role = 'livreur' where id = '00000000-0000-0000-0000-000000000803';
 insert into driver_profiles (id, vehicle_type, is_online) values ('00000000-0000-0000-0000-000000000803', 'moto', true);
+-- Comptes livreurs déjà vérifiés (voir driver_verification_test.sql)
+update driver_profiles set verification_status = 'approved';
 insert into shops (id, owner_id, name, address, lat, lng, is_open) values
   ('00000000-0000-0000-0000-0000000008a1', '00000000-0000-0000-0000-000000000802', 'A', 'Ghazaouet', 35.09, -1.84, true);
 insert into orders (id, customer_id, shop_id, status, subtotal_dzd, delivery_fee_dzd, total_dzd,

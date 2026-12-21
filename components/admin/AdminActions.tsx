@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { adminCancelOrder, adminUnlockDeliveryCode, setAccountActive, updatePricing } from '@/app/actions/admin'
+import { adminCancelOrder, adminUnlockDeliveryCode, reviewDriver, setAccountActive, updatePricing } from '@/app/actions/admin'
 import { errorBox, inputClass, primaryButton, secondaryButton } from '@/components/shop/boutique-ui'
 import type { Pricing } from '@/lib/queries/admin'
 
@@ -162,5 +162,42 @@ export function PricingForm({ initial }: { initial: Pricing }) {
         </p>
       )}
     </form>
+  )
+}
+
+/** Valider les documents d'un livreur, ou les refuser en disant quoi corriger. */
+export function DriverReviewActions({ driverId, name }: { driverId: string; name: string }) {
+  const { error, pending, run } = useAction()
+  const [rejecting, setRejecting] = useState(false)
+  const [note, setNote] = useState('')
+  return (
+    <div className="flex flex-col gap-2">
+      {rejecting ? (
+        <div className="flex flex-col gap-2">
+          <label className="flex flex-col gap-1 text-sm">
+            Ce que {name} doit corriger
+            <input value={note} onChange={(e) => setNote(e.target.value.slice(0, 300))} placeholder="Ex. photo du permis floue" className={inputClass} />
+          </label>
+          <div className="flex gap-2">
+            <button type="button" disabled={pending} onClick={() => run(() => reviewDriver(driverId, false, note))} className={secondaryButton}>
+              Refuser
+            </button>
+            <button type="button" onClick={() => setRejecting(false)} className="px-3 text-sm underline">
+              Annuler
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          <button type="button" disabled={pending} onClick={() => run(() => reviewDriver(driverId, true, ''))} className={primaryButton}>
+            Valider le livreur
+          </button>
+          <button type="button" disabled={pending} onClick={() => setRejecting(true)} className={secondaryButton}>
+            Refuser…
+          </button>
+        </div>
+      )}
+      <InlineError error={error} />
+    </div>
   )
 }
