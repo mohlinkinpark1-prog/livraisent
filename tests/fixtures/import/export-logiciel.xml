@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Export logiciel="GestCom 2008">
+  <Societe nom="Supérette El Baraka" ville="Blida"/>
+  <Articles>
+    <Article code="X1"><Libelle>Tomate Amor 800 g</Libelle><PrixVente>220</PrixVente><Stock>5</Stock></Article>
+    <Article code="X2"><Libelle><![CDATA[Fromage "La Vache" & Co]]></Libelle><PrixVente>180</PrixVente><Stock>0</Stock></Article>
+    <Article code="X3"><Libelle>Levure Saf</Libelle><PrixVente>35</PrixVente><Stock>40</Stock></Article>
+  </Articles>
+</Export>
