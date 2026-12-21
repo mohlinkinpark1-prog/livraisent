@@ -3,6 +3,13 @@
  * un texte absent d'ici reste en français. « {n} » : valeur insérée.
  */
 export const AR: Record<string, string> = {
+  'Course en cours': 'توصيلة جارية',
+  'Le client suit votre position jusqu’à la livraison.': 'يتابع الزبون موقعك حتى التسليم.',
+  'Vous êtes en ligne': 'أنت متصل',
+  'Wassalli utilise votre position pour vous proposer des courses.': 'يستخدم Wassalli موقعك ليقترح عليك توصيلات.',
+  'En ligne, Wassalli utilise votre position même écran éteint ou app en arrière-plan, pour vous proposer des courses et montrer votre trajet au client. Hors ligne, le suivi s’arrête.': 'عندما تكون متصلًا، يستخدم Wassalli موقعك حتى والشاشة مطفأة أو التطبيق في الخلفية، ليقترح عليك توصيلات ويُظهر مسارك للزبون. عند قطع الاتصال يتوقف التتبع.',
+  'Localisation refusée ou GPS éteint : autorisez-la dans les réglages du téléphone.': 'تم رفض الموقع أو أن GPS مغلق: اسمح به من إعدادات الهاتف.',
+  'Ouvrir les réglages': 'فتح الإعدادات',
   '(50 dernières courses)': '(آخر 50 توصيلة)',
   ', puis ouvrez la boutique.': '، ثم افتح المتجر.',
   '2. Où le livrer': '2. أين يتم التوصيل',

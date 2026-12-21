@@ -19,8 +19,9 @@ import { dateLocale } from "@/lib/i18n/core";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import { formatAccuracy, isApproximate } from "@/lib/geo/accuracy";
 import { formatKm } from "@/lib/geo/distance";
+import { defaultPositionSource } from "@/lib/geo/position-source";
+import { useNativeApp } from "@/lib/native/app";
 import {
-  browserPositionSource,
   startPositionSender,
   type Fix,
   type PositionSource,
@@ -72,6 +73,7 @@ export function DriverCourse({
   const [gpsError, setGpsError] = useState<string | null>(null);
   const [route, setRoute] = useState<RouteResult | null>(null);
   const screenOn = useWakeLock(active);
+  const native = useNativeApp();
 
   const errand = course.kind === "errand";
   const shop: LatLng | null = course.pickup
@@ -83,7 +85,10 @@ export function DriverCourse({
   // Position : envoyée au client et à la boutique (toutes les 5 s) pendant la course
   useEffect(() => {
     if (!active) return;
-    const base = browserPositionSource();
+    const base = defaultPositionSource({
+      title: t("Course en cours"),
+      message: t("Le client suit votre position jusqu’à la livraison."),
+    });
     const tapped: PositionSource = {
       watch: (cb, onError) =>
         base.watch((p) => {
@@ -97,6 +102,7 @@ export function DriverCourse({
       source: tapped,
       onError: setGpsError,
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- t ne sert qu'au texte de la notification
   }, [active, course.id, driverId]);
 
   // Itinéraire vers la prochaine étape, rafraîchi toutes les 30 s (quota ORS)
@@ -216,7 +222,7 @@ export function DriverCourse({
         )}
       </header>
 
-      {active && !screenOn && (
+      {active && !screenOn && !native && (
         <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
           {t("Gardez l’écran allumé et cette page ouverte : sinon votre position n’est plus envoyée.")}
         </p>

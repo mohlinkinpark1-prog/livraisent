@@ -51,3 +51,6 @@ next-env.d.ts
 /playwright-report/
 /test-results/
 /.postgrest/
+
+# essai Android (captures, journaux)
+/essai-android/

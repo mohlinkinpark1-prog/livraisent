@@ -4,6 +4,27 @@ import { createBrowserClient } from '@/lib/supabase/client'
 
 export const HEARTBEAT_MS = 30_000
 
+/** Écrit la position du livreur. Réseau coupé : on réessaiera au prochain envoi. */
+export async function sendHeartbeat(
+  supabase: SupabaseClient,
+  driverId: string,
+  fix: { lat: number; lng: number; accuracy?: number },
+): Promise<void> {
+  try {
+    await supabase
+      .from('driver_profiles')
+      .update({
+        current_lat: fix.lat,
+        current_lng: fix.lng,
+        accuracy_m: accuracyToStore(fix.accuracy),
+        last_seen_at: new Date().toISOString(),
+      })
+      .eq('id', driverId)
+  } catch {
+    // réseau coupé
+  }
+}
+
 type Deps = {
   supabase?: SupabaseClient
   geolocation?: Geolocation
@@ -29,19 +50,11 @@ export function startHeartbeat(driverId: string, deps: Deps = {}): () => void {
       async (pos) => {
         if (stopped) return
         supabase ??= createBrowserClient()
-        try {
-          await supabase
-            .from('driver_profiles')
-            .update({
-              current_lat: pos.coords.latitude,
-              current_lng: pos.coords.longitude,
-              accuracy_m: accuracyToStore(pos.coords.accuracy),
-              last_seen_at: new Date().toISOString(),
-            })
-            .eq('id', driverId)
-        } catch {
-          // réseau coupé : on réessaiera au prochain tick
-        }
+        await sendHeartbeat(supabase, driverId, {
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          accuracy: pos.coords.accuracy,
+        })
       },
       () => {
         // GPS refusé ou indisponible : le livreur reste en ligne

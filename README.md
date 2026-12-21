@@ -24,4 +24,4 @@ npm run dev                  # http://localhost:3000
 
 ## Stack
 
-Next.js (App Router) + TypeScript + Tailwind, Supabase (Postgres, Auth, Realtime, Storage), MapLibre GL, Web Push, Zod, Vitest. Application Android livreur prévue avec Capacitor (tâche 18 du plan).
+Next.js (App Router) + TypeScript + Tailwind, Supabase (Postgres, Auth, Realtime, Storage), MapLibre GL, Web Push, Zod, Vitest. Application Android unique pour tous les rôles avec Capacitor : [`docs/android.md`](docs/android.md).

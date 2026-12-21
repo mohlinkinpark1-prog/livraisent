@@ -1219,6 +1219,8 @@ git commit -m "feat: PWA, E2E et déploiement"
 
 ### Task 18: App Android livreur (Capacitor, GPS en arrière-plan)
 
+> **Fait le 21/12/2026**, avec un changement voulu par Momo : une seule application pour tous les rôles (`dz.wassalli.app`), l'espace change après la connexion. Voir `docs/android.md`.
+
 **Pourquoi :** une PWA perd le GPS dès que l'écran s'éteint ou que le livreur change d'appli. L'app Android garde la course suivie en arrière-plan avec une notification permanente « Course en cours ». iOS pourra suivre plus tard avec le même code.
 
 **Fichiers :**
