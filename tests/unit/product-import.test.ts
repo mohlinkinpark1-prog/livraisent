@@ -52,6 +52,20 @@ describe('import CSV', () => {
   })
 })
 
+describe('export NexusPro', () => {
+  it('lit l’inventaire CSV de NexusPro (prix de vente, stock en quantité)', () => {
+    const csv = '\ufeff"Référence";"Code-barre";"Désignation";"Catégorie";"Prix achat";"Prix vente";"Stock";"Unité";"Type";"Valeur achat"\n' +
+      '"ACC-001";"6130000000017";"Câble USB-C 1 m";"Accessoires";"250";"600";"12";"U";"Vente caisse";"3000.00"\n' +
+      '"ACC-002";"";"Chargeur 20 W";"Accessoires";"900";"1800";"0";"U";"Vente caisse";"0.00"\n'
+    const r = parseImportFile('inventaire-nexus-2026-12-21.csv', csv)
+    expect(r.errors).toEqual([])
+    expect(r.items).toEqual([
+      { name: 'Câble USB-C 1 m', price_dzd: 600, is_available: true },
+      { name: 'Chargeur 20 W', price_dzd: 1800, is_available: false },
+    ])
+  })
+})
+
 describe('sauvegarde', () => {
   const products = [
     { name: 'Café; moulu', description: 'Paquet "250 g"', price_dzd: 1200, is_available: true, image_url: null },
