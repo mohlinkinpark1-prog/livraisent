@@ -34,7 +34,7 @@ type Field = keyof ImportItem
 /** Noms de colonnes acceptés, comparés sans casse, accents ni ponctuation. */
 const ALIASES: Record<Field, string[]> = {
   name: ['nom', 'name', 'produit', 'product', 'article', 'designation', 'libelle', 'title', 'titre', 'اسم', 'المنتج', 'الاسم'],
-  price_dzd: ['prix', 'price', 'pricedzd', 'prixda', 'prixdzd', 'tarif', 'prixunitaire', 'pu', 'السعر', 'ثمن'],
+  price_dzd: ['prix', 'price', 'pricedzd', 'prixda', 'prixdzd', 'prixvente', 'prixdevente', 'pv', 'saleprice', 'tarif', 'prixunitaire', 'pu', 'السعر', 'ثمن', 'سعرالبيع'],
   description: ['description', 'desc', 'details', 'detail', 'descriptif', 'الوصف'],
   is_available: ['disponible', 'available', 'isavailable', 'dispo', 'disponibilite', 'enstock', 'stock', 'متوفر'],
   image_url: ['image', 'imageurl', 'photo', 'photourl', 'url', 'picture', 'صورة'],
@@ -81,6 +81,9 @@ export function parseAvailable(raw: unknown): boolean | undefined {
   if (typeof raw === 'boolean') return raw
   if (typeof raw === 'number') return raw !== 0
   if (typeof raw !== 'string') return undefined
+  // Colonne « Stock » d'un logiciel de caisse : une quantité (0 = rupture)
+  const qty = raw.trim().replace(',', '.')
+  if (/^-?\d+(\.\d+)?$/.test(qty)) return Number(qty) > 0
   const k = normalizeHeader(raw)
   if (YES.has(k)) return true
   if (NO.has(k)) return false
