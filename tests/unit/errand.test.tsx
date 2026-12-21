@@ -22,6 +22,7 @@ const valid = {
   description: 'Un sac de vêtements',
   deliveryFeeDzd: 300,
   pickupPhone: '0555123456',
+  recipientPhone: '0666123456',
 }
 
 describe('createErrand', () => {
@@ -54,7 +55,7 @@ describe('createErrand', () => {
       p_description: 'Un sac de vêtements',
       p_delivery_fee_dzd: 300,
       p_pickup_phone: '0555123456',
-      p_recipient_phone: null,
+      p_recipient_phone: '0666123456',
       p_notes: null,
       p_purchase_budget_dzd: null,
       p_scheduled_for: null,
@@ -64,7 +65,9 @@ describe('createErrand', () => {
 
   it('refuse sans description, sans connexion ou avec un téléphone invalide', async () => {
     expect(await createErrand({ ...valid, description: ' ' })).toEqual({ error: 'Décrivez ce qu’il faut livrer' })
-    expect(await createErrand({ ...valid, recipientPhone: '123' })).toEqual({ error: 'Numéro de téléphone invalide (ex. 0555123456)' })
+    expect(await createErrand({ ...valid, recipientPhone: '123' })).toEqual({ error: 'Téléphone du destinataire obligatoire (ex. 0555123456)' })
+    expect(await createErrand({ ...valid, recipientPhone: '' })).toEqual({ error: 'Téléphone du destinataire obligatoire (ex. 0555123456)' })
+    expect(await createErrand({ ...valid, pickupPhone: ' ' })).toEqual({ error: 'Téléphone au départ obligatoire (ex. 0555123456)' })
     claims = null
     expect(await createErrand(valid)).toEqual({ error: 'Connectez-vous pour envoyer un colis' })
     expect(rpc).not.toHaveBeenCalled()

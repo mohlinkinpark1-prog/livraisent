@@ -9,8 +9,8 @@ export type CreateErrandInput = {
   dropoff: { address: string; lat: number; lng: number }
   description: string
   deliveryFeeDzd: number
-  pickupPhone?: string
-  recipientPhone?: string
+  pickupPhone: string
+  recipientPhone: string
   notes?: string
   /** Budget maximum pour des achats que le livreur avance (facultatif). */
   purchaseBudgetDzd?: number
@@ -18,11 +18,12 @@ export type CreateErrandInput = {
   scheduledFor?: string
 }
 
-const phone = z
-  .string()
-  .trim()
-  .regex(/^(0[5-7][0-9]{8})?$/, { error: 'Numéro de téléphone invalide (ex. 0555123456)' })
-  .optional()
+/** Le livreur doit pouvoir appeler au départ et à l'arrivée : numéros obligatoires. */
+const phone = (who: string) =>
+  z
+    .string({ error: `Téléphone ${who} obligatoire (ex. 0555123456)` })
+    .trim()
+    .regex(/^0[5-7][0-9]{8}$/, { error: `Téléphone ${who} obligatoire (ex. 0555123456)` })
 const place = (what: string) =>
   z.object({
     address: z.string().trim().min(1, { error: `Choisissez l’adresse ${what}` }).max(300),
@@ -35,8 +36,8 @@ const schema = z.object({
   dropoff: place('de livraison'),
   description: z.string().trim().min(1, { error: 'Décrivez ce qu’il faut livrer' }).max(300, { error: 'Description trop longue (300 caractères maximum)' }),
   deliveryFeeDzd: z.int({ error: 'Prix de livraison invalide' }).min(1, { error: 'Prix de livraison invalide' }),
-  pickupPhone: phone,
-  recipientPhone: phone,
+  pickupPhone: phone('au départ'),
+  recipientPhone: phone('du destinataire'),
   notes: z.string().trim().max(500, { error: 'Indications trop longues (500 caractères maximum)' }).optional(),
   purchaseBudgetDzd: z.int({ error: 'Budget d’achat invalide' }).min(1, { error: 'Budget d’achat invalide' }).optional(),
   scheduledFor: z.iso.datetime({ offset: true, error: 'Choisissez la date et l’heure' }).optional(),
@@ -64,8 +65,8 @@ export async function createErrand(input: CreateErrandInput): Promise<{ orderId:
     p_lng: d.dropoff.lng,
     p_description: d.description,
     p_delivery_fee_dzd: d.deliveryFeeDzd,
-    p_pickup_phone: d.pickupPhone || null,
-    p_recipient_phone: d.recipientPhone || null,
+    p_pickup_phone: d.pickupPhone,
+    p_recipient_phone: d.recipientPhone,
     p_notes: d.notes || null,
     p_purchase_budget_dzd: d.purchaseBudgetDzd ?? null,
     p_scheduled_for: d.scheduledFor ?? null,

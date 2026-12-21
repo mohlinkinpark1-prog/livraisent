@@ -70,4 +70,19 @@ describe('AddressPicker', () => {
       expect(onChange).toHaveBeenLastCalledWith({ address: 'Point choisi sur la carte (36.72000, 3.18000)', lat: 36.72, lng: 3.18 }),
     )
   })
+
+  it('carte d’abord : saisie repliée, ouverte à la demande ou si la position est refusée', async () => {
+    render(<AddressPicker value={null} onChange={vi.fn()} mapFirst />)
+    expect(screen.queryByPlaceholderText("Saisir l'adresse")).toBeNull()
+    expect(screen.getByRole('button', { name: 'carte' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Je connais l’adresse, la saisir' }))
+    expect(screen.getByPlaceholderText("Saisir l'adresse")).toBeInTheDocument()
+  })
+
+  it('carte d’abord : position refusée → saisie affichée', async () => {
+    stubGeolocation((_ok, err) => err({ code: 1, message: 'denied' } as GeolocationPositionError))
+    render(<AddressPicker value={null} onChange={vi.fn()} mapFirst />)
+    await userEvent.click(screen.getByRole('button', { name: 'Ma position' }))
+    expect(screen.getByPlaceholderText("Saisir l'adresse")).toBeInTheDocument()
+  })
 })

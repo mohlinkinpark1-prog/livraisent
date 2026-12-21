@@ -3,12 +3,23 @@ import { Suspense } from 'react'
 import { ErrandForm } from '@/components/errand/ErrandForm'
 import { getDeliveryFeeRange } from '@/lib/queries/settings'
 import { getT } from '@/lib/i18n/server'
+import { createServerSupabase } from '@/lib/supabase/server'
+
+/** Numéro du client, pour préremplir le téléphone au départ (il envoie souvent de chez lui). */
+async function myPhone(): Promise<string> {
+  const supabase = await createServerSupabase()
+  const { data } = await supabase.auth.getClaims()
+  const userId = data?.claims?.sub
+  if (!userId) return ''
+  const { data: profile } = await supabase.from('profiles').select('phone').eq('id', userId).maybeSingle<{ phone: string | null }>()
+  return profile?.phone ?? ''
+}
 
 export const metadata: Metadata = { title: 'Envoyer un colis · Wassalli' }
 
 async function Errand() {
-  const range = await getDeliveryFeeRange()
-  return <ErrandForm feeRange={range} />
+  const [range, phone] = await Promise.all([getDeliveryFeeRange(), myPhone()])
+  return <ErrandForm feeRange={range} myPhone={phone} />
 }
 
 export default async function EnvoyerPage() {
