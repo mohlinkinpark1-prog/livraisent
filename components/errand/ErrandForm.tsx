@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { AddressPicker, type AddressValue } from '@/components/map/AddressPicker'
 import { formatDzd } from '@/lib/money'
+import { scheduleError, SCHEDULE_MIN_MINUTES, SCHEDULE_MAX_DAYS, toLocalInput } from '@/lib/errand/schedule'
 import { createErrand } from '@/lib/orders/create-errand'
 import type { DeliveryFeeRange } from '@/lib/queries/settings'
 import { useT } from '@/components/i18n/LocaleProvider'
@@ -23,6 +24,9 @@ export function ErrandForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
   const [feeInput, setFeeInput] = useState(String(feeRange.suggestedDzd))
   const [withPurchase, setWithPurchase] = useState(false)
   const [budgetInput, setBudgetInput] = useState('')
+  const [scheduled, setScheduled] = useState(false)
+  const [whenInput, setWhenInput] = useState('')
+  const [whenBounds, setWhenBounds] = useState({ min: '', max: '' })
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
@@ -38,6 +42,9 @@ export function ErrandForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
     if (!description.trim()) return setError(t('Décrivez ce qu’il faut livrer'))
     if (!budgetValid) return setError(t('Budget d’achat entre 1 et {max}', { max: formatDzd(purchaseMax) }))
     if (!feeValid) return setError(t('Prix de livraison entre {min} et {max}', { min: formatDzd(feeRange.minDzd), max: formatDzd(feeRange.maxDzd) }))
+    const when = scheduled ? new Date(whenInput) : null
+    const whenError = when ? scheduleError(when, new Date()) : null
+    if (whenError) return setError(t(whenError))
     setError(null)
     startTransition(async () => {
       const result = await createErrand({
@@ -49,6 +56,7 @@ export function ErrandForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
         recipientPhone: recipientPhone.trim() || undefined,
         notes: notes.trim() || undefined,
         purchaseBudgetDzd: withPurchase ? budget : undefined,
+        scheduledFor: when ? when.toISOString() : undefined,
       })
       if ('error' in result) setError(result.error)
       else router.push(`/orders/${result.orderId}`)
@@ -156,6 +164,56 @@ export function ErrandForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
             max: formatDzd(feeRange.maxDzd),
           })}
         </p>
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="font-medium">{t('5. Quand')}</h2>
+        <div role="radiogroup" aria-label={t('Quand')} className="grid grid-cols-2 gap-2">
+          {[
+            { value: false, label: 'Dès maintenant' },
+            { value: true, label: 'Programmer' },
+          ].map((o) => (
+            <button
+              key={o.label}
+              type="button"
+              role="radio"
+              aria-checked={scheduled === o.value}
+              onClick={() => {
+                setScheduled(o.value)
+                if (!o.value) return
+                const now = Date.now()
+                setWhenBounds({
+                  min: toLocalInput(new Date(now + SCHEDULE_MIN_MINUTES * 60_000)),
+                  max: toLocalInput(new Date(now + SCHEDULE_MAX_DAYS * 86_400_000)),
+                })
+                if (!whenInput) setWhenInput(toLocalInput(new Date(now + 60 * 60_000)))
+              }}
+              className={`min-h-11 rounded-xl border px-3 text-sm font-semibold transition ${
+                scheduled === o.value ? 'border-brand bg-brand text-brand-fg' : 'border-black/10 bg-white dark:border-white/10 dark:bg-zinc-900'
+              }`}
+            >
+              {t(o.label)}
+            </button>
+          ))}
+        </div>
+        {scheduled && (
+          <>
+            <label className="flex flex-col gap-1 text-sm">
+              {t('Date et heure de la course')}
+              <input
+                type="datetime-local"
+                value={whenInput}
+                min={whenBounds.min}
+                max={whenBounds.max}
+                onChange={(e) => setWhenInput(e.target.value)}
+                className={fieldClass}
+              />
+            </label>
+            <p className="text-sm text-zinc-500">
+              {t('Les livreurs voient la course 30 minutes avant l’heure choisie. Si personne ne la prend d’ici là, elle est annulée et vous êtes prévenu.')}
+            </p>
+          </>
+        )}
       </section>
 
       {error && (

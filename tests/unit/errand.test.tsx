@@ -36,6 +36,12 @@ describe('createErrand', () => {
     expect(rpc).toHaveBeenCalledWith('create_errand', expect.objectContaining({ p_purchase_budget_dzd: 1500 }))
   })
 
+  it('course programmée : transmet l’heure, pas de notification immédiate', async () => {
+    await createErrand({ ...valid, scheduledFor: '2026-12-21T18:30:00.000Z' })
+    expect(rpc).toHaveBeenCalledWith('create_errand', expect.objectContaining({ p_scheduled_for: '2026-12-21T18:30:00.000Z' }))
+    expect(notifyLater).not.toHaveBeenCalled()
+  })
+
   it('crée la livraison et prévient les livreurs', async () => {
     expect(await createErrand(valid)).toEqual({ orderId: 'e1' })
     expect(rpc).toHaveBeenCalledWith('create_errand', {
@@ -51,6 +57,7 @@ describe('createErrand', () => {
       p_recipient_phone: null,
       p_notes: null,
       p_purchase_budget_dzd: null,
+      p_scheduled_for: null,
     })
     expect(notifyLater).toHaveBeenCalledWith('ready', 'e1')
   })

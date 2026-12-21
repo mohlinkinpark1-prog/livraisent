@@ -4,15 +4,18 @@ import { Suspense } from 'react'
 import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge'
 import { EnableNotifications } from '@/components/notifications/EnableNotifications'
 import { CancelErrandButton } from '@/components/errand/CancelErrandButton'
+import { OrderChat } from '@/components/chat/OrderChat'
 import { CounterOffers } from '@/components/orders/CounterOffers'
 import { LiveOrderTracking } from '@/components/orders/LiveOrderTracking'
 import { PersonCard } from '@/components/profile/PersonCard'
 import { RateOrderForm } from '@/components/ratings/RateOrderForm'
 import { RECEIPTS_BUCKET } from '@/lib/errand/purchase'
+import { formatSchedule, isUpcoming } from '@/lib/errand/schedule'
 import { formatDzd } from '@/lib/money'
 import { getPendingCounterOffers } from '@/lib/queries/counter-offers'
 import { dateLocale } from '@/lib/i18n/core'
 import { getLocale, getT } from '@/lib/i18n/server'
+import { chatOpen, getOrderMessages } from '@/lib/queries/messages'
 import { getOrderDetail } from '@/lib/queries/orders'
 import { getMyRating, getUserCards } from '@/lib/queries/user-cards'
 import { createServerSupabase } from '@/lib/supabase/server'
@@ -45,6 +48,7 @@ async function OrderContent({ params }: Props) {
   const receiptUrl = order.receipt_path
     ? (await supabase.storage.from(RECEIPTS_BUCKET).createSignedUrl(order.receipt_path, 600)).data?.signedUrl ?? null
     : null
+  const chat = isCustomer && chatOpen(order) ? await getOrderMessages(supabase, order.id) : null
   const showDriver = order.driver_id !== null && ['assigned', 'picked_up', 'delivered'].includes(order.status)
 
   return (
@@ -78,6 +82,16 @@ async function OrderContent({ params }: Props) {
         </section>
       )}
 
+      {order.scheduled_for && order.status === 'ready' && !order.driver_id && (
+        <section className="card flex flex-col gap-1 p-4">
+          <h2 className="font-medium">{t('Course programmée pour {when}', { when: formatSchedule(order.scheduled_for, dateLocale(locale)) })}</h2>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            {isUpcoming(order, new Date())
+              ? t('Les livreurs la verront 30 minutes avant. Vous serez prévenu dès que l’un d’eux la prend.')
+              : t('Elle est maintenant proposée aux livreurs.')}
+          </p>
+        </section>
+      )}
       {!['delivered', 'cancelled', 'failed'].includes(order.status) && (
         <EnableNotifications
           reason={errand ? t('Soyez prévenu quand un livreur prend la course et quand le colis est livré.') : t('Soyez prévenu quand la boutique accepte et quand le livreur arrive.')}
@@ -108,6 +122,7 @@ async function OrderContent({ params }: Props) {
           <PersonCard card={cards[order.driver_id!]} fallback={t('Votre livreur')} />
         </section>
       )}
+      {chat && <OrderChat orderId={order.id} userId={userId} role="customer" initialMessages={chat} />}
       {delivered && isCustomer && order.driver_id && <RateOrderForm orderId={order.id} who={t('le livreur')} existing={myRating} />}
 
       <section aria-labelledby="recap" className="flex flex-col gap-2">

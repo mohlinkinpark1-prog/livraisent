@@ -14,6 +14,7 @@ export type Course = {
   delivery_lng: number
   notes: string | null
   ready_at: string | null
+  scheduled_for?: string | null
   kind: 'shop' | 'errand'
   item_description: string | null
   recipient_phone: string | null
@@ -53,7 +54,7 @@ export type CourseOffer = Course & {
 }
 
 const COLUMNS =
-  'id, customer_id, status, kind, total_dzd, shop_amount_dzd, driver_amount_dzd, delivery_address, delivery_lat, delivery_lng, notes, ready_at, item_description, recipient_phone, purchase_budget_dzd, purchase_amount_dzd, receipt_path, pickup_address, pickup_lat, pickup_lng, pickup_phone, shop:shops(name, address, lat, lng, phone)'
+  'id, customer_id, status, kind, total_dzd, shop_amount_dzd, driver_amount_dzd, delivery_address, delivery_lat, delivery_lng, notes, ready_at, scheduled_for, item_description, recipient_phone, purchase_budget_dzd, purchase_amount_dzd, receipt_path, pickup_address, pickup_lat, pickup_lng, pickup_phone, shop:shops(name, address, lat, lng, phone)'
 
 /** Ajoute les distances et trie : boutiques les plus proches d'abord, puis les plus anciennes. */
 export function rankOffers(courses: Course[], driver: Point | null): CourseOffer[] {
@@ -76,6 +77,7 @@ export async function getOpenCourses(supabase: SupabaseClient, driver: Point | n
     .select(COLUMNS)
     .eq('status', 'ready')
     .is('driver_id', null)
+    .lte('ready_at', new Date().toISOString()) // courses programmées : visibles 30 min avant
     .order('ready_at', { ascending: true })
     .limit(50)
   if (error) throw new Error(`Impossible de charger les courses : ${error.message}`)
