@@ -6,9 +6,12 @@ import { EnableNotifications } from '@/components/notifications/EnableNotificati
 import { CancelErrandButton } from '@/components/errand/CancelErrandButton'
 import { CounterOffers } from '@/components/orders/CounterOffers'
 import { LiveOrderTracking } from '@/components/orders/LiveOrderTracking'
+import { PersonCard } from '@/components/profile/PersonCard'
+import { RateOrderForm } from '@/components/ratings/RateOrderForm'
 import { formatDzd } from '@/lib/money'
 import { getPendingCounterOffers } from '@/lib/queries/counter-offers'
 import { getOrderDetail } from '@/lib/queries/orders'
+import { getMyRating, getUserCards } from '@/lib/queries/user-cards'
 import { createServerSupabase } from '@/lib/supabase/server'
 
 type Props = { params: Promise<{ orderId: string }> }
@@ -27,6 +30,13 @@ async function OrderContent({ params }: Props) {
   const negotiable = order.customer_id === userId && order.driver_id === null && ['pending', 'accepted', 'ready'].includes(order.status)
   const counterOffers = negotiable ? await getPendingCounterOffers(supabase, order.id) : []
   const errand = order.kind === 'errand'
+  const delivered = order.status === 'delivered'
+  const isCustomer = order.customer_id === userId
+  const [cards, myRating] = await Promise.all([
+    getUserCards(supabase, [order.driver_id, ...counterOffers.map((o) => o.driver_id)]),
+    delivered && isCustomer && order.driver_id ? getMyRating(supabase, order.id, userId) : Promise.resolve(null),
+  ])
+  const showDriver = order.driver_id !== null && ['assigned', 'picked_up', 'delivered'].includes(order.status)
 
   return (
     <>
@@ -70,6 +80,7 @@ async function OrderContent({ params }: Props) {
           subtotalDzd={order.subtotal_dzd}
           proposedFeeDzd={order.delivery_fee_dzd}
           initialOffers={counterOffers}
+          initialCards={cards}
         />
       )}
       <LiveOrderTracking
@@ -80,6 +91,15 @@ async function OrderContent({ params }: Props) {
         kind={order.kind}
       />
       {errand && negotiable && order.status === 'ready' && <CancelErrandButton orderId={order.id} />}
+      {showDriver && (
+        <section aria-labelledby="livreur" className="card flex flex-col gap-2 p-5">
+          <h2 id="livreur" className="text-sm font-medium text-zinc-500">
+            {delivered ? 'Livré par' : 'Votre livreur'}
+          </h2>
+          <PersonCard card={cards[order.driver_id!]} fallback="Votre livreur" />
+        </section>
+      )}
+      {delivered && isCustomer && order.driver_id && <RateOrderForm orderId={order.id} who="le livreur" existing={myRating} />}
 
       <section aria-labelledby="recap" className="flex flex-col gap-2">
         <h2 id="recap" className="font-medium">Récapitulatif</h2>

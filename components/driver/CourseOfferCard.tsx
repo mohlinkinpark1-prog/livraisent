@@ -3,21 +3,26 @@
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { acceptCourse, counterOffer } from '@/app/actions/driver'
+import { PersonCard } from '@/components/profile/PersonCard'
 import { errorBox, inputClass, primaryButton } from '@/components/shop/boutique-ui'
 import { formatKm } from '@/lib/geo/distance'
 import { formatDzd } from '@/lib/money'
 import type { CounterOffer } from '@/lib/queries/counter-offers'
 import type { CourseOffer } from '@/lib/queries/courses'
+import type { UserCard } from '@/lib/queries/user-cards'
 
 /** Une course prête : gain, trajet, argent à encaisser, bouton Accepter. */
 export function CourseOfferCard({
   offer,
   disabled,
   myCounter = null,
+  customer,
 }: {
   offer: CourseOffer
   disabled?: boolean
   myCounter?: CounterOffer | null
+  /** Fiche du client : prénom, note, commandes reçues. */
+  customer?: UserCard
 }) {
   const router = useRouter()
   const [error, setError] = useState<string | null>(null)
@@ -54,6 +59,8 @@ export function CourseOfferCard({
           {offer.tripKm !== null ? `trajet ${formatKm(offer.tripKm)}` : ''}
         </p>
       </header>
+
+      <PersonCard card={customer} fallback="Client" compact />
 
       <ol className="flex flex-col gap-2 text-sm">
         <li>

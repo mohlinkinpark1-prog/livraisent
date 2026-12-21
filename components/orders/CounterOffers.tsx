@@ -4,12 +4,22 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState, useTransition } from 'react'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { acceptCounterOffer, declineCounterOffer } from '@/app/actions/counter-offers'
+import { loadUserCards } from '@/app/actions/ratings'
+import { PersonCard } from '@/components/profile/PersonCard'
 import { formatDzd } from '@/lib/money'
 import type { CounterOffer } from '@/lib/queries/counter-offers'
+import type { UserCard } from '@/lib/queries/user-cards'
 import { createBrowserClient } from '@/lib/supabase/client'
 import { authRealtime } from '@/lib/supabase/realtime'
 
-type Props = { orderId: string; subtotalDzd: number; proposedFeeDzd: number; initialOffers: CounterOffer[] }
+type Props = {
+  orderId: string
+  subtotalDzd: number
+  proposedFeeDzd: number
+  initialOffers: CounterOffer[]
+  /** Fiches des livreurs (prénom, note, courses, véhicule), par id. */
+  initialCards?: Record<string, UserCard>
+}
 
 /** Applique un changement Realtime à la liste des offres en attente (fonction pure, testée). */
 export function applyOfferChange(list: CounterOffer[], row: CounterOffer): CounterOffer[] {
@@ -22,9 +32,10 @@ export function applyOfferChange(list: CounterOffer[], row: CounterOffer): Count
  * Contre-offres des livreurs, en direct : le client accepte (la course part
  * avec ce livreur au nouveau prix) ou refuse.
  */
-export function CounterOffers({ orderId, subtotalDzd, proposedFeeDzd, initialOffers }: Props) {
+export function CounterOffers({ orderId, subtotalDzd, proposedFeeDzd, initialOffers, initialCards = {} }: Props) {
   const router = useRouter()
   const [offers, setOffers] = useState(initialOffers)
+  const [cards, setCards] = useState(initialCards)
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
@@ -51,6 +62,20 @@ export function CounterOffers({ orderId, subtotalDzd, proposedFeeDzd, initialOff
       if (channel) void supabase.removeChannel(channel)
     }
   }, [orderId])
+
+  // Fiche d'un livreur dont l'offre arrive en direct
+  const missing = offers.map((o) => o.driver_id).filter((id) => !(id in cards))
+  const missingKey = missing.join(',')
+  useEffect(() => {
+    if (!missingKey) return
+    let cancelled = false
+    void loadUserCards(missingKey.split(',')).then((loaded) => {
+      if (!cancelled) setCards((c) => ({ ...c, ...loaded }))
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [missingKey])
 
   if (offers.length === 0) {
     return (
@@ -83,9 +108,12 @@ export function CounterOffers({ orderId, subtotalDzd, proposedFeeDzd, initialOff
       <ul className="flex flex-col gap-2">
         {offers.map((o) => (
           <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200 pt-2 dark:border-zinc-800">
-            <span>
-              Livraison à <strong className="tabular-nums">{formatDzd(o.fee_dzd)}</strong>
-              <span className="text-sm text-zinc-500"> · total {formatDzd(subtotalDzd + o.fee_dzd)}</span>
+            <span className="flex flex-col gap-1">
+              <PersonCard card={cards[o.driver_id]} fallback="Un livreur" compact />
+              <span>
+                Livraison à <strong className="tabular-nums">{formatDzd(o.fee_dzd)}</strong>
+                <span className="text-sm text-zinc-500"> · total {formatDzd(subtotalDzd + o.fee_dzd)}</span>
+              </span>
             </span>
             <span className="flex gap-2">
               <button type="button" disabled={pending} onClick={() => act(acceptCounterOffer, o.id)} className="btn-primary min-h-11">

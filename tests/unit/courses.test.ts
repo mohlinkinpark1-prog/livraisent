@@ -4,6 +4,7 @@ import { rankOffers, withPickup, type Course } from '@/lib/queries/courses'
 
 const course = (id: string, shopLat: number, readyAt: string): Course => ({
   id,
+  customer_id: 'c1',
   status: 'ready',
   total_dzd: 1200,
   shop_amount_dzd: 1000,
@@ -55,6 +56,7 @@ describe('classement des courses', () => {
 describe('lieu de retrait', () => {
   const base = {
     id: 'e1',
+    customer_id: 'c1',
     status: 'ready' as const,
     total_dzd: 300,
     shop_amount_dzd: 0,
