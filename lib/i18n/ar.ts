@@ -791,7 +791,7 @@ export const AR: Record<string, string> = {
   'Tapez au moins 2 lettres : un produit, une marque ou une boutique.': 'اكتب حرفين على الأقل: منتج، علامة أو متجر.',
   'Aucun produit trouvé pour « {q} »': 'لا يوجد منتج لـ « {q} »',
   '{n} produits trouvés': '{n} منتجات',
-  '{n} produit trouvé': 'منتج واحد',
+  '{n} produit trouvé': '{n} منتج',
   'Essayez un mot plus court ou': 'جرّب كلمة أقصر أو',
   'parcourez les boutiques': 'تصفّح المتاجر',
 }
