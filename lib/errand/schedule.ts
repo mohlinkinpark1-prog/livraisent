@@ -1,3 +1,4 @@
+import { FR_DATE_LOCALE } from '@/lib/i18n/core'
 /** Livraisons programmées : entre 45 min et 7 jours à l'avance, ouvertes aux livreurs 30 min avant. */
 export const SCHEDULE_MIN_MINUTES = 45
 export const SCHEDULE_MAX_DAYS = 7
@@ -18,7 +19,7 @@ export function scheduleError(when: Date, now: Date): string | null {
 }
 
 /** « lun. 21 déc., 18:30 », heure d'Alger. */
-export function formatSchedule(iso: string, locale = 'fr-DZ'): string {
+export function formatSchedule(iso: string, locale = FR_DATE_LOCALE): string {
   return new Date(iso).toLocaleString(locale, {
     weekday: 'short',
     day: 'numeric',

@@ -13,12 +13,12 @@ export function ProductCard({ product, action, now }: { product: Product; action
         <img src={product.image_url} alt="" className="h-24 w-24 shrink-0 rounded-2xl object-cover" loading="lazy" />
       )}
       <div className="flex flex-1 flex-col gap-1">
-        <h3 className="font-semibold capitalize">{product.name}</h3>
+        <h3 className="font-semibold first-letter:uppercase"><bdi>{product.name}</bdi></h3>
         {product.description && <p className="text-sm text-zinc-500">{product.description}</p>}
         <div className="mt-auto flex items-center justify-between gap-2">
           {promo ? (
             <span data-testid="price" className="flex flex-wrap items-baseline gap-x-2">
-              <span className="font-display text-lg font-bold text-red-600 dark:text-red-400">{formatDzd(product.promo_price_dzd!)}</span>
+              <span className="font-display text-lg font-bold text-red-700 dark:text-red-400">{formatDzd(product.promo_price_dzd!)}</span>
               <s className="text-sm text-zinc-500">{formatDzd(product.price_dzd)}</s>
               <span className="rounded-full bg-red-600 px-1.5 py-0.5 text-[11px] font-bold text-white">-{discountPct(product)} %</span>
             </span>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, useTransition } from 'react'
+import { useId, useRef, useState, useTransition } from 'react'
 import { createProduct, updateProduct } from '@/app/actions/shop'
 import { IMAGE_ACCEPT, IMAGE_EXTENSIONS, MAX_IMAGE_BYTES } from '@/lib/shop/images'
 import { errorBox, inputClass, primaryButton, secondaryButton } from './boutique-ui'
@@ -18,6 +18,7 @@ export function ProductForm({ product, onDone }: { product?: ProductFormValues; 
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
   const fileRef = useRef<HTMLInputElement>(null)
+  const photoLabel = useId()
 
   function pickImage(file: File | null) {
     setError(null)
@@ -75,16 +76,22 @@ export function ProductForm({ product, onDone }: { product?: ProductFormValues; 
           className={inputClass}
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm">
-        {product ? t('Remplacer la photo (facultatif)') : t('Photo (facultatif, 2 Mo maximum)')}
-        <input
-          ref={fileRef}
-          type="file"
-          accept={IMAGE_ACCEPT}
-          onChange={(e) => pickImage(e.target.files?.[0] ?? null)}
-          className="text-sm"
-        />
-      </label>
+      <div className="flex flex-col gap-1 text-sm">
+        <span id={photoLabel}>{product ? t('Remplacer la photo (facultatif)') : t('Photo (facultatif, 2 Mo maximum)')}</span>
+        <label className="flex flex-wrap items-center gap-3 rounded-xl has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
+          {/* Bouton traduit : le champ natif afficherait « Choose File » selon la langue du navigateur */}
+          <span className={`${secondaryButton} cursor-pointer`}>{t('Choisir une photo')}</span>
+          <span className="min-w-0 truncate text-zinc-500"><bdi>{image ? image.name : t('Aucune photo choisie')}</bdi></span>
+          <input
+            ref={fileRef}
+            type="file"
+            accept={IMAGE_ACCEPT}
+            aria-labelledby={photoLabel}
+            onChange={(e) => pickImage(e.target.files?.[0] ?? null)}
+            className="sr-only"
+          />
+        </label>
+      </div>
       {error && (
         <p role="alert" className={errorBox}>
           {t(error)}

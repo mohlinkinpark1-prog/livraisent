@@ -57,7 +57,8 @@ async function OrderContent({ params }: Props) {
     <>
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-3xl font-bold">{errand ? t('Livraison libre') : shopName ? t('Commande chez {shop}', { shop: shopName }) : t('Commande')}</h1>
+          {/* nom isolé (U+2068…U+2069) : un nom latin ne casse pas la phrase arabe */}
+          <h1 className="text-3xl font-bold">{errand ? t('Livraison libre') : shopName ? t('Commande chez {shop}', { shop: `\u2068${shopName}\u2069` }) : t('Commande')}</h1>
           <p className="text-sm text-zinc-500">
             {t('Passée le')}{' '}
             {new Date(order.created_at).toLocaleString(dateLocale(locale), {
@@ -157,7 +158,7 @@ async function OrderContent({ params }: Props) {
           {items.map((item) => (
             <li key={item.id} className="flex justify-between py-2 text-sm">
               <span>
-                {item.quantity} × {item.product_name}
+                {item.quantity} × <bdi>{item.product_name}</bdi>
               </span>
               <span>{formatDzd(item.line_total_dzd)}</span>
             </li>

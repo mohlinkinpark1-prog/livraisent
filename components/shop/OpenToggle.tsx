@@ -26,11 +26,11 @@ export function OpenToggle({ isOpen }: { isOpen: boolean }) {
           })
         }}
         className={`flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-start font-medium disabled:opacity-60 ${
-          isOpen ? 'bg-accent text-accent-fg' : 'bg-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200'
+          isOpen ? 'bg-green-700 text-white dark:bg-green-800' : 'bg-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200'
         }`}
       >
         <span>{isOpen ? t('Boutique ouverte : vous recevez des commandes') : t('Boutique fermée : aucune commande possible')}</span>
-        <span className="text-sm underline">{pending ? '…' : isOpen ? 'Fermer' : 'Ouvrir'}</span>
+        <span className="text-sm underline">{pending ? '…' : isOpen ? t('Fermer') : t('Ouvrir')}</span>
       </button>
       {error && (
         <p role="alert" className={errorBox}>

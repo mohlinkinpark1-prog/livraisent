@@ -24,6 +24,8 @@
   --accent: #c94218;
   --accent-hover: #a9360f;
   --accent-fg: #ffffff;
+  /* Texte secondaire : ≥ 4,5:1 sur --surface et --brand-soft (WCAG AA) */
+  --muted: #565c6a;
 }
 
 @theme inline {
@@ -37,6 +39,8 @@
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-fg: var(--accent-fg);
+  /* text-zinc-500 suit le thème : lisible en clair comme en sombre */
+  --color-zinc-500: var(--muted);
   --font-sans: var(--font-cairo);
   --font-display: var(--font-cairo);
   --font-mono: var(--font-geist-mono);
@@ -57,6 +61,7 @@
     --brand: #3a4a63;
     --brand-soft: #2b323d;
     --link: #ff9a76;
+    --muted: #9aa3b2;
   }
 }
 

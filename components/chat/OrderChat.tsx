@@ -147,7 +147,7 @@ export function OrderChat({ orderId, userId, role, initialMessages }: Props) {
         </button>
       </form>
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-red-700">
           {t(error)}
         </p>
       )}

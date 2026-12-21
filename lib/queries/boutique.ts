@@ -46,12 +46,12 @@ export async function getMyProducts(supabase: SupabaseClient, shopId: string): P
   return (data ?? []) as MyProduct[]
 }
 
-/** Nombre de commandes en attente d'acceptation. */
+/** Commandes que la boutique doit encore traiter : nouvelles ou en préparation. */
 export async function countPendingOrders(supabase: SupabaseClient, shopId: string): Promise<number> {
   const { count } = await supabase
     .from('orders')
     .select('id', { count: 'exact', head: true })
     .eq('shop_id', shopId)
-    .eq('status', 'pending')
+    .in('status', ['pending', 'accepted']) // nouvelles + en préparation : tout ce que la boutique doit encore faire
   return count ?? 0
 }

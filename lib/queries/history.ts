@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { earningOf } from '@/lib/driver/earnings'
 import type { OrderStatus } from '@/lib/types'
+import { FR_DATE_LOCALE } from '@/lib/i18n/core'
 
 export type HistoryEntry = {
   id: string
@@ -49,6 +50,6 @@ export function totalEarned(entries: HistoryEntry[]): number {
 }
 
 /** « 21 déc. 2026, 10:45 », heure d'Alger. */
-export function formatWhen(iso: string, locale = 'fr-DZ'): string {
+export function formatWhen(iso: string, locale = FR_DATE_LOCALE): string {
   return new Date(iso).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Algiers' })
 }

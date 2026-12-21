@@ -1,5 +1,6 @@
 import { Banknote, Bike, Clock, MapPinned, Store } from 'lucide-react'
 import Link from 'next/link'
+import { io } from 'next/cache'
 import { Suspense } from 'react'
 import { ShopCard } from '@/components/shop/ShopCard'
 import { getT } from '@/lib/i18n/server'
@@ -7,7 +8,8 @@ import { ProductCard } from '@/components/shop/ProductCard'
 import { getOpenShops, getPromotions } from '@/lib/queries/shops'
 
 async function Promotions() {
-  const t = await getT() // lit les cookies : l'heure ci-dessous est celle de la requête
+  const t = await getT()
+  await io() // l'heure ci-dessous est celle de la requête, pas du prérendu
   const now = new Date()
   const promos = await getPromotions(undefined, now)
   if (promos.length === 0) return null
@@ -24,7 +26,7 @@ async function Promotions() {
               <ProductCard
                 product={p}
                 now={now}
-                action={<span className="text-sm font-semibold text-link">{p.shop?.name} →</span>}
+                action={<span className="text-sm font-semibold text-link"><bdi>{p.shop?.name}</bdi> →</span>}
               />
             </Link>
           </li>
@@ -36,6 +38,7 @@ async function Promotions() {
 
 async function ShopList() {
   const [shops, t] = await Promise.all([getOpenShops(), getT()])
+  await io()
   const now = new Date()
   if (shops.length === 0) {
     return (

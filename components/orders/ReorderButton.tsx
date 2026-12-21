@@ -34,7 +34,7 @@ export function ReorderButton({ orderId }: { orderId: string }) {
         {pending ? t('Préparation…') : t('Recommander')}
       </button>
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-red-700">
           {t(error)}
         </p>
       )}

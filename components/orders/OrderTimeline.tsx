@@ -37,24 +37,37 @@ export function OrderTimeline({ status, cancelReason, kind = 'shop' }: Props) {
   }
 
   const current = steps.findIndex((step) => step.status === status)
+  const finished = status === 'delivered'
   return (
-    <ol className="flex flex-col gap-2" aria-label={t('Avancement de la commande')}>
+    <ol className="flex flex-col" aria-label={t('Avancement de la commande')}>
       {steps.map((step, index) => {
-        const done = index <= current
+        const past = index < current || (finished && index === current)
+        const now = index === current && !finished
+        const last = index === steps.length - 1
         return (
-          <li
-            key={step.status}
-            aria-current={index === current ? 'step' : undefined}
-            className="flex items-center gap-3"
-          >
-            <span
-              aria-hidden="true"
-              className={`h-3 w-3 shrink-0 rounded-full ${done ? 'bg-brand' : 'border border-zinc-300 dark:border-zinc-600'}`}
-            />
-            <span
-              className={`${done ? 'done font-medium' : 'text-zinc-500'} ${index === current ? 'text-link' : ''}`}
-            >
-              {t(step.label)}
+          <li key={step.status} aria-current={index === current ? 'step' : undefined} className="relative flex gap-3 pb-3 last:pb-0">
+            {/* trait vertical qui relie les étapes, plein jusqu'à l'étape en cours */}
+            {!last && (
+              <span
+                aria-hidden="true"
+                className={`absolute start-[0.6875rem] top-6 bottom-0 w-0.5 ${index < current ? 'bg-brand' : 'bg-zinc-300 dark:bg-zinc-700'}`}
+              />
+            )}
+            <span aria-hidden="true" className="relative grid h-6 w-6 shrink-0 place-items-center">
+              {now && <span className="absolute inset-0 animate-ping rounded-full bg-accent/30 motion-reduce:animate-none" />}
+              <span
+                className={`relative grid place-items-center rounded-full text-[0.625rem] font-bold text-white ${
+                  past ? 'h-5 w-5 bg-brand' : now ? 'h-6 w-6 bg-accent ring-4 ring-accent/20' : 'h-3 w-3 border-2 border-zinc-300 dark:border-zinc-600'
+                }`}
+              >
+                {past && '✓'}
+              </span>
+            </span>
+            <span className={`flex flex-wrap items-center gap-2 pt-0.5 ${now ? 'font-bold' : past ? 'font-medium' : 'text-zinc-500'}`}>
+              <span className={index <= current ? 'done' : undefined}>{t(step.label)}</span>
+              {now && (
+                <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-accent-fg">{t('En cours')}</span>
+              )}
             </span>
           </li>
         )

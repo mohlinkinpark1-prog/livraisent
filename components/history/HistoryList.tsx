@@ -24,7 +24,7 @@ export function HistoryList({ entries, hrefFor, amount, locale = 'fr' }: Props) 
         <li key={e.id}>
           <Link href={hrefFor(e)} className="flex flex-wrap items-center justify-between gap-2 p-4 hover:bg-brand-soft/50">
             <span className="flex flex-col text-sm">
-              <span className="font-medium">{e.kind === 'errand' ? `${t('Colis :')} ${e.item_description ?? t('livraison libre')}` : (e.shop?.name ?? t('Boutique'))}</span>
+              <span className="font-medium"><bdi>{e.kind === 'errand' ? `${t('Colis :')} ${e.item_description ?? t('livraison libre')}` : (e.shop?.name ?? t('Boutique'))}</bdi></span>
               <span className="text-zinc-500">
                 {formatWhen(e.created_at, dateLocale(locale))} · {e.delivery_address}
               </span>

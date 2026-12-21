@@ -18,6 +18,8 @@ export type Course = {
   kind: 'shop' | 'errand'
   item_description: string | null
   recipient_phone: string | null
+  /** Téléphone du client, donné au seul livreur assigné pendant la course (0024). */
+  customer_phone?: string | null
   /** Achats avancés par le livreur (livraison libre) : budget, montant du ticket, photo. */
   purchase_budget_dzd?: number | null
   purchase_amount_dzd?: number | null
@@ -88,7 +90,14 @@ export async function getOpenCourses(supabase: SupabaseClient, driver: Point | n
 export async function getDriverCourse(supabase: SupabaseClient, orderId: string, driverId: string): Promise<Course | null> {
   if (!/^[0-9a-f-]{36}$/i.test(orderId)) return null
   const { data } = await supabase.from('orders').select(COLUMNS).eq('id', orderId).eq('driver_id', driverId).maybeSingle()
-  return data ? withPickup(data as unknown as CourseRow) : null
+  return data ? withCustomerPhone(supabase, withPickup(data as unknown as CourseRow)) : null
+}
+
+/** Ajoute le numéro du client (null si la fonction manque ou si la course n'est plus en cours). */
+async function withCustomerPhone(supabase: SupabaseClient, course: Course): Promise<Course> {
+  if (course.status !== 'assigned' && course.status !== 'picked_up') return course
+  const { data, error } = await supabase.rpc('get_course_customer_phone', { p_order_id: course.id })
+  return { ...course, customer_phone: error ? null : ((data as string | null) ?? null) }
 }
 
 /** Course en cours du livreur (une à la fois), null s'il n'en a pas. */
@@ -100,5 +109,5 @@ export async function getCurrentCourse(supabase: SupabaseClient, driverId: strin
     .in('status', ['assigned', 'picked_up'])
     .limit(1)
     .maybeSingle()
-  return data ? withPickup(data as unknown as CourseRow) : null
+  return data ? withCustomerPhone(supabase, withPickup(data as unknown as CourseRow)) : null
 }

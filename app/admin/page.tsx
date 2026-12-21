@@ -9,10 +9,11 @@ import { getAdminDrivers, getAdminOpenOrders, getAdminShops, getOpenReports, get
 import { DOCUMENT_LABELS } from '@/lib/driver/documents'
 import { formatDzd } from '@/lib/money'
 import { createServerSupabase } from '@/lib/supabase/server'
+import { FR_DATE_LOCALE } from '@/lib/i18n/core'
 
 function when(iso: string | null): string {
   if (!iso) return 'jamais'
-  return new Date(iso).toLocaleString('fr-DZ', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Africa/Algiers' })
+  return new Date(iso).toLocaleString(FR_DATE_LOCALE, { dateStyle: 'short', timeStyle: 'short', timeZone: 'Africa/Algiers' })
 }
 
 function Section({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
@@ -142,7 +143,7 @@ async function AdminHome() {
               <li key={o.id} className="card flex flex-col gap-2 p-4 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-medium">
-                    {o.shop?.name ?? 'Livraison libre'} · <span className="tabular-nums">{formatDzd(o.total_dzd)}</span>
+                    <bdi>{o.shop?.name ?? 'Livraison libre'}</bdi> · <span className="tabular-nums">{formatDzd(o.total_dzd)}</span>
                     <span className="text-zinc-500"> (livraison {formatDzd(o.delivery_fee_dzd)})</span>
                   </span>
                   <OrderStatusBadge status={o.status} kind={o.shop ? 'shop' : 'errand'} />
