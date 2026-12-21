@@ -26,7 +26,7 @@ export function RateOrderForm({ orderId, who, existing }: Props) {
 
   if (done) {
     return (
-      <section className="card flex flex-col gap-1 p-5 text-sm" aria-label="Votre note">
+      <section className="card flex flex-col gap-1 p-4 text-sm" aria-label="Votre note">
         <p>
           Vous avez noté {who} : <strong aria-label={`${done.stars} sur 5`}>{'★'.repeat(done.stars)}{'☆'.repeat(5 - done.stars)}</strong>
         </p>
@@ -38,7 +38,7 @@ export function RateOrderForm({ orderId, who, existing }: Props) {
 
   return (
     <form
-      className="card flex flex-col gap-3 p-5"
+      className="card flex flex-col gap-3 p-4"
       onSubmit={(e) => {
         e.preventDefault()
         if (stars === 0) {

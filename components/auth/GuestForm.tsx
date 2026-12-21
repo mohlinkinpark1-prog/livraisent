@@ -11,7 +11,7 @@ export function GuestForm({ next }: { next: string }) {
   const [state, action, pending] = useActionState<AuthState, FormData>(continueAsGuest, undefined)
 
   return (
-    <form action={action} className="card flex w-full max-w-md flex-col gap-4 p-6 sm:p-8">
+    <form action={action} className="card flex w-full max-w-md flex-col gap-4 p-5 sm:p-6">
       <div>
         <h2 className="text-lg font-semibold">Commander sans compte</h2>
         <p className="text-sm text-zinc-500">Juste votre nom et votre numéro, pour que le livreur puisse vous joindre.</p>

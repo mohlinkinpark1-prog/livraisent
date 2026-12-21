@@ -100,7 +100,7 @@ export function CounterOffers({ orderId, subtotalDzd, proposedFeeDzd, initialOff
   }
 
   return (
-    <section aria-labelledby="contre-offres" className="flex flex-col gap-2 card p-5">
+    <section aria-labelledby="contre-offres" className="flex flex-col gap-2 card p-4">
       <h2 id="contre-offres" className="font-medium">
         Des livreurs proposent un autre prix
       </h2>

@@ -66,7 +66,7 @@ export function CheckoutForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <section className="flex flex-col gap-2">
         <h2 className="font-medium">Votre commande · {cart.shopName}</h2>
         <ul className="flex flex-col gap-1 text-sm">

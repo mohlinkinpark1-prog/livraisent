@@ -49,7 +49,7 @@ export function CourseOfferCard({
   }
 
   return (
-    <article className="flex flex-col gap-3 card p-5">
+    <article className="flex flex-col gap-3 card p-4">
       <header className="flex items-baseline justify-between gap-2">
         <div>
           <p className="text-2xl font-semibold tabular-nums text-link">{formatDzd(offer.driver_amount_dzd)}</p>

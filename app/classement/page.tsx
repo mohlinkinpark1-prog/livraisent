@@ -33,7 +33,7 @@ async function RankingContent() {
 
 export default function RankingPage() {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 p-4 sm:p-8">
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
       <header>
         <h1 className="text-3xl font-bold">Classement des livreurs</h1>
         <p className="text-sm text-zinc-500">Par note des clients. Seuls le prénom et le véhicule sont affichés, jamais le téléphone.</p>

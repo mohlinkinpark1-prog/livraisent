@@ -47,7 +47,7 @@ export function ErrandForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <section className="flex flex-col gap-2">
         <h2 className="font-medium">1. Où le livreur récupère le colis</h2>
         <AddressPicker value={pickup} onChange={setPickup} label="Adresse de départ" markerLabel="Départ" />

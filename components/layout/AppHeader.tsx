@@ -24,7 +24,7 @@ async function getViewer(): Promise<Viewer> {
 }
 
 /** Logo Wassalli « La Casbah » : porte en arc bleu nuit, flèche terre cuite qui part livrer. */
-export function LogoMark({ className = 'h-9 w-9' }: { className?: string }) {
+export function LogoMark({ className = 'h-8 w-8' }: { className?: string }) {
   return (
     <svg viewBox="0 0 72 72" className={className} aria-hidden="true">
       <path d="M10 64 V32 A26 26 0 0 1 62 32 V64 Z" fill="#1B2A4A" />
@@ -70,7 +70,7 @@ export async function AppHeader() {
         className="sticky top-0 z-40 border-b border-black/5 bg-surface/80 backdrop-blur-xl dark:border-white/10"
         data-role={viewer?.role ?? 'visitor'}
       >
-        <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-4 px-4">
+        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-4">
           <Link href={viewer ? homeFor(viewer.role) : '/'} aria-label="Accueil Wassalli">
             <Logo label={theme.label} />
           </Link>
@@ -121,7 +121,7 @@ export async function AppHeader() {
 export function AppHeaderFallback() {
   return (
     <header className="sticky top-0 z-40 border-b border-black/5 bg-surface/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 w-full max-w-5xl items-center px-4">
+      <div className="mx-auto flex h-14 w-full max-w-5xl items-center px-4">
         <Logo />
       </div>
     </header>

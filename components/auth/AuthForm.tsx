@@ -21,7 +21,7 @@ export function AuthForm({ mode, next, intent = 'client' }: { mode: 'login' | 's
   )
 
   return (
-    <form action={action} className="card flex w-full max-w-md flex-col gap-5 p-6 sm:p-8">
+    <form action={action} className="card flex w-full max-w-md flex-col gap-4 p-5 sm:p-6">
       <div>
         <h1 className="text-3xl font-bold">{mode === 'login' ? 'Bon retour' : 'Créer un compte'}</h1>
         <p className="mt-1 text-sm text-zinc-500">{mode === 'login' ? 'Connectez-vous pour continuer.' : 'C’est gratuit et ça prend une minute.'}</p>

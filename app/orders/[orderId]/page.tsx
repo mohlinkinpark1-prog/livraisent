@@ -92,7 +92,7 @@ async function OrderContent({ params }: Props) {
       />
       {errand && negotiable && order.status === 'ready' && <CancelErrandButton orderId={order.id} />}
       {showDriver && (
-        <section aria-labelledby="livreur" className="card flex flex-col gap-2 p-5">
+        <section aria-labelledby="livreur" className="card flex flex-col gap-2 p-4">
           <h2 id="livreur" className="text-sm font-medium text-zinc-500">
             {delivered ? 'Livré par' : 'Votre livreur'}
           </h2>
@@ -150,7 +150,7 @@ async function OrderContent({ params }: Props) {
 
 export default function OrderPage({ params }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-4 sm:p-8">
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
       <Link href="/" className="text-sm text-link underline">
         ← Retour aux boutiques
       </Link>

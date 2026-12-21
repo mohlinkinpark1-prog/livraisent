@@ -30,7 +30,7 @@ export function ProductAdminRow({ product }: { product: MyProduct }) {
   }
 
   return (
-    <li className="flex flex-col gap-2 card p-5">
+    <li className="flex flex-col gap-2 card p-4">
       <div className="flex gap-3">
         {product.image_url && (
           // eslint-disable-next-line @next/next/no-img-element -- images Supabase Storage, domaine variable

@@ -28,7 +28,7 @@ async function ShopContent({ params }: Props) {
             {shop.name.trim()[0]?.toUpperCase() ?? '?'}
           </span>
         </div>
-        <div className="flex flex-col gap-1.5 p-6 pt-11">
+        <div className="flex flex-col gap-1.5 p-4 pt-11">
           <h1 className="text-3xl font-bold capitalize">{shop.name}</h1>
           <p className="flex items-center gap-1 text-sm text-zinc-500">
             <MapPin aria-hidden className="h-4 w-4" />
@@ -64,7 +64,7 @@ async function ShopContent({ params }: Props) {
 
 export default function ShopPage({ params }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-5 p-4 sm:p-8">
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
       <div className="flex items-center justify-between">
         <Link href="/" className="text-sm font-semibold text-link hover:underline">
           ← Toutes les boutiques

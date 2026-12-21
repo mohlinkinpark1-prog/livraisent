@@ -58,7 +58,7 @@ export function DriverDocumentsForm({ driverId, vehicle, uploaded, plateNumber, 
 
   return (
     <form
-      className="card flex flex-col gap-4 p-5"
+      className="card flex flex-col gap-4 p-4"
       onSubmit={(e) => {
         e.preventDefault()
         if (needsPlate && !isValidPlate(plate)) {

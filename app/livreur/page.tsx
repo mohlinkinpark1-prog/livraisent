@@ -13,7 +13,7 @@ import { createServerSupabase } from '@/lib/supabase/server'
 
 function Stat({ value, label }: { value: string | number; label: string }) {
   return (
-    <div className="card p-5">
+    <div className="card p-4">
       <p className="text-2xl font-semibold tabular-nums">{value}</p>
       <p className="text-sm text-zinc-500">{label}</p>
     </div>
@@ -58,7 +58,7 @@ async function LivreurHome() {
           <p className="text-sm text-zinc-500">Véhicule : {VEHICLE_LABELS[driver.vehicle_type]}</p>
         </header>
         {driver.verification_status === 'pending' ? (
-          <section className="card flex flex-col gap-1 p-5">
+          <section className="card flex flex-col gap-1 p-4">
             <h2 className="font-medium">Documents en cours de vérification</h2>
             <p className="text-sm text-zinc-600 dark:text-zinc-400">
               L’équipe Wassalli vérifie vos documents. Revenez ici : dès qu’ils sont validés, vous pourrez passer en ligne et
@@ -107,7 +107,7 @@ async function LivreurHome() {
 
 export default function LivreurPage() {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 p-4 sm:p-8">
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
       <Suspense fallback={<p className="text-zinc-500">Chargement…</p>}>
         <LivreurHome />
       </Suspense>

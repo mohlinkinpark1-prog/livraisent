@@ -146,7 +146,7 @@ export function DriverCourse({
   if (course.status === "delivered") {
     return (
       <>
-        <section className="flex flex-col gap-3 card p-5">
+        <section className="flex flex-col gap-3 card p-4">
           <h1 className="text-3xl font-bold">Course livrée</h1>
           {errand ? (
             <p>
@@ -233,7 +233,7 @@ export function DriverCourse({
 
       <PersonCard card={customer} fallback="Client" compact />
 
-      <section className="card flex flex-col gap-1 p-5 text-sm">
+      <section className="card flex flex-col gap-1 p-4 text-sm">
         {course.status === "assigned" ? (
           <>
             <p className="font-medium">
@@ -366,7 +366,7 @@ function DeliveryForm({
 
   return (
     <form
-      className="flex flex-col gap-3 card p-5"
+      className="flex flex-col gap-3 card p-4"
       onSubmit={(e) => {
         e.preventDefault();
         setError(null);

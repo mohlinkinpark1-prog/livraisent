@@ -35,7 +35,7 @@ export function ShopOrderCard({ order }: { order: ShopOrder }) {
   })
 
   return (
-    <article className="flex flex-col gap-3 card p-5">
+    <article className="flex flex-col gap-3 card p-4">
       <header className="flex items-start justify-between gap-2">
         <div>
           <p className="font-semibold">Commande de {time}</p>

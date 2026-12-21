@@ -53,7 +53,7 @@ async function OrdersContent() {
 
 export default function BoutiqueOrdersPage() {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-4 sm:p-8">
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
       <Suspense fallback={<p className="text-zinc-500">Chargement des commandes…</p>}>
         <OrdersContent />
       </Suspense>

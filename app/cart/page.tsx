@@ -11,7 +11,7 @@ export default function CartPage() {
 
   if (!cart || cart.lines.length === 0) {
     return (
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center gap-4 p-4 text-center">
         <h1 className="text-3xl font-bold">Votre panier est vide</h1>
         <Link href="/" className="btn-primary">
           Voir les boutiques
@@ -21,7 +21,7 @@ export default function CartPage() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 p-4 sm:p-8">
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
       <Link href={`/shops/${cart.shopId}`} className="text-sm text-link underline">
         ← Retour à {cart.shopName}
       </Link>

@@ -100,7 +100,7 @@ export function EnableNotifications({ reason }: { reason: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-2 card p-5">
+    <div className="flex flex-col gap-2 card p-4">
       <p className="text-sm">{reason}</p>
       <button
         type="button"
