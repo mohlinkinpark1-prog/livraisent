@@ -8,7 +8,8 @@ DB="${E2E_DB:-wassalli_e2e}"
 PSQL=(psql -v ON_ERROR_STOP=1 -q -X)
 dropdb --if-exists "$DB"
 createdb "$DB"
-"${PSQL[@]}" -d "$DB" -f tests/db/local/supabase-shim.sql
+# pgTAP sert aux tests SQL, pas aux parcours : on le saute (absent de l'image postgres officielle)
+grep -v "extension if not exists pgtap" tests/db/local/supabase-shim.sql | "${PSQL[@]}" -d "$DB"
 for f in supabase/migrations/*.sql; do "${PSQL[@]}" -d "$DB" -f "$f"; done
 "${PSQL[@]}" -d "$DB" -f e2e/stack/seed.sql
 "${PSQL[@]}" -d "$DB" <<'SQL'
