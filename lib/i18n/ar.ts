@@ -729,4 +729,5 @@ export const AR: Record<string, string> = {
   "Trop de produits (1000 maximum par import)": "منتجات كثيرة جدًا (1000 كحد أقصى في كل استيراد)",
   "Catalogue trop grand (5000 produits maximum)": "الكتالوج كبير جدًا (5000 منتج كحد أقصى)",
   "L’import n’a pas pu se faire, aucun produit n’a été modifié": "تعذّر الاستيراد، لم يتغير أي منتج",
+  'aucun produit lisible': 'لا يوجد منتج مقروء',
 }

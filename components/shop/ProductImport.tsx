@@ -87,8 +87,18 @@ export function ProductImport({ shopName, products }: { shopName: string; produc
       {parsed && (
         <div className="neu-inset flex flex-col gap-3 rounded-2xl p-3 text-sm">
           <p className="font-medium">
-            {fileName} · {t('{n} produit(s) prêt(s) à importer', { n: parsed.items.length })}
+            {fileName} ·{' '}
+            {parsed.items.length > 0
+              ? t('{n} produit(s) prêt(s) à importer', { n: parsed.items.length })
+              : t('aucun produit lisible')}
           </p>
+          {parsed.items.length === 0 && (
+            <ul role="alert" className="flex flex-col gap-0.5 text-red-700 dark:text-red-300">
+              {parsed.errors.slice(0, 5).map((e, i) => (
+                <li key={i}>{t(e.reason)}</li>
+              ))}
+            </ul>
+          )}
           {parsed.items.length > 0 && (
             <ul className="flex flex-col gap-1">
               {parsed.items.slice(0, 5).map((it) => (
@@ -100,7 +110,7 @@ export function ProductImport({ shopName, products }: { shopName: string; produc
               {parsed.items.length > 5 && <li className="text-zinc-500">{t('et {n} autre(s)…', { n: parsed.items.length - 5 })}</li>}
             </ul>
           )}
-          {parsed.errors.length > 0 && (
+          {parsed.items.length > 0 && parsed.errors.length > 0 && (
             <details>
               <summary className="cursor-pointer text-amber-800 dark:text-amber-300">
                 {t('{n} ligne(s) ignorée(s)', { n: parsed.errors.length })}
