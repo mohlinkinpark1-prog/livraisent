@@ -8,6 +8,7 @@ import { CounterOffers } from '@/components/orders/CounterOffers'
 import { LiveOrderTracking } from '@/components/orders/LiveOrderTracking'
 import { PersonCard } from '@/components/profile/PersonCard'
 import { RateOrderForm } from '@/components/ratings/RateOrderForm'
+import { RECEIPTS_BUCKET } from '@/lib/errand/purchase'
 import { formatDzd } from '@/lib/money'
 import { getPendingCounterOffers } from '@/lib/queries/counter-offers'
 import { getOrderDetail } from '@/lib/queries/orders'
@@ -36,6 +37,10 @@ async function OrderContent({ params }: Props) {
     getUserCards(supabase, [order.driver_id, ...counterOffers.map((o) => o.driver_id)]),
     delivered && isCustomer && order.driver_id ? getMyRating(supabase, order.id, userId) : Promise.resolve(null),
   ])
+  // Photo du ticket de caisse (lien temporaire, espace privé)
+  const receiptUrl = order.receipt_path
+    ? (await supabase.storage.from(RECEIPTS_BUCKET).createSignedUrl(order.receipt_path, 600)).data?.signedUrl ?? null
+    : null
   const showDriver = order.driver_id !== null && ['assigned', 'picked_up', 'delivered'].includes(order.status)
 
   return (
@@ -115,8 +120,14 @@ async function OrderContent({ params }: Props) {
               {order.delivery_address}
               {order.recipient_phone && ` · ${order.recipient_phone}`}
             </dd>
-            <dt className="text-zinc-500">Colis</dt>
+            <dt className="text-zinc-500">{order.purchase_budget_dzd ? 'Achats' : 'Colis'}</dt>
             <dd>{order.item_description}</dd>
+            {order.purchase_budget_dzd != null && (
+              <>
+                <dt className="text-zinc-500">Budget</dt>
+                <dd>jusqu’à {formatDzd(order.purchase_budget_dzd)}</dd>
+              </>
+            )}
           </dl>
         )}
         <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
@@ -130,6 +141,14 @@ async function OrderContent({ params }: Props) {
           ))}
         </ul>
         <dl className="grid grid-cols-[1fr_auto] gap-1 text-sm">
+          {errand && order.purchase_budget_dzd != null && (
+            <>
+              <dt>Achats (ticket)</dt>
+              <dd className="text-right">
+                {order.purchase_amount_dzd != null ? formatDzd(order.purchase_amount_dzd) : 'en attente du ticket'}
+              </dd>
+            </>
+          )}
           {!errand && (
             <>
               <dt>Sous-total</dt>
@@ -141,6 +160,11 @@ async function OrderContent({ params }: Props) {
           <dt className="font-semibold">Total à payer en espèces</dt>
           <dd className="text-right font-semibold">{formatDzd(order.total_dzd)}</dd>
         </dl>
+        {receiptUrl && (
+          <a href={receiptUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-link underline">
+            Voir la photo du ticket de caisse
+          </a>
+        )}
         {!errand && <p className="text-sm text-zinc-600 dark:text-zinc-400">Adresse : {order.delivery_address}</p>}
         {order.notes && <p className="text-sm text-zinc-600 dark:text-zinc-400">Note : {order.notes}</p>}
       </section>

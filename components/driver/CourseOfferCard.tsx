@@ -73,7 +73,15 @@ export function CourseOfferCard({
           {offer.kind === 'errand' && offer.item_description && (
             <>
               <br />
-              <span>Colis : {offer.item_description}</span>
+              <span>{offer.purchase_budget_dzd ? 'Achats' : 'Colis'} : {offer.item_description}</span>
+              {offer.purchase_budget_dzd ? (
+                <>
+                  <br />
+                  <span className="font-medium text-accent">
+                    Achats à avancer : jusqu’à {formatDzd(offer.purchase_budget_dzd)}, remboursés à la livraison (photo du ticket demandée)
+                  </span>
+                </>
+              ) : null}
             </>
           )}
         </li>

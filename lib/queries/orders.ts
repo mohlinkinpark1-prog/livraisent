@@ -12,6 +12,9 @@ export type OrderDetail = {
   pickup_phone: string | null
   recipient_phone: string | null
   item_description: string | null
+  purchase_budget_dzd?: number | null
+  purchase_amount_dzd?: number | null
+  receipt_path?: string | null
   driver_id: string | null
   status: OrderStatus
   subtotal_dzd: number
@@ -33,7 +36,7 @@ export type OrderItem = {
 }
 
 const ORDER_COLUMNS =
-  'id, customer_id, shop_id, kind, pickup_address, pickup_lat, pickup_lng, pickup_phone, recipient_phone, item_description, driver_id, status, subtotal_dzd, delivery_fee_dzd, total_dzd, delivery_address, delivery_lat, delivery_lng, notes, cancel_reason, created_at'
+  'id, customer_id, shop_id, kind, pickup_address, pickup_lat, pickup_lng, pickup_phone, recipient_phone, item_description, purchase_budget_dzd, purchase_amount_dzd, receipt_path, driver_id, status, subtotal_dzd, delivery_fee_dzd, total_dzd, delivery_address, delivery_lat, delivery_lng, notes, cancel_reason, created_at'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const FINAL: OrderStatus[] = ['delivered', 'failed', 'cancelled']
 

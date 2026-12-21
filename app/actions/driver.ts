@@ -72,6 +72,19 @@ export async function markPickedUp(orderId: string): Promise<Result> {
   return {}
 }
 
+/** Livraison libre avec achats : le livreur saisit le montant du ticket (photo déjà déposée). */
+export async function recordPurchase(orderId: string, amountDzd: number): Promise<Result> {
+  if (!courseId.safeParse(orderId).success) return { error: 'Course introuvable' }
+  if (!Number.isInteger(amountDzd) || amountDzd < 1) return { error: 'Montant des achats invalide' }
+  const { supabase, userId } = await currentUser()
+  if (!userId) return { error: 'Connectez-vous' }
+  const { error } = await supabase.rpc('record_errand_purchase', { p_order_id: orderId, p_amount_dzd: amountDzd })
+  if (error) return { error: error.code === BUSINESS_ERROR ? error.message : 'Action impossible pour le moment, réessayez' }
+  revalidatePath(`/livreur/course/${orderId}`)
+  revalidatePath(`/orders/${orderId}`)
+  return {}
+}
+
 export type DeliveryResult = { ok: true } | { ok: false; error: string; remaining?: number }
 
 const deliverySchema = z.object({

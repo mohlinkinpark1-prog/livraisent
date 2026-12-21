@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { confirmDelivery, markPickedUp } from "@/app/actions/driver";
+import { PurchaseForm } from "@/components/errand/PurchaseForm";
 import { MapView } from "@/components/map/MapView";
 import { PersonCard } from "@/components/profile/PersonCard";
 import { RateOrderForm } from "@/components/ratings/RateOrderForm";
@@ -27,6 +28,7 @@ import {
   profileForVehicle,
   type RouteResult,
 } from "@/lib/geo/route";
+import { needsPurchase } from "@/lib/errand/purchase";
 import { formatDzd } from "@/lib/money";
 import type { Course } from "@/lib/queries/courses";
 import type { MyRating, UserCard } from "@/lib/queries/user-cards";
@@ -242,7 +244,7 @@ export function DriverCourse({
             <p className="text-zinc-600 dark:text-zinc-400">
               {course.pickup?.address}
             </p>
-            {errand && course.item_description && (
+            {errand && course.item_description && !course.purchase_budget_dzd && (
               <p>À récupérer : {course.item_description}</p>
             )}
             {course.pickup?.phone && (
@@ -296,13 +298,35 @@ export function DriverCourse({
             </dd>
           </>
         )}
+        {course.purchase_amount_dzd != null && (
+          <>
+            <dt>Dont achats avancés (ticket)</dt>
+            <dd className="text-right tabular-nums">
+              {formatDzd(course.purchase_amount_dzd)}
+            </dd>
+          </>
+        )}
+        {needsPurchase(course) && (
+          <>
+            <dt>Achats (à rembourser par le client)</dt>
+            <dd className="text-right tabular-nums">
+              jusqu’à {formatDzd(course.purchase_budget_dzd ?? 0)}
+            </dd>
+          </>
+        )}
         <dt>Votre part (livraison)</dt>
         <dd className="text-right font-semibold tabular-nums text-link">
-          {formatDzd(course.driver_amount_dzd)}
+          {formatDzd(course.driver_amount_dzd - (course.purchase_amount_dzd ?? 0))}
         </dd>
       </dl>
 
-      {course.status === "assigned" ? (
+      {course.status === "assigned" && needsPurchase(course) ? (
+        <PurchaseForm
+          orderId={course.id}
+          budgetDzd={course.purchase_budget_dzd ?? 0}
+          list={course.item_description}
+        />
+      ) : course.status === "assigned" ? (
         <PickupButton orderId={course.id} onDone={() => router.refresh()} />
       ) : (
         <DeliveryForm
