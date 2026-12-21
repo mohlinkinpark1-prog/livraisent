@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import { Suspense } from 'react'
 import { CartLineRow } from '@/components/cart/CartLineRow'
 import { useCart } from '@/hooks/useCart'
-import { cartTotal, saveCart, setQuantity } from '@/lib/cart'
+import { cartGroups, cartTotal, saveCart, setQuantity } from '@/lib/cart'
 import { formatDzd } from '@/lib/money'
 import { useT } from '@/components/i18n/LocaleProvider'
 
@@ -38,19 +38,32 @@ export default function CartPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
-      <Link href={`/shops/${cart.shopId}`} className="text-sm text-link underline">
-        {t('← Retour à {shop}', { shop: cart.shopName })}
+      <Link href="/" className="text-sm text-link underline">
+        {t('← Toutes les boutiques')}
       </Link>
-      <h1 className="text-3xl font-bold">{t('Panier')} · {cart.shopName}</h1>
+      <h1 className="text-3xl font-bold">{t('Panier')}</h1>
       <Suspense fallback={null}>
         <MissingNotice />
       </Suspense>
 
-      <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
-        {cart.lines.map((line) => (
-          <CartLineRow key={line.productId} line={line} onQuantity={(q) => saveCart(setQuantity(cart, line.productId, q))} />
-        ))}
-      </ul>
+      {cartGroups(cart).map((g) => (
+        <section key={g.shopId} className="flex flex-col gap-1">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 className="font-semibold">{g.shopName}</h2>
+            <Link href={`/shops/${g.shopId}`} className="text-sm text-link underline">
+              {t('Ajouter des produits')}
+            </Link>
+          </div>
+          <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+            {g.lines.map((line) => (
+              <CartLineRow key={line.productId} line={line} onQuantity={(q) => saveCart(setQuantity(cart, line.productId, q))} />
+            ))}
+          </ul>
+        </section>
+      ))}
+      {cartGroups(cart).length > 1 && (
+        <p className="text-sm text-zinc-500">{t('Une commande et une livraison par boutique, envoyées en une fois.')}</p>
+      )}
 
       <div className="flex items-center justify-between border-t border-zinc-200 pt-4 text-lg dark:border-zinc-800">
         <span>{t('Sous-total')}</span>

@@ -26,5 +26,5 @@ export function buildReorderCart(
     if (existing) existing.quantity = Math.min(99, existing.quantity + item.quantity)
     else lines.push({ productId: p.id, shopId: shop.id, name: p.name, priceDzd: effectivePrice(p), quantity: Math.min(99, item.quantity) })
   }
-  return { cart: lines.length > 0 ? { shopId: shop.id, shopName: shop.name, lines } : null, missing }
+  return { cart: lines.length > 0 ? { shops: { [shop.id]: shop.name }, lines } : null, missing }
 }

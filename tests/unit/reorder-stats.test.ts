@@ -19,7 +19,7 @@ describe('recommander', () => {
         { id: 'p2', name: 'Lait', price_dzd: 120, is_available: false },
       ],
     )
-    expect(cart).toEqual({ shopId: 's1', shopName: 'Épicerie', lines: [{ productId: 'p1', shopId: 's1', name: 'Pain', priceDzd: 30, quantity: 2 }] })
+    expect(cart).toEqual({ shops: { s1: 'Épicerie' }, lines: [{ productId: 'p1', shopId: 's1', name: 'Pain', priceDzd: 30, quantity: 2 }] })
     expect(missing).toEqual(['Lait', 'Ancien produit'])
   })
 

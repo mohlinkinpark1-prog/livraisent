@@ -15,12 +15,12 @@ describe('AddToCartButton', () => {
     expect(loadCart()?.lines).toEqual([{ productId: 'p2', shopId: 's2', name: 'Lait', priceDzd: 120, quantity: 1 }])
   })
 
-  it('prévient quand le panier d’une autre boutique est vidé', async () => {
-    saveCart({ shopId: 's1', shopName: 'Boulangerie', lines: [{ productId: 'p1', shopId: 's1', name: 'Pain', priceDzd: 20, quantity: 1 }] })
+  it('ajoute à un panier d’une autre boutique sans le vider', async () => {
+    saveCart({ shops: { s1: 'Boulangerie' }, lines: [{ productId: 'p1', shopId: 's1', name: 'Pain', priceDzd: 20, quantity: 1 }] })
     render(<AddToCartButton product={product} shopName="Épicerie" />)
     await userEvent.click(screen.getByRole('button', { name: /Ajouter/ }))
-    expect(screen.getByRole('status')).toHaveTextContent('Panier vidé : un seul magasin par commande')
-    expect(loadCart()?.shopId).toBe('s2')
+    expect(screen.getByRole('status')).toHaveTextContent('Ajouté au panier')
+    expect(loadCart()?.shops).toEqual({ s1: 'Boulangerie', s2: 'Épicerie' })
   })
 
   it('est désactivé si la boutique est fermée', () => {

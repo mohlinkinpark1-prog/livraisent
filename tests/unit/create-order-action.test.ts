@@ -12,7 +12,7 @@ vi.mock('@/lib/supabase/server', () => ({
   }),
 }))
 
-const { createOrder } = await import('@/lib/orders/create-order')
+const { createOrder, createOrders } = await import('@/lib/orders/create-order')
 
 const valid = {
   shopId: '00000000-0000-4000-8000-0000000002a1',
@@ -69,5 +69,39 @@ describe('createOrder', () => {
     await expect(createOrder(valid)).resolves.toEqual({ error: 'Produit indisponible : Pain' })
     rpc.mockResolvedValueOnce({ data: null, error: { code: '23505', message: 'duplicate key value violates…' } })
     await expect(createOrder(valid)).resolves.toEqual({ error: 'La commande n’a pas pu être créée, réessayez' })
+  })
+})
+
+describe('createOrders (panier multi-boutiques)', () => {
+  beforeEach(() => {
+    claims = { sub: 'u1' }
+    rpc.mockReset()
+  })
+
+  it('une commande par boutique ; un refus n’empêche pas les autres', async () => {
+    rpc
+      .mockResolvedValueOnce({ data: { id: 'o1' }, error: null })
+      .mockResolvedValueOnce({ data: null, error: { code: 'P0001', message: 'Boutique fermée à cette heure' } })
+    const other = '00000000-0000-4000-8000-0000000002a2'
+    const res = await createOrders(
+      [
+        { shopId: valid.shopId, items: valid.items },
+        { shopId: other, items: valid.items },
+      ],
+      { address: valid.address, lat: valid.lat, lng: valid.lng, deliveryFeeDzd: 300 },
+    )
+    expect(res).toEqual({
+      created: [{ shopId: valid.shopId, orderId: 'o1' }],
+      failed: [{ shopId: other, error: 'Boutique fermée à cette heure' }],
+    })
+    expect(rpc).toHaveBeenCalledTimes(2)
+  })
+
+  it('refuse plus de trois boutiques ou une boutique en double', async () => {
+    const g = { shopId: valid.shopId, items: valid.items }
+    const common = { address: valid.address, lat: valid.lat, lng: valid.lng }
+    expect(await createOrders([g, g], common)).toEqual({ error: 'Commande invalide' })
+    expect(await createOrders([g, g, g, g], common)).toEqual({ error: 'Trois boutiques maximum par commande groupée' })
+    expect(rpc).not.toHaveBeenCalled()
   })
 })

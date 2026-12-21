@@ -1,31 +1,54 @@
 export type CartLine = { productId: string; shopId: string; name: string; priceDzd: number; quantity: number }
-export type Cart = { shopId: string; shopName: string; lines: CartLine[] }
+/** Panier multi-boutiques : les lignes de chaque boutique deviendront une commande à part. */
+export type Cart = { shops: Record<string, string>; lines: CartLine[] }
+export type CartGroup = { shopId: string; shopName: string; lines: CartLine[]; subtotalDzd: number }
 
 const STORAGE_KEY = 'livraisent.cart'
 const MAX_QUANTITY = 99
+/** Au-delà, la commande devient difficile à suivre (une livraison par boutique). */
+export const MAX_SHOPS = 3
 
 function clampQuantity(q: number): number {
   return Math.min(MAX_QUANTITY, Math.max(0, Math.floor(q)))
 }
 
 /**
- * Ajoute une ligne. Un panier ne contient qu'une boutique : un produit d'une
- * autre boutique remplace le panier (replaced = true, l'UI prévient le client).
+ * Ajoute une ligne. Le panier peut mélanger jusqu'à MAX_SHOPS boutiques ;
+ * au-delà, le panier n'est pas modifié et tooManyShops = true.
  */
-export function addToCart(cart: Cart | null, line: CartLine, shopName: string): { cart: Cart; replaced: boolean } {
-  if (!cart || cart.shopId !== line.shopId) {
-    return {
-      cart: { shopId: line.shopId, shopName, lines: [{ ...line, quantity: clampQuantity(line.quantity) || 1 }] },
-      replaced: Boolean(cart && cart.lines.length > 0),
-    }
-  }
-  const existing = cart.lines.find((l) => l.productId === line.productId)
+export function addToCart(cart: Cart | null, line: CartLine, shopName: string): { cart: Cart; tooManyShops: boolean } {
+  const base: Cart = cart ?? { shops: {}, lines: [] }
+  const shopIds = new Set(base.lines.map((l) => l.shopId))
+  if (!shopIds.has(line.shopId) && shopIds.size >= MAX_SHOPS) return { cart: base, tooManyShops: true }
+  const shops = { ...base.shops, [line.shopId]: shopName }
+  const existing = base.lines.find((l) => l.productId === line.productId)
   const lines = existing
-    ? cart.lines.map((l) =>
-        l.productId === line.productId ? { ...l, quantity: clampQuantity(l.quantity + line.quantity) } : l,
-      )
-    : [...cart.lines, { ...line, quantity: clampQuantity(line.quantity) || 1 }]
-  return { cart: { ...cart, lines }, replaced: false }
+    ? base.lines.map((l) => (l.productId === line.productId ? { ...l, quantity: clampQuantity(l.quantity + line.quantity) } : l))
+    : [...base.lines, { ...line, quantity: clampQuantity(line.quantity) || 1 }]
+  return { cart: { shops, lines }, tooManyShops: false }
+}
+
+/** Lignes regroupées par boutique, dans l'ordre d'ajout. */
+export function cartGroups(cart: Cart | null): CartGroup[] {
+  if (!cart) return []
+  const groups: CartGroup[] = []
+  for (const l of cart.lines) {
+    let g = groups.find((x) => x.shopId === l.shopId)
+    if (!g) {
+      g = { shopId: l.shopId, shopName: cart.shops[l.shopId] ?? '', lines: [], subtotalDzd: 0 }
+      groups.push(g)
+    }
+    g.lines.push(l)
+    g.subtotalDzd += l.priceDzd * l.quantity
+  }
+  return groups
+}
+
+/** Retire les lignes d'une boutique (commande passée). */
+export function removeShop(cart: Cart, shopId: string): Cart {
+  const shops = { ...cart.shops }
+  delete shops[shopId]
+  return { shops, lines: cart.lines.filter((l) => l.shopId !== shopId) }
 }
 
 /** Change la quantité d'une ligne ; 0 la retire. */
@@ -60,9 +83,17 @@ function isCart(v: unknown): v is Cart {
   const c = v as Cart
   return (
     typeof c === 'object' && c !== null &&
-    typeof c.shopId === 'string' && typeof c.shopName === 'string' &&
+    typeof c.shops === 'object' && c.shops !== null &&
     Array.isArray(c.lines) && c.lines.every(isCartLine)
   )
+}
+
+/** Ancien format (une seule boutique) : { shopId, shopName, lines }. */
+function fromLegacy(v: unknown): Cart | null {
+  const c = v as { shopId?: unknown; shopName?: unknown; lines?: unknown }
+  if (typeof c !== 'object' || c === null || typeof c.shopId !== 'string' || typeof c.shopName !== 'string') return null
+  if (!Array.isArray(c.lines) || !c.lines.every(isCartLine)) return null
+  return { shops: { [c.shopId]: c.shopName }, lines: c.lines }
 }
 
 export function loadCart(): Cart | null {
@@ -71,7 +102,7 @@ export function loadCart(): Cart | null {
     const raw = window.localStorage.getItem(STORAGE_KEY)
     if (!raw) return null
     const parsed: unknown = JSON.parse(raw)
-    return isCart(parsed) ? parsed : null
+    return isCart(parsed) ? parsed : fromLegacy(parsed)
   } catch {
     return null
   }
