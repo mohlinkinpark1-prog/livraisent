@@ -51,3 +51,7 @@ insert into order_messages (order_id, sender_id, body, created_at) values
  ('22222222-0000-4000-8000-000000000001','00000000-0000-4000-8000-00000000c001','Merci, je descends',now()-interval '4 minutes');
 insert into ratings (order_id, rater_id, ratee_id, rater_role, stars, comment) values ('22222222-0000-4000-8000-000000000003','00000000-0000-4000-8000-00000000c001','00000000-0000-4000-8000-00000000d001','client',5,'Très rapide');
 insert into reports (reporter_id, order_id, category, message) values ('00000000-0000-4000-8000-00000000c001','22222222-0000-4000-8000-000000000003','autre','Le chargeur ne charge pas en rapide');
+-- types de boutiques (pastilles de l'accueil)
+update shops set category = 'epicerie' where name = 'Supérette El Baraka';
+update shops set category = 'boulangerie' where name = 'Boulangerie Ennour';
+update shops set category = 'telephonie' where name = 'Phone Store Blida';
