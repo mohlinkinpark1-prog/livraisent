@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   description: "Wassalli (وصّلي) : livraison locale depuis les boutiques de votre quartier",
 };
 
-export const viewport: Viewport = { themeColor: "#1b2a4a" };
+export const viewport: Viewport = { themeColor: "#e4e9f0" };
 
 /** Langue lue dans le cookie : donnée aux composants client et serveur. */
 async function LocaleRoot({ children }: { children: React.ReactNode }) {

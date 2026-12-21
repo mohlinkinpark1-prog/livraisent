@@ -6,7 +6,7 @@ import { createReport } from '@/app/actions/reports'
 import { useT } from '@/components/i18n/LocaleProvider'
 import { REPORT_CATEGORIES, REPORT_LABELS, type ReportCategory } from '@/lib/reports/categories'
 
-const field = 'rounded-xl border bg-white px-3 py-2.5 text-base dark:bg-zinc-900'
+const field = 'rounded-xl border bg-surface px-3 py-2.5 text-base'
 
 /** « Signaler un problème » : envoyé à l'équipe Wassalli (page admin). */
 export function ReportForm({ orderId = null }: { orderId?: string | null }) {

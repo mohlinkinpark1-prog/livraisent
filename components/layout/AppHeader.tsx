@@ -25,12 +25,13 @@ async function getViewer(): Promise<Viewer> {
   return { role: profile.role, name: profile.full_name }
 }
 
-/** Logo Wassalli « La Casbah » : porte en arc bleu nuit, flèche terre cuite qui part livrer. */
+/** Logo Wassalli « Épingle vitesse » : repère de carte orange validé, filant vers la gauche. */
 export function LogoMark({ className = 'h-8 w-8' }: { className?: string }) {
   return (
     <svg viewBox="0 0 72 72" className={className} aria-hidden="true">
-      <path d="M10 64 V32 A26 26 0 0 1 62 32 V64 Z" fill="#1B2A4A" />
-      <path d="M24 46 H48 M40 37 L49 46 L40 55" fill="none" stroke="#E2603B" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M4 26 H18 M2 38 H16 M8 50 H20" fill="none" stroke="#FF5A1F" strokeWidth="5" strokeLinecap="round" opacity="0.75" />
+      <path d="M46 4c-13.3 0-24 10.3-24 23.2C22 43.5 46 68 46 68s24-24.5 24-40.8C70 14.3 59.3 4 46 4z" fill="#FF5A1F" />
+      <path d="M36 28l7.5 7.5L57 22" fill="none" stroke="#fff" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -41,7 +42,7 @@ export function Logo({ label }: { label?: string | null }) {
     <span className="flex shrink-0 items-center gap-2">
       <LogoMark />
       <span className="flex flex-col leading-none">
-        <span className="font-display text-lg font-extrabold tracking-tight whitespace-nowrap text-brand dark:text-white">
+        <span className="font-display text-lg font-extrabold italic tracking-tight whitespace-nowrap text-brand dark:text-white">
           Wassalli <span className="hidden text-sm font-bold sm:inline" lang="ar">وصّلي</span>
         </span>
         {label && <span className="mt-0.5 text-[11px] font-medium text-zinc-500">{label}</span>}

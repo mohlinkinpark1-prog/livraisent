@@ -11,7 +11,7 @@ import { useT } from '@/components/i18n/LocaleProvider'
 export type AddressValue = { address: string; lat: number; lng: number }
 
 const input =
-  'w-full border bg-white px-4 py-2 text-base dark:bg-zinc-900'
+  'w-full border bg-surface px-4 py-2 text-base'
 
 function pointLabel(p: LatLng): string {
   return `Point choisi sur la carte (${p.lat.toFixed(5)}, ${p.lng.toFixed(5)})`

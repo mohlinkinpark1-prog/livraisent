@@ -33,7 +33,7 @@ export function ShopCard({ shop, t = translator('fr'), now }: { shop: Shop; t?: 
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(255,255,255,.45),transparent_55%)]" />
         <span
           aria-hidden
-          className="absolute -bottom-6 start-5 grid h-14 w-14 place-items-center rounded-2xl bg-white font-display text-2xl font-bold text-zinc-900 shadow-lg ring-4 ring-white dark:bg-zinc-900 dark:text-white dark:ring-zinc-900"
+          className="absolute -bottom-6 start-5 grid h-14 w-14 place-items-center rounded-2xl bg-surface font-display text-2xl font-bold text-zinc-900 shadow-soft ring-4 ring-surface dark:text-white"
         >
           {shop.name.trim()[0]?.toUpperCase() ?? '?'}
         </span>

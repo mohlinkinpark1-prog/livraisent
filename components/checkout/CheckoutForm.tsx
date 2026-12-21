@@ -120,7 +120,7 @@ export function CheckoutForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
             onChange={(e) => setNotes(e.target.value)}
             maxLength={500}
             rows={2}
-            className="border bg-white px-4 py-3 text-base dark:bg-zinc-900"
+            className="border bg-surface px-4 py-3 text-base"
           />
         </label>
       </section>
@@ -138,7 +138,7 @@ export function CheckoutForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
             value={feeInput}
             onChange={(e) => setFeeInput(e.target.value)}
             aria-invalid={!feeValid}
-            className="border bg-white px-4 py-3 text-base tabular-nums dark:bg-zinc-900"
+            className="border bg-surface px-4 py-3 text-base tabular-nums"
           />
         </label>
         <p className="text-sm text-zinc-500">

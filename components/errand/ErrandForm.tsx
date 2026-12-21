@@ -9,7 +9,7 @@ import { createErrand } from '@/lib/orders/create-errand'
 import type { DeliveryFeeRange } from '@/lib/queries/settings'
 import { useT } from '@/components/i18n/LocaleProvider'
 
-const fieldClass = 'border bg-white px-4 py-3 text-base dark:bg-zinc-900'
+const fieldClass = 'border bg-surface px-4 py-3 text-base'
 
 /** Livraison libre : un colis d'une adresse à une autre, sans boutique. */
 export function ErrandForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
@@ -101,7 +101,7 @@ export function ErrandForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
               aria-checked={withPurchase === o.value}
               onClick={() => setWithPurchase(o.value)}
               className={`min-h-11 rounded-xl border px-3 text-sm font-semibold transition ${
-                withPurchase === o.value ? 'border-brand bg-brand text-brand-fg' : 'border-black/10 bg-white dark:border-white/10 dark:bg-zinc-900'
+                withPurchase === o.value ? 'border-brand bg-brand text-brand-fg' : 'border-transparent bg-surface shadow-soft'
               }`}
             >
               {t(o.label)}
@@ -189,7 +189,7 @@ export function ErrandForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
                 if (!whenInput) setWhenInput(toLocalInput(new Date(now + 60 * 60_000)))
               }}
               className={`min-h-11 rounded-xl border px-3 text-sm font-semibold transition ${
-                scheduled === o.value ? 'border-brand bg-brand text-brand-fg' : 'border-black/10 bg-white dark:border-white/10 dark:bg-zinc-900'
+                scheduled === o.value ? 'border-brand bg-brand text-brand-fg' : 'border-transparent bg-surface shadow-soft'
               }`}
             >
               {t(o.label)}

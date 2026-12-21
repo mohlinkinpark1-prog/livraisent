@@ -72,7 +72,7 @@ export function PurchaseForm({ orderId, budgetDzd, list }: { orderId: string; bu
           max={budgetDzd}
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
-          className="border bg-white px-4 py-3 text-base tabular-nums dark:bg-zinc-900"
+          className="border bg-surface px-4 py-3 text-base tabular-nums"
         />
       </label>
       {error && (

@@ -140,7 +140,7 @@ export function OrderChat({ orderId, userId, role, initialMessages }: Props) {
           rows={1}
           maxLength={500}
           placeholder={t('Votre message')}
-          className="min-h-11 flex-1 resize-none rounded-xl border bg-white px-3 py-2.5 text-base dark:bg-zinc-900"
+          className="min-h-11 flex-1 resize-none rounded-xl border bg-surface px-3 py-2.5 text-base"
         />
         <button type="submit" disabled={pending || !draft.trim()} className="btn-primary min-h-11 px-4" aria-label={t('Envoyer')}>
           <SendHorizontal aria-hidden className="h-5 w-5 rtl:-scale-x-100" />
