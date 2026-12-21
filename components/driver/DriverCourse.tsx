@@ -282,6 +282,14 @@ export function DriverCourse({
                 {t("Appeler le destinataire")} ({course.recipient_phone})
               </a>
             )}
+            {!course.recipient_phone && course.customer_phone && (
+              <a
+                href={`tel:${course.customer_phone}`}
+                className="text-link underline"
+              >
+                {t("Appeler le client")} ({course.customer_phone})
+              </a>
+            )}
           </>
         )}
         <a

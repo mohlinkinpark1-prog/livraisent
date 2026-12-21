@@ -26,18 +26,25 @@ export function AddressPicker({
   onChange,
   label = 'Adresse de livraison',
   markerLabel = 'Livraison ici',
+  summaryLabel = 'Livraison :',
+  collapsibleMap = false,
 }: {
   value: AddressValue | null
   onChange: (v: AddressValue) => void
   /** Nom du champ de recherche (lecteurs d'écran). */
   label?: string
   markerLabel?: string
+  /** Libellé devant l'adresse retenue (« Adresse : » pour une boutique). */
+  summaryLabel?: string
+  /** Carte repliée derrière un bouton : formulaire plus court sur mobile. */
+  collapsibleMap?: boolean
 }) {
   const t = useT()
   const geo = useGeolocation()
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<Place[]>([])
   const [searching, setSearching] = useState(false)
+  const [mapOpen, setMapOpen] = useState(!collapsibleMap)
 
   // Recherche avec un délai de 300 ms ; une réponse périmée est ignorée
   useEffect(() => {
@@ -119,12 +126,20 @@ export function AddressPicker({
         </ul>
       )}
 
-      <MapView center={center} markers={markers} onMapClick={pickPoint} className="h-64" />
-      <p className="text-xs text-zinc-500">{t('Touchez la carte pour placer le point de livraison exactement.')}</p>
+      {mapOpen ? (
+        <>
+          <MapView center={center} markers={markers} onMapClick={pickPoint} className={collapsibleMap ? 'h-48' : 'h-64'} />
+          <p className="text-xs text-zinc-500">{t('Touchez la carte pour placer le point de livraison exactement.')}</p>
+        </>
+      ) : (
+        <button type="button" onClick={() => setMapOpen(true)} className="self-start text-sm text-link underline">
+          {t('Préciser sur la carte')}
+        </button>
+      )}
 
       {value && (
         <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm text-link">
-          {t('Livraison :')} {value.address}
+          {t(summaryLabel)} <bdi>{value.address}</bdi>
         </p>
       )}
     </div>

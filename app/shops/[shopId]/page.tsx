@@ -1,5 +1,6 @@
 import { MapPin } from 'lucide-react'
 import Link from 'next/link'
+import { io } from 'next/cache'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import { AddToCartButton } from '@/components/cart/AddToCartButton'
@@ -18,6 +19,7 @@ async function ShopContent({ params }: Props) {
   const result = await getShopWithProducts(shopId)
   if (!result) notFound()
   const { shop, products } = result
+  await io()
   const now = new Date()
   const canOrder = shop.is_open && withinHours(shop.opening_hours, now)
   const later = shop.is_open && !canOrder ? openingLabel(shop.opening_hours, now, t) : null
@@ -35,7 +37,7 @@ async function ShopContent({ params }: Props) {
           </span>
         </div>
         <div className="flex flex-col gap-1.5 p-4 pt-11">
-          <h1 className="text-3xl font-bold capitalize">{shop.name}</h1>
+          <h1 className="text-3xl font-bold first-letter:uppercase"><bdi>{shop.name}</bdi></h1>
           <p className="flex items-center gap-1 text-sm text-zinc-500">
             <MapPin aria-hidden className="h-4 w-4" />
             {shop.address}

@@ -9,6 +9,7 @@ import { canTransition } from '@/lib/orders/state-machine'
 import type { ShopOrder } from '@/lib/queries/shop-orders'
 import { errorBox, inputClass, primaryButton, secondaryButton } from './boutique-ui'
 import { useT } from '@/components/i18n/LocaleProvider'
+import { FR_DATE_LOCALE } from '@/lib/i18n/core'
 
 const REASONS = ['Produit en rupture', 'Boutique sur le point de fermer', 'Adresse trop loin']
 
@@ -31,7 +32,7 @@ export function ShopOrderCard({ order }: { order: ShopOrder }) {
 
   // Une commande prête déjà prise par un livreur ne peut plus être annulée par la boutique
   const canCancel = canTransition(order.status, 'cancelled', 'boutique')
-  const time = new Date(order.created_at).toLocaleTimeString('fr-DZ', {
+  const time = new Date(order.created_at).toLocaleTimeString(FR_DATE_LOCALE, {
     hour: '2-digit',
     minute: '2-digit',
     timeZone: 'Africa/Algiers',

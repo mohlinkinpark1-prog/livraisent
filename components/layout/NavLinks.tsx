@@ -117,7 +117,7 @@ export function BottomTabs({ links }: { links: NavLink[] }) {
               <Icon aria-hidden className="h-5 w-5" strokeWidth={on ? 2.4 : 2} />
               {l.href === '/cart' && <Badge count={count} />}
             </span>
-            {t(l.label)}
+            {t(l.short ?? l.label)}
           </Link>
         )
       })}

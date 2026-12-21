@@ -57,7 +57,7 @@ async function OrderContent({ params }: Props) {
     <>
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-3xl font-bold">{errand ? t('Livraison libre') : shopName ? t('Commande chez {shop}', { shop: shopName }) : t('Commande')}</h1>
+          <h1 className="text-3xl font-bold">{errand ? t('Livraison libre') : shopName ? <WithName text={t('Commande chez {shop}', { shop: '\u0000' })} name={shopName} /> : t('Commande')}</h1>
           <p className="text-sm text-zinc-500">
             {t('Passée le')}{' '}
             {new Date(order.created_at).toLocaleString(dateLocale(locale), {
@@ -157,7 +157,7 @@ async function OrderContent({ params }: Props) {
           {items.map((item) => (
             <li key={item.id} className="flex justify-between py-2 text-sm">
               <span>
-                {item.quantity} × {item.product_name}
+                {item.quantity} × <bdi>{item.product_name}</bdi>
               </span>
               <span>{formatDzd(item.line_total_dzd)}</span>
             </li>
@@ -206,5 +206,17 @@ export default async function OrderPage({ params }: Props) {
         <OrderContent params={params} />
       </Suspense>
     </main>
+  )
+}
+
+/** Phrase traduite avec un nom isolé dans <bdi> : un nom latin ne casse pas la phrase arabe. */
+function WithName({ text, name }: { text: string; name: string }) {
+  const [before, after = ''] = text.split('\u0000')
+  return (
+    <>
+      {before}
+      <bdi>{name}</bdi>
+      {after}
+    </>
   )
 }

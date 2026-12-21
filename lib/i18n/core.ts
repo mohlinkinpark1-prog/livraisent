@@ -33,6 +33,9 @@ export function translator(locale: Locale): T {
 }
 
 /** Format des dates : français ou arabe (chiffres latins, comme en Algérie). */
+/** Dates et heures : chiffres latins et horloge 24 h (fr-DZ seul donne « 7:22 PM »). */
+export const FR_DATE_LOCALE = 'fr-DZ-u-hc-h23'
+
 export function dateLocale(locale: Locale): string {
-  return locale === 'ar' ? 'ar-DZ-u-nu-latn' : 'fr-DZ'
+  return locale === 'ar' ? 'ar-DZ-u-nu-latn-hc-h23' : FR_DATE_LOCALE
 }

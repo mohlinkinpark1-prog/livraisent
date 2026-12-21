@@ -4,6 +4,7 @@ import { requireRole } from '@/lib/auth/require-role'
 import { formatDzd } from '@/lib/money'
 import { getAdminDashboard } from '@/lib/queries/admin'
 import { createServerSupabase } from '@/lib/supabase/server'
+import { FR_DATE_LOCALE } from '@/lib/i18n/core'
 
 export const metadata: Metadata = { title: 'Statistiques · Wassalli' }
 
@@ -23,7 +24,7 @@ async function Dashboard() {
   const m = d.month
   const maxDay = Math.max(1, ...d.days.map((x) => x.created))
   const maxHour = Math.max(1, ...d.byHour)
-  const day = (iso: string) => new Date(iso).toLocaleDateString('fr-DZ', { weekday: 'short', day: 'numeric', timeZone: 'Africa/Algiers' })
+  const day = (iso: string) => new Date(iso).toLocaleDateString(FR_DATE_LOCALE, { weekday: 'short', day: 'numeric', timeZone: 'Africa/Algiers' })
   const pct = (x: number) => `${Math.round(x * 100)} %`
 
   return (

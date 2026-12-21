@@ -46,9 +46,9 @@ export function ProductAdminRow({ product }: { product: MyProduct }) {
           {product.description && <span className="text-sm text-zinc-500">{product.description}</span>}
           {promoActive(product) ? (
             <span className="flex flex-wrap items-baseline gap-x-2">
-              <span className="font-semibold text-red-600 dark:text-red-400">{formatDzd(product.promo_price_dzd!)}</span>
+              <span className="font-semibold text-red-700 dark:text-red-400">{formatDzd(product.promo_price_dzd!)}</span>
               <s className="text-sm text-zinc-500">{formatDzd(product.price_dzd)}</s>
-              <span className="text-xs font-bold text-red-600">-{discountPct(product)} %</span>
+              <span className="text-xs font-bold text-red-700">-{discountPct(product)} %</span>
             </span>
           ) : (
             <span className="font-semibold text-link">{formatDzd(product.price_dzd)}</span>

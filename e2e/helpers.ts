@@ -1,0 +1,31 @@
+import type { BrowserContext } from '@playwright/test'
+import { sessionCookie } from './stack/jwt.mjs'
+
+export const USERS = {
+  client: '00000000-0000-4000-8000-00000000c001',
+  boutique: '00000000-0000-4000-8000-00000000b001',
+  /** Boulangerie Ennour : a une commande en attente (ORDERS.pending). */
+  boulangerie: '00000000-0000-4000-8000-00000000b002',
+  livreur: '00000000-0000-4000-8000-00000000d001',
+  admin: '00000000-0000-4000-8000-00000000a001',
+} as const
+
+export const ORDERS = {
+  picked_up: '22222222-0000-4000-8000-000000000001',
+  pending: '22222222-0000-4000-8000-000000000002',
+  delivered: '22222222-0000-4000-8000-000000000003',
+  accepted: '22222222-0000-4000-8000-000000000004',
+} as const
+
+export const SHOP = '11111111-0000-4000-8000-000000000001'
+
+/** Connecte le contexte comme le compte de test donné. */
+export async function loginAs(context: BrowserContext, role: keyof typeof USERS) {
+  await context.addCookies([
+    { name: 'sb-localhost-auth-token', value: sessionCookie(USERS[role]) as string, url: 'http://localhost:3200' },
+  ])
+}
+
+export async function setLanguage(context: BrowserContext, lang: 'fr' | 'ar') {
+  await context.addCookies([{ name: 'lang', value: lang, url: 'http://localhost:3200' }])
+}

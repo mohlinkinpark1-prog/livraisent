@@ -37,7 +37,7 @@ async function BoutiqueHome() {
   return (
     <>
       <header className="flex flex-col gap-3">
-        <h1 className="text-3xl font-bold">{shop.name}</h1>
+        <h1 className="text-3xl font-bold"><bdi>{shop.name}</bdi></h1>
       </header>
       {!shop.is_active && (
         <p role="alert" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-300">
@@ -49,7 +49,7 @@ async function BoutiqueHome() {
       <section className="grid grid-cols-2 gap-3">
         <Link href="/boutique/orders" className="rounded-xl border border-zinc-200 p-4 hover:bg-brand-soft dark:border-zinc-800">
           <p className="text-3xl font-semibold">{pending}</p>
-          <p className="text-sm text-zinc-500">{t(pending > 1 ? 'commandes en attente' : 'commande en attente')}</p>
+          <p className="text-sm text-zinc-500">{t(pending > 1 ? 'commandes à traiter' : 'commande à traiter')}</p>
         </Link>
         <Link href="/boutique/products" className="rounded-xl border border-zinc-200 p-4 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900">
           <p className="text-3xl font-semibold">{onSale}</p>

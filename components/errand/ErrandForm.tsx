@@ -67,7 +67,7 @@ export function ErrandForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
     <div className="flex flex-col gap-4">
       <section className="flex flex-col gap-2">
         <h2 className="font-medium">1. {withPurchase ? t('Où le livreur fait les achats') : t('Où le livreur récupère le colis')}</h2>
-        <AddressPicker value={pickup} onChange={setPickup} label="Adresse de départ" markerLabel="Départ" />
+        <AddressPicker value={pickup} onChange={setPickup} label="Adresse de départ" markerLabel="Départ" summaryLabel="Départ :" collapsibleMap />
         <label className="flex flex-col gap-1 text-sm">
           {t('Téléphone sur place (facultatif)')}
           <input type="tel" inputMode="tel" value={pickupPhone} onChange={(e) => setPickupPhone(e.target.value)} placeholder="0555123456" className={fieldClass} />
@@ -76,7 +76,7 @@ export function ErrandForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
 
       <section className="flex flex-col gap-2">
         <h2 className="font-medium">{t('2. Où le livrer')}</h2>
-        <AddressPicker value={dropoff} onChange={setDropoff} label="Adresse de livraison" markerLabel="Arrivée" />
+        <AddressPicker value={dropoff} onChange={setDropoff} label="Adresse de livraison" markerLabel="Arrivée" collapsibleMap />
         <label className="flex flex-col gap-1 text-sm">
           {t('Téléphone du destinataire (facultatif)')}
           <input type="tel" inputMode="tel" value={recipientPhone} onChange={(e) => setRecipientPhone(e.target.value)} placeholder="0555123456" className={fieldClass} />

@@ -48,7 +48,7 @@ export function ShopCard({ shop, t = translator('fr'), now }: { shop: Shop; t?: 
       </div>
       <div className="flex flex-1 flex-col gap-1.5 p-4 pt-9">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="font-display text-lg font-bold capitalize tracking-tight">{shop.name}</h3>
+          <h3 className="font-display text-lg font-bold tracking-tight first-letter:uppercase"><bdi>{shop.name}</bdi></h3>
           <ArrowUpRight aria-hidden className="h-5 w-5 shrink-0 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-link" />
         </div>
         <p className="flex items-center gap-1 text-sm text-zinc-500">

@@ -2,7 +2,7 @@ import { LogOut } from 'lucide-react'
 import Link from 'next/link'
 import { signOut } from '@/app/(auth)/actions'
 import { LanguageSwitch } from '@/components/i18n/LanguageSwitch'
-import { RoleLive } from '@/components/live/RoleLive'
+import { RoleLiveLazy as RoleLive } from '@/components/live/RoleLiveLazy'
 import { getT } from '@/lib/i18n/server'
 import { homeFor, ROLE_THEME } from '@/lib/auth/roles'
 import { createServerSupabase } from '@/lib/supabase/server'
@@ -75,7 +75,8 @@ export async function AppHeader() {
         data-role={viewer?.role ?? 'visitor'}
       >
         <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4">
-          <Link href={viewer ? homeFor(viewer.role) : '/'} aria-label={t('Accueil Wassalli')}>
+          <Link href={viewer ? homeFor(viewer.role) : '/'}>
+            <span className="sr-only">{t('Accueil')} </span>
             <Logo label={theme.label ? t(theme.label) : null} />
           </Link>
           <NavLinks links={theme.links} />

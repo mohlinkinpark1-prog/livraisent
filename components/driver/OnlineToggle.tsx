@@ -45,7 +45,7 @@ export function OnlineToggle({ driverId, isOnline }: { driverId: string; isOnlin
         disabled={pending}
         onClick={toggle}
         className={`flex min-h-16 items-center justify-between gap-3 rounded-xl px-4 py-3 text-start text-lg font-semibold disabled:opacity-60 ${
-          isOnline ? 'bg-accent text-accent-fg' : 'bg-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200'
+          isOnline ? 'bg-green-700 text-white dark:bg-green-800' : 'bg-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200'
         }`}
       >
         <span>{isOnline ? t('En ligne : vous recevez des courses') : t('Hors ligne')}</span>
