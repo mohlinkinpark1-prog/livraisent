@@ -8,7 +8,7 @@
 import type { ImportRow, ImportTable } from './import'
 import { tableFromRows } from './import'
 
-type ZipEntry = { name: string; method: number; size: number; offset: number }
+export type ZipEntry = { name: string; method: number; size: number; offset: number }
 
 function u16(b: Uint8Array, i: number) {
   return b[i] | (b[i + 1] << 8)
@@ -18,7 +18,7 @@ function u32(b: Uint8Array, i: number) {
 }
 
 /** Répertoire central du zip : nom, méthode et position de chaque fichier. */
-function zipEntries(b: Uint8Array): Map<string, ZipEntry> {
+export function zipEntries(b: Uint8Array): Map<string, ZipEntry> {
   let end = -1
   for (let i = b.length - 22; i >= Math.max(0, b.length - 65_557); i--) {
     if (u32(b, i) === 0x06054b50) {
@@ -41,13 +41,18 @@ function zipEntries(b: Uint8Array): Map<string, ZipEntry> {
   return entries
 }
 
-async function readEntry(b: Uint8Array, e: ZipEntry): Promise<string> {
+/** Contenu brut d'un fichier du zip (stocké ou compressé « deflate »). */
+export async function readZipEntry(b: Uint8Array, e: ZipEntry): Promise<Uint8Array> {
   const start = e.offset + 30 + u16(b, e.offset + 26) + u16(b, e.offset + 28)
   const raw = b.slice(start, start + e.size)
-  if (e.method === 0) return new TextDecoder().decode(raw)
+  if (e.method === 0) return raw
   if (e.method !== 8) throw new Error('zip')
   const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))
-  return new Response(stream).text()
+  return new Uint8Array(await new Response(stream).arrayBuffer())
+}
+
+async function readEntry(b: Uint8Array, e: ZipEntry): Promise<string> {
+  return new TextDecoder().decode(await readZipEntry(b, e))
 }
 
 function unescapeXml(s: string): string {

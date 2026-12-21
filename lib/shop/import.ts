@@ -6,11 +6,13 @@
  * venant d'un autre logiciel, ou la base d'un logiciel de caisse (.db SQLite, lue par
  * `lib/shop/sqlite.ts`). Le tout passe par un « tableau » (en-têtes + lignes) dont les
  * colonnes sont reconnues d'après leur nom (français, anglais, arabe, mots approchants)
- * puis, à défaut, d'après leur contenu. Le commerçant voit les colonnes choisies et peut
+ * puis, à défaut, d'après leur contenu. La reconnaissance du format du fichier est
+ * dans `lib/shop/read-file.ts`. Le commerçant voit les colonnes choisies et peut
  * les changer avant d'importer.
  */
 
-import { readXlsx } from './xlsx'
+import { looksLikeSqlDump, sqlDumpTables } from './sql-dump'
+import { looksLikeXml, xmlTables } from './xml'
 
 export type ImportItem = {
   name: string
@@ -120,21 +122,21 @@ type Rule = { strong: string[]; bonus?: string[]; reject?: string[] }
 
 const RULES: Record<Column, Rule> = {
   name: {
-    strong: ['nom', 'name', 'designation', 'libelle', 'produit', 'product', 'article', 'item', 'title', 'titre', 'intitule', 'اسم', 'منتج', 'سلعة'],
+    strong: ['nom', 'name', 'designation', 'libelle', 'produit', 'product', 'article', 'item', 'title', 'titre', 'intitule', 'nomart', 'libart', 'desart', 'desig', 'lib', 'اسم', 'منتج', 'سلعة'],
     bonus: ['produit', 'product', 'article', 'designation'],
     reject: ['prix', 'price', 'tarif', 'سعر', 'fournisseur', 'supplier', 'categorie', 'category', 'famille', 'client', 'customer', 'marque', 'brand', 'unite', 'unit', 'code', 'reference', 'ref', 'image', 'photo', 'description', 'desc', 'fichier', 'file'],
   },
   price_dzd: {
-    strong: ['prix', 'price', 'tarif', 'pv', 'pu', 'pricedzd', 'prixda', 'prixdzd', 'سعر', 'ثمن'],
-    bonus: ['vente', 'sale', 'selling', 'ttc', 'public', 'detail', 'retail', 'unitaire', 'بيع'],
-    reject: ['code', 'id', 'ref', 'reference', 'numero', 'ean', 'barcode', 'telephone', 'tel', 'phone', 'achat', 'purchase', 'buy', 'cost', 'cout', 'revient', 'gros', 'wholesale', 'valeur', 'value', 'total', 'marge', 'margin', 'remise', 'discount', 'promo', 'ancien', 'old', 'tva', 'tax', 'شراء', 'جملة', 'تكلفة'],
+    strong: ['prix', 'price', 'tarif', 'pv', 'pu', 'px', 'pvte', 'pvente', 'prixvt', 'pvttc', 'puttc', 'pricedzd', 'prixda', 'prixdzd', 'سعر', 'ثمن'],
+    bonus: ['vente', 'vte', 'vt', 'sale', 'selling', 'ttc', 'public', 'detail', 'retail', 'unitaire', 'بيع'],
+    reject: ['ach', 'pa', 'pachat', 'prixach', 'pxach', 'code', 'id', 'ref', 'reference', 'numero', 'ean', 'barcode', 'telephone', 'tel', 'phone', 'achat', 'purchase', 'buy', 'cost', 'cout', 'revient', 'gros', 'wholesale', 'valeur', 'value', 'total', 'marge', 'margin', 'remise', 'discount', 'promo', 'ancien', 'old', 'tva', 'tax', 'شراء', 'جملة', 'تكلفة'],
   },
   description: {
     strong: ['description', 'desc', 'descriptif', 'details', 'وصف'],
     reject: ['prix', 'price', 'سعر'],
   },
   is_available: {
-    strong: ['disponible', 'disponibilite', 'available', 'availability', 'isavailable', 'dispo', 'stock', 'enstock', 'instock', 'quantite', 'qte', 'qty', 'quantity', 'متوفر', 'كمية', 'مخزون'],
+    strong: ['disponible', 'disponibilite', 'available', 'availability', 'isavailable', 'dispo', 'stock', 'stk', 'enstock', 'instock', 'quantite', 'qte', 'qt', 'qty', 'quantity', 'متوفر', 'كمية', 'مخزون'],
     bonus: ['actuel', 'current', 'disponible'],
     reject: ['minimum', 'min', 'alerte', 'alert', 'seuil', 'valeur', 'value', 'mouvement', 'movement', 'maximum', 'max', 'prix', 'price', 'id'],
   },
@@ -147,12 +149,20 @@ const RULES: Record<Column, Rule> = {
 }
 
 /** 0 si l'en-tête ne correspond pas, -1 s'il est exclu (ex. « Prix achat » pour le prix). */
+/**
+ * Le mot de l'en-tête est le mot-clé, ou ce mot-clé tronqué : les vieilles bases
+ * dBase coupent les noms de champ à 10 lettres (« DESIGNATIO », « LIBELL »).
+ */
+function matches(words: string[], keyword: string): boolean {
+  return words.some((w) => w === keyword || (keyword.length >= 6 && w.length >= 5 && keyword.startsWith(w)))
+}
+
 function headerScore(header: string, column: Column): number {
   const words = headerWords(header)
   const rule = RULES[column]
-  if (rule.reject?.some((w) => words.includes(w))) return -1
-  if (!rule.strong.some((w) => words.includes(w))) return 0
-  const bonus = rule.bonus?.filter((w) => words.includes(w)).length ?? 0
+  if (rule.reject?.some((w) => matches(words, w))) return -1
+  if (!rule.strong.some((w) => matches(words, w))) return 0
+  const bonus = rule.bonus?.filter((w) => matches(words, w)).length ?? 0
   return 10 + 2 * bonus - (words.length > 1 ? 1 : 0)
 }
 
@@ -495,7 +505,7 @@ export function decodeText(bytes: Uint8Array): string {
 
 export type ReadResult = { tables: ImportTable[] } | { error: string }
 
-/** Tableaux d'un fichier texte (CSV ou JSON). */
+/** Tableaux d'un fichier texte : JSON, XML, sauvegarde SQL ou CSV. */
 export function tablesFromText(fileName: string, input: string): ReadResult {
   const trimmed = input.replace(/^\ufeff/, '').trimStart()
   if (trimmed === '') return { error: 'Le fichier est vide' }
@@ -503,44 +513,16 @@ export function tablesFromText(fileName: string, input: string): ReadResult {
     const r = jsonTables(input)
     return Array.isArray(r) ? { tables: r } : r
   }
+  if (looksLikeXml(trimmed)) {
+    const tables = xmlTables(trimmed)
+    return tables.length > 0 ? { tables } : { error: 'Aucune liste de produits dans ce fichier' }
+  }
+  if (/\.sql$/i.test(fileName) || looksLikeSqlDump(trimmed.slice(0, 20_000))) {
+    const tables = sqlDumpTables(trimmed)
+    if (tables.length > 0) return { tables }
+    if (/\.sql$/i.test(fileName)) return { error: 'Cette sauvegarde SQL ne contient aucune donnée (seulement la structure)' }
+  }
   return { tables: [csvTable(input)] }
-}
-
-const startsWith = (b: Uint8Array, sig: number[]) => sig.every((x, i) => b[i] === x)
-
-/**
- * Lit n'importe quel fichier accepté. `readSqlite` est passé par l'écran (il charge
- * sql.js dans le navigateur) ; sans lui, une base .db est refusée.
- */
-export async function readImportBytes(
-  fileName: string,
-  bytes: Uint8Array,
-  readSqlite?: (bytes: Uint8Array) => Promise<ImportTable[]>,
-): Promise<ReadResult> {
-  if (bytes.length === 0) return { error: 'Le fichier est vide' }
-  if (startsWith(bytes, [0x53, 0x51, 0x4c, 0x69, 0x74, 0x65, 0x20, 0x66, 0x6f, 0x72, 0x6d, 0x61, 0x74, 0x20, 0x33, 0x00])) {
-    if (!readSqlite) return { error: 'Base de données non prise en charge ici' }
-    try {
-      return { tables: await readSqlite(bytes) }
-    } catch {
-      return { error: 'Base de données illisible (fichier abîmé ou protégé par mot de passe)' }
-    }
-  }
-  if (startsWith(bytes, [0x50, 0x4b, 0x03, 0x04])) {
-    try {
-      const tables = await readXlsx(bytes)
-      return tables ? { tables } : { error: 'Ce fichier compressé n’est pas un classeur Excel : enregistrez-le en .xlsx ou en CSV' }
-    } catch {
-      return { error: 'Classeur Excel illisible : enregistrez-le de nouveau en .xlsx ou en CSV' }
-    }
-  }
-  if (startsWith(bytes, [0xd0, 0xcf, 0x11, 0xe0])) {
-    return { error: 'Ancien format Excel (.xls) : ouvrez-le et enregistrez-le en .xlsx ou en CSV' }
-  }
-  if (bytes.subarray(0, 4096).filter((b) => b === 0).length > 64 && !(bytes[0] === 0xff || bytes[0] === 0xfe)) {
-    return { error: 'Format de fichier inconnu : utilisez un fichier Excel, CSV, JSON ou une base .db' }
-  }
-  return tablesFromText(fileName, decodeText(bytes))
 }
 
 /** La table la plus ressemblante à une liste de produits en premier. */

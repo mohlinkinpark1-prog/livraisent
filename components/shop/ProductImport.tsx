@@ -8,7 +8,6 @@ import {
   detectMapping,
   parseTable,
   rankTables,
-  readImportBytes,
   toCsv,
   toJson,
   type Column,
@@ -17,6 +16,7 @@ import {
   type ImportTable,
   type ParsedImport,
 } from '@/lib/shop/import'
+import { readImportBytes } from '@/lib/shop/read-file'
 import { errorBox } from './boutique-ui'
 
 /** Premier exemple non vide d'une colonne, pour s'y retrouver dans la liste. */
@@ -83,7 +83,7 @@ export function ProductImport({ shopName, products }: { shopName: string; produc
     setReadError(null)
     if (!file) return
     setFileName(file.name)
-    const binary = /\.(xlsx|db|sqlite3?|db3|bak)$/i.test(file.name)
+    const binary = !/\.(csv|txt|tsv|json)$/i.test(file.name)
     if (file.size > (binary ? BINARY_LIMIT : TEXT_LIMIT)) {
       setReadError(binary ? 'Fichier trop lourd (60 Mo maximum)' : 'Fichier trop lourd (5 Mo maximum)')
       return
@@ -91,7 +91,9 @@ export function ProductImport({ shopName, products }: { shopName: string; produc
     setReading(true)
     try {
       const bytes = new Uint8Array(await file.arrayBuffer())
-      const r = await readImportBytes(file.name, bytes, async (b) => (await import('@/lib/shop/sqlite')).readSqliteInBrowser(b))
+      const r = await readImportBytes(file.name, bytes, {
+        sqlite: async (b) => (await import('@/lib/shop/sqlite')).readSqliteInBrowser(b),
+      })
       if ('error' in r) return setReadError(r.error)
       const ranked = rankTables(r.tables)
       if (ranked.length === 0) return setReadError('Le fichier est vide')
@@ -139,7 +141,7 @@ export function ProductImport({ shopName, products }: { shopName: string; produc
         {t('Importer ou sauvegarder mes produits')}
       </h2>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        {t('Fichier accepté : Excel (.xlsx), CSV, JSON, une sauvegarde Wassalli ou la base d’un logiciel de caisse (.db, comme NexusPro). Les colonnes sont reconnues automatiquement et vous voyez l’aperçu avant d’importer. Les produits déjà présents sont reconnus par leur nom : rien n’est créé en double.')}
+        {t('Presque toutes les sauvegardes sont acceptées, même anciennes : Excel (.xls, .xlsx), LibreOffice, CSV, JSON, XML, SQL, Access, dBase, SQLite, et même dans un .zip. Les colonnes sont reconnues automatiquement et vous voyez l’aperçu avant d’importer. Les produits déjà présents sont reconnus par leur nom : rien n’est créé en double.')}
       </p>
 
       <div className="flex flex-wrap gap-2">
