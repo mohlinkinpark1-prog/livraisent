@@ -67,7 +67,7 @@ export function ShopDetailsForm({ shop }: { shop?: MyShop }) {
       </label>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-sm">{t('Adresse de la boutique (les livreurs viennent la chercher ici)')}</legend>
-        <AddressPicker value={address} onChange={setAddress} />
+        <AddressPicker value={address} onChange={setAddress} label="Adresse de la boutique" markerLabel="Votre boutique" summaryLabel="Adresse :" />
       </fieldset>
       {error && (
         <p role="alert" className={errorBox}>

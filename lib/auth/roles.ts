@@ -41,7 +41,8 @@ export function postLoginPath(role: Role, next: string): string {
   return next
 }
 
-export type NavLink = { href: string; label: string }
+/** `short` : libellé de l'onglet du bas sur mobile, quand `label` est trop long. */
+export type NavLink = { href: string; label: string; short?: string }
 
 /** Menu et nom de l'espace ; les couleurs (règle 60-30-10) sont dans app/globals.css. */
 export type RoleTheme = {
@@ -55,22 +56,22 @@ export const ROLE_THEME: Record<Role | 'visitor', RoleTheme> = {
     label: null,
     links: [
       { href: '/', label: 'Boutiques' },
-      { href: '/envoyer', label: 'Envoyer un colis' },
+      { href: '/envoyer', label: 'Envoyer un colis', short: 'Colis' },
     ],
   },
   client: {
     label: null,
     links: [
       { href: '/', label: 'Boutiques' },
-      { href: '/envoyer', label: 'Envoyer un colis' },
-      { href: '/orders', label: 'Mes commandes' },
+      { href: '/envoyer', label: 'Envoyer un colis', short: 'Colis' },
+      { href: '/orders', label: 'Mes commandes', short: 'Commandes' },
       { href: '/cart', label: 'Panier' },
     ],
   },
   boutique: {
     label: 'Espace boutique',
     links: [
-      { href: '/boutique', label: 'Tableau de bord' },
+      { href: '/boutique', label: 'Tableau de bord', short: 'Accueil' },
       { href: '/boutique/orders', label: 'Commandes' },
       { href: '/boutique/products', label: 'Produits' },
       { href: '/boutique/stats', label: 'Stats' },
@@ -90,7 +91,7 @@ export const ROLE_THEME: Record<Role | 'visitor', RoleTheme> = {
   admin: {
     label: 'Administration',
     links: [
-      { href: '/admin', label: 'Tableau de bord' },
+      { href: '/admin', label: 'Tableau de bord', short: 'Accueil' },
       { href: '/admin/stats', label: 'Statistiques' },
     ],
   },

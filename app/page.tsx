@@ -19,9 +19,10 @@ async function Promotions() {
         <h2 className="text-2xl font-bold">{t('Promotions')}</h2>
         <p className="text-zinc-500">{t('Les bonnes affaires des boutiques ouvertes.')}</p>
       </div>
-      <ul className="grid gap-4 sm:grid-cols-2">
+      {/* mobile : défilement horizontal pour ne pas repousser la suite de la page */}
+      <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0">
         {promos.map((p) => (
-          <li key={p.id}>
+          <li key={p.id} className="w-[78%] shrink-0 snap-start sm:w-auto">
             <Link href={`/shops/${p.shop_id}`} className="block h-full">
               <ProductCard
                 product={p}
@@ -76,10 +77,10 @@ export default async function Home() {
   const t = await getT()
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-4 pt-6 pb-10 sm:pt-10">
-      <section className="relative overflow-hidden rounded-[2rem] bg-zinc-950 px-5 py-8 text-white sm:px-10 sm:py-12">
+      <section className="relative overflow-hidden rounded-[2rem] bg-zinc-950 px-5 py-6 text-white sm:px-10 sm:py-12">
         <div aria-hidden className="absolute -top-24 -end-16 h-72 w-72 rounded-full bg-brand opacity-70 blur-3xl" />
         <div aria-hidden className="absolute -bottom-28 start-1/3 h-64 w-64 rounded-full bg-accent opacity-40 blur-3xl" />
-        <div className="relative flex max-w-xl flex-col gap-4">
+        <div className="relative flex max-w-xl flex-col gap-3 sm:gap-4">
           <span className="w-fit rounded-full bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide ring-1 ring-white/15 backdrop-blur">
             {t('Livraison locale en Algérie')}
           </span>
@@ -88,7 +89,7 @@ export default async function Home() {
             <br />
             <span className="bg-gradient-to-r from-orange-300 via-amber-200 to-white bg-clip-text text-transparent">{t('livré chez vous.')}</span>
           </h1>
-          <p className="text-base text-white/70">
+          <p className="text-sm text-white/70 sm:text-base">
             {t('Commandez dans les boutiques près de chez vous, suivez le livreur en direct et payez à la porte.')}
           </p>
           <div className="flex flex-wrap gap-3">
@@ -98,30 +99,28 @@ export default async function Home() {
             <Link href="/envoyer" className="inline-flex min-h-12 items-center rounded-full bg-white px-5 font-semibold text-zinc-950 transition hover:bg-white/90">
               {t('Envoyer un colis')}
             </Link>
-            <Link href="/signup?as=livreur" className="inline-flex min-h-12 items-center rounded-full px-5 font-semibold ring-1 ring-white/25 transition hover:bg-white/10">
+            {/* sur mobile, « Devenir livreur » reste en bas de page : le haut va droit aux boutiques */}
+            <Link href="/signup?as=livreur" className="hidden min-h-12 items-center rounded-full px-5 font-semibold ring-1 ring-white/25 transition hover:bg-white/10 sm:inline-flex">
               {t('Devenir livreur')}
             </Link>
           </div>
         </div>
       </section>
 
-      <ul className="-mt-4 grid gap-3 sm:grid-cols-3">
+      {/* Mobile : trois atouts compacts sur une ligne ; ordinateur : cartes détaillées */}
+      <ul className="-mt-4 grid grid-cols-3 gap-2 sm:gap-3">
         {PERKS.map(({ icon: Icon, title, text }) => (
-          <li key={title} className="card flex items-center gap-4 p-4">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-soft text-link">
+          <li key={title} className="card flex flex-col items-center gap-1.5 p-3 text-center sm:flex-row sm:gap-4 sm:p-4 sm:text-start">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-brand-soft text-link sm:h-11 sm:w-11">
               <Icon aria-hidden className="h-5 w-5" />
             </span>
             <span>
-              <span className="block font-semibold">{t(title)}</span>
-              <span className="block text-sm text-zinc-500">{t(text)}</span>
+              <span className="block text-xs leading-tight font-semibold sm:text-base">{t(title)}</span>
+              <span className="hidden text-sm text-zinc-500 sm:block">{t(text)}</span>
             </span>
           </li>
         ))}
       </ul>
-
-      <Suspense fallback={null}>
-        <Promotions />
-      </Suspense>
 
       <section id="boutiques" className="flex scroll-mt-24 flex-col gap-4">
         <div>
@@ -132,6 +131,10 @@ export default async function Home() {
           <ShopList />
         </Suspense>
       </section>
+
+      <Suspense fallback={null}>
+        <Promotions />
+      </Suspense>
 
       <section className="grid gap-4 sm:grid-cols-2">
         <Link href="/signup?as=boutique" className="card flex items-center gap-4 p-4 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]">
