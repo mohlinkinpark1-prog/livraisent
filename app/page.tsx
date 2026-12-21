@@ -85,12 +85,12 @@ export default async function Home() {
             {t('Livraison locale en Algérie')}
           </span>
           <h1 className="text-3xl leading-[1.1] sm:text-5xl">
-            {t('Votre quartier,')}
+            {t('Courses ou colis,')}
             <br />
-            <span className="bg-gradient-to-r from-orange-300 via-amber-200 to-white bg-clip-text text-transparent">{t('livré chez vous.')}</span>
+            <span className="bg-gradient-to-r from-orange-300 via-amber-200 to-white bg-clip-text text-transparent">{t('livrés en 30 min.')}</span>
           </h1>
           <p className="text-sm text-white/70 sm:text-base">
-            {t('Commandez dans les boutiques près de chez vous, suivez le livreur en direct et payez à la porte.')}
+            {t('Épicerie, pain, téléphone ou colis à déposer : un livreur du quartier s’en charge, et vous payez en espèces à la porte.')}
           </p>
           <div className="flex flex-wrap gap-3">
             <a href="#boutiques" className="btn-primary">
