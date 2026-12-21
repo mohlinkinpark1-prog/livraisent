@@ -52,6 +52,21 @@ test.describe('visiteur', () => {
 test.describe('client', () => {
   test.beforeEach(async ({ context }) => loginAs(context, 'client'))
 
+  test('envoie un colis par la carte, numéros obligatoires', async ({ page, context }) => {
+    await context.grantPermissions(['geolocation'])
+    await context.setGeolocation({ latitude: 36.47, longitude: 2.83 })
+    await page.goto('/envoyer')
+    // Carte d'abord : pas de champ d'adresse à remplir, son numéro déjà prérempli
+    await expect(page.getByRole('searchbox', { name: 'Adresse de départ' })).toHaveCount(0)
+    await expect(page.getByRole('textbox', { name: 'Téléphone au départ' })).toHaveValue('0550112233')
+    await page.getByRole('button', { name: 'Ma position' }).first().click()
+    await expect(page.getByText(/^Départ :/)).toBeVisible()
+    await page.getByRole('button', { name: 'Ma position' }).nth(1).click()
+    await expect(page.getByText(/^Arrivée :/)).toBeVisible()
+    await page.getByRole('button', { name: /Trouver un livreur/ }).click()
+    await expect(page.getByText('Téléphone du destinataire obligatoire (ex. 0555123456)')).toBeVisible()
+  })
+
   test('suit sa commande, étape en cours mise en avant', async ({ page }) => {
     await page.goto(`/orders/${ORDERS.picked_up}`)
     await expect(page.getByRole('heading', { name: /Commande chez Supérette El Baraka/ })).toBeVisible()

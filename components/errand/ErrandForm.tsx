@@ -10,15 +10,16 @@ import type { DeliveryFeeRange } from '@/lib/queries/settings'
 import { useT } from '@/components/i18n/LocaleProvider'
 
 const fieldClass = 'border bg-surface px-4 py-3 text-base'
+const PHONE_RE = /^0[5-7][0-9]{8}$/
 
 /** Livraison libre : un colis d'une adresse à une autre, sans boutique. */
-export function ErrandForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
+export function ErrandForm({ feeRange, myPhone = '' }: { feeRange: DeliveryFeeRange; myPhone?: string }) {
   const t = useT()
   const router = useRouter()
   const [pickup, setPickup] = useState<AddressValue | null>(null)
   const [dropoff, setDropoff] = useState<AddressValue | null>(null)
   const [description, setDescription] = useState('')
-  const [pickupPhone, setPickupPhone] = useState('')
+  const [pickupPhone, setPickupPhone] = useState(myPhone)
   const [recipientPhone, setRecipientPhone] = useState('')
   const [notes, setNotes] = useState('')
   const [feeInput, setFeeInput] = useState(String(feeRange.suggestedDzd))
@@ -39,6 +40,8 @@ export function ErrandForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
   function submit() {
     if (!pickup) return setError(t('Choisissez l’adresse de départ'))
     if (!dropoff) return setError(t('Choisissez l’adresse de livraison'))
+    if (!PHONE_RE.test(pickupPhone.trim())) return setError(t('Téléphone au départ obligatoire (ex. 0555123456)'))
+    if (!PHONE_RE.test(recipientPhone.trim())) return setError(t('Téléphone du destinataire obligatoire (ex. 0555123456)'))
     if (!description.trim()) return setError(t('Décrivez ce qu’il faut livrer'))
     if (!budgetValid) return setError(t('Budget d’achat entre 1 et {max}', { max: formatDzd(purchaseMax) }))
     if (!feeValid) return setError(t('Prix de livraison entre {min} et {max}', { min: formatDzd(feeRange.minDzd), max: formatDzd(feeRange.maxDzd) }))
@@ -52,8 +55,8 @@ export function ErrandForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
         dropoff,
         description: description.trim(),
         deliveryFeeDzd: fee,
-        pickupPhone: pickupPhone.trim() || undefined,
-        recipientPhone: recipientPhone.trim() || undefined,
+        pickupPhone: pickupPhone.trim(),
+        recipientPhone: recipientPhone.trim(),
         notes: notes.trim() || undefined,
         purchaseBudgetDzd: withPurchase ? budget : undefined,
         scheduledFor: when ? when.toISOString() : undefined,
@@ -67,19 +70,19 @@ export function ErrandForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
     <div className="flex flex-col gap-4">
       <section className="flex flex-col gap-2">
         <h2 className="font-medium">1. {withPurchase ? t('Où le livreur fait les achats') : t('Où le livreur récupère le colis')}</h2>
-        <AddressPicker value={pickup} onChange={setPickup} label="Adresse de départ" markerLabel="Départ" summaryLabel="Départ :" collapsibleMap />
+        <AddressPicker value={pickup} onChange={setPickup} label="Adresse de départ" markerLabel="Départ" summaryLabel="Départ :" mapFirst />
         <label className="flex flex-col gap-1 text-sm">
-          {t('Téléphone sur place (facultatif)')}
-          <input type="tel" inputMode="tel" value={pickupPhone} onChange={(e) => setPickupPhone(e.target.value)} placeholder="0555123456" className={fieldClass} />
+          {t('Téléphone au départ')}
+          <input type="tel" inputMode="tel" required autoComplete="tel" value={pickupPhone} onChange={(e) => setPickupPhone(e.target.value)} placeholder="0555123456" className={fieldClass} />
         </label>
       </section>
 
       <section className="flex flex-col gap-2">
         <h2 className="font-medium">{t('2. Où le livrer')}</h2>
-        <AddressPicker value={dropoff} onChange={setDropoff} label="Adresse de livraison" markerLabel="Arrivée" collapsibleMap />
+        <AddressPicker value={dropoff} onChange={setDropoff} label="Adresse de livraison" markerLabel="Arrivée" summaryLabel="Arrivée :" mapFirst />
         <label className="flex flex-col gap-1 text-sm">
-          {t('Téléphone du destinataire (facultatif)')}
-          <input type="tel" inputMode="tel" value={recipientPhone} onChange={(e) => setRecipientPhone(e.target.value)} placeholder="0555123456" className={fieldClass} />
+          {t('Téléphone du destinataire')}
+          <input type="tel" inputMode="tel" required value={recipientPhone} onChange={(e) => setRecipientPhone(e.target.value)} placeholder="0555123456" className={fieldClass} />
         </label>
         <label className="flex flex-col gap-1 text-sm">
           {t('Indications pour le livreur (bâtiment, étage, repère…)')}
