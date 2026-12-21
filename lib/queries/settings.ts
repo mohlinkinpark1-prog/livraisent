@@ -14,19 +14,21 @@ export async function getDeliveryFeeDzd(supabase: SupabaseClient = createPublicS
   return fee
 }
 
-export type DeliveryFeeRange = { suggestedDzd: number; minDzd: number; maxDzd: number }
+export type DeliveryFeeRange = { suggestedDzd: number; minDzd: number; maxDzd: number; purchaseMaxDzd?: number }
 
 /** Prix de livraison suggéré et fourchette autorisée (le client propose, le livreur peut contre-proposer). */
 export async function getDeliveryFeeRange(supabase: SupabaseClient = createPublicSupabase()): Promise<DeliveryFeeRange> {
   const { data, error } = await supabase
     .from('platform_settings')
     .select('key, value')
-    .in('key', ['delivery_fee_dzd', 'delivery_fee_min_dzd', 'delivery_fee_max_dzd'])
+    .in('key', ['delivery_fee_dzd', 'delivery_fee_min_dzd', 'delivery_fee_max_dzd', 'errand_purchase_max_dzd'])
   if (error || !data) throw new Error('Frais de livraison introuvables')
   const byKey = new Map((data as Array<{ key: string; value: string }>).map((r) => [r.key, Number(r.value)]))
   const suggestedDzd = byKey.get('delivery_fee_dzd')
   if (suggestedDzd === undefined || !Number.isInteger(suggestedDzd) || suggestedDzd < 0) throw new Error('Frais de livraison invalides')
   const minDzd = byKey.get('delivery_fee_min_dzd') ?? 0
   const maxDzd = byKey.get('delivery_fee_max_dzd') ?? 100_000
-  return { suggestedDzd, minDzd, maxDzd }
+  // Budget maximum que le livreur peut avancer pour des achats (livraison libre)
+  const purchaseMaxDzd = byKey.get('errand_purchase_max_dzd') ?? 10_000
+  return { suggestedDzd, minDzd, maxDzd, purchaseMaxDzd }
 }

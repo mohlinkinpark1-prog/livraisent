@@ -5,8 +5,10 @@ import { ProductForm } from '@/components/shop/ProductForm'
 import { requireRole } from '@/lib/auth/require-role'
 import { getMyProducts, getMyShop } from '@/lib/queries/boutique'
 import { createServerSupabase } from '@/lib/supabase/server'
+import { getT } from '@/lib/i18n/server'
 
 async function ProductsContent() {
+  const t = await getT()
   const profile = await requireRole('boutique', '/boutique/products')
   const supabase = await createServerSupabase()
   const shop = await getMyShop(supabase, profile.id)
@@ -16,11 +18,11 @@ async function ProductsContent() {
   return (
     <>
       <header className="flex flex-col gap-3">
-        <h1 className="text-3xl font-bold">Mes produits</h1>
+        <h1 className="text-3xl font-bold">{t('Mes produits')}</h1>
       </header>
       <section aria-labelledby="ajout" className="flex flex-col gap-2 rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
         <h2 id="ajout" className="font-medium">
-          Ajouter un produit
+          {t('Ajouter un produit')}
         </h2>
         <ProductForm />
       </section>
@@ -29,7 +31,7 @@ async function ProductsContent() {
           {products.length} produit{products.length > 1 ? 's' : ''}
         </h2>
         {products.length === 0 ? (
-          <p className="text-sm text-zinc-500">Aucun produit pour l’instant.</p>
+          <p className="text-sm text-zinc-500">{t('Aucun produit pour l’instant.')}</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {products.map((p) => (
@@ -42,10 +44,11 @@ async function ProductsContent() {
   )
 }
 
-export default function BoutiqueProductsPage() {
+export default async function BoutiqueProductsPage() {
+  const t = await getT()
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-4 sm:p-8">
-      <Suspense fallback={<p className="text-zinc-500">Chargement des produits…</p>}>
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
+      <Suspense fallback={<p className="text-zinc-500">{t('Chargement des produits…')}</p>}>
         <ProductsContent />
       </Suspense>
     </main>

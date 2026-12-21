@@ -47,6 +47,6 @@ export function totalEarned(entries: HistoryEntry[]): number {
 }
 
 /** « 21 déc. 2026, 10:45 », heure d'Alger. */
-export function formatWhen(iso: string): string {
-  return new Date(iso).toLocaleString('fr-DZ', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Algiers' })
+export function formatWhen(iso: string, locale = 'fr-DZ'): string {
+  return new Date(iso).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Algiers' })
 }

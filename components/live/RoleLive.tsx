@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createBrowserClient } from '@/lib/supabase/client'
 import { authRealtime } from '@/lib/supabase/realtime'
 import type { Role } from '@/lib/types'
+import { useT } from '@/components/i18n/LocaleProvider'
 
 type Toast = { title: string; href: string }
 type OrderRow = { status?: string; driver_id?: string | null }
@@ -41,6 +42,7 @@ function beep() {
  * personne connectée) et affiche une alerte quand quelque chose l'attend.
  */
 export function RoleLive({ role }: { role: Role }) {
+  const t = useT()
   const router = useRouter()
   const [connected, setConnected] = useState(false)
   const [toast, setToast] = useState<Toast | null>(null)
@@ -82,33 +84,33 @@ export function RoleLive({ role }: { role: Role }) {
 
   useEffect(() => {
     if (!toast) return
-    const t = setTimeout(() => setToast(null), 12_000)
-    return () => clearTimeout(t)
+    const hide = setTimeout(() => setToast(null), 12_000)
+    return () => clearTimeout(hide)
   }, [toast])
 
   return (
     <>
       <span
         role="status"
-        title={connected ? 'Mises à jour en direct' : 'Connexion au direct…'}
+        title={connected ? t('Mises à jour en direct') : t('Connexion au direct…')}
         className="inline-flex items-center gap-1.5 text-xs opacity-80"
       >
         <span aria-hidden className={`h-2 w-2 rounded-full ${connected ? 'animate-pulse bg-emerald-500' : 'bg-zinc-300'}`} />
-        <span className="sr-only sm:not-sr-only">{connected ? 'En direct' : 'Connexion…'}</span>
+        <span className="sr-only sm:not-sr-only">{connected ? t('En direct') : t('Connexion…')}</span>
       </span>
       {toast && (
         <div className="fixed inset-x-4 bottom-24 z-50 mx-auto max-w-md sm:bottom-6" aria-live="assertive">
           <div className="flex items-center justify-between gap-3 rounded-2xl bg-zinc-900 px-4 py-3 text-white shadow-2xl ring-1 ring-white/10">
-            <span className="font-medium">{toast.title}</span>
+            <span className="font-medium">{t(toast.title)}</span>
             <div className="flex items-center gap-2">
               <Link
                 href={toast.href}
                 onClick={() => setToast(null)}
                 className="min-h-11 content-center rounded-xl bg-accent px-4 text-sm font-semibold text-accent-fg"
               >
-                Voir
+                {t('Voir')}
               </Link>
-              <button type="button" onClick={() => setToast(null)} aria-label="Fermer" className="min-h-11 min-w-11 rounded-xl hover:bg-white/10">
+              <button type="button" onClick={() => setToast(null)} aria-label={t('Fermer')} className="min-h-11 min-w-11 rounded-xl hover:bg-white/10">
                 ✕
               </button>
             </div>

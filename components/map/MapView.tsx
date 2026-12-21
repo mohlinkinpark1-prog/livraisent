@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Map as MlMap, Marker as MlMarker } from 'maplibre-gl'
 import { getMapProvider } from '@/lib/geo/provider'
 import type { LatLng } from '@/lib/types'
+import { useT } from '@/components/i18n/LocaleProvider'
 
 type MarkerInput = LatLng & { label: string; color?: string }
 
@@ -21,6 +22,7 @@ const ROUTE_SOURCE = 'livraisent-route'
 
 /** Carte MapLibre (fournisseur choisi par lib/geo/provider). Composant client uniquement. */
 export function MapView({ center, markers, route = null, onMapClick, zoom = 13, className }: Props) {
+  const t = useT()
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MlMap | null>(null)
   const libRef = useRef<typeof import('maplibre-gl') | null>(null)
@@ -117,7 +119,7 @@ export function MapView({ center, markers, route = null, onMapClick, zoom = 13, 
   if (error) {
     return (
       <div className={`flex items-center justify-center rounded-xl bg-zinc-100 p-4 text-sm text-zinc-600 dark:bg-zinc-900 ${className ?? 'h-64'}`}>
-        Carte indisponible. {error}
+        {t('Carte indisponible.')} {error}
       </div>
     )
   }

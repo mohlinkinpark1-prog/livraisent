@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { AuthForm } from '@/components/auth/AuthForm'
 import { safeNextPath, SIGNUP_INTENTS, type SignupIntent } from '@/lib/auth/validation'
+import { getT } from '@/lib/i18n/server'
 
 export const metadata: Metadata = { title: 'Inscription · Wassalli' }
 
@@ -13,10 +14,11 @@ async function Form({ searchParams }: Props) {
   return <AuthForm mode="signup" next={safeNextPath(next)} intent={intent} />
 }
 
-export default function Page({ searchParams }: Props) {
+export default async function Page({ searchParams }: Props) {
+  const t = await getT()
   return (
-    <main className="flex flex-1 items-center justify-center p-6">
-      <Suspense fallback={<p className="text-zinc-500">Chargement…</p>}>
+    <main className="flex flex-1 items-start justify-center px-4 pt-6 pb-4 sm:pt-12">
+      <Suspense fallback={<p className="text-zinc-500">{t('Chargement…')}</p>}>
         <Form searchParams={searchParams} />
       </Suspense>
     </main>

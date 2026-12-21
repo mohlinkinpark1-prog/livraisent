@@ -65,8 +65,8 @@ describe('fraîcheur de la position', () => {
   const now = new Date('2026-12-20T12:10:00Z')
 
   it('« En direct » sous 2 minutes, « Position il y a X min » au-delà', () => {
-    expect(freshness('2026-12-20T12:09:00Z', now)).toEqual({ live: true, label: 'En direct' })
-    expect(freshness('2026-12-20T12:05:00Z', now)).toEqual({ live: false, label: 'Position il y a 5 min' })
+    expect(freshness('2026-12-20T12:09:00Z', now)).toEqual({ live: true, label: 'En direct', minutes: 0 })
+    expect(freshness('2026-12-20T12:05:00Z', now)).toEqual({ live: false, label: 'Position il y a 5 min', minutes: 5 })
   })
 
   it('affiche une position périmée au-delà de 2 minutes', () => {

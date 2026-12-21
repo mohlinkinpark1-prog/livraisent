@@ -9,8 +9,10 @@ import { cartTotal, saveCart } from '@/lib/cart'
 import { formatDzd } from '@/lib/money'
 import { createOrder } from '@/lib/orders/create-order'
 import type { DeliveryFeeRange } from '@/lib/queries/settings'
+import { useT } from '@/components/i18n/LocaleProvider'
 
 export function CheckoutForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
+  const t = useT()
   const cart = useCart()
   const router = useRouter()
   const [address, setAddress] = useState<AddressValue | null>(null)
@@ -22,9 +24,9 @@ export function CheckoutForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
   if (!cart || cart.lines.length === 0) {
     return (
       <div className="flex flex-col items-center gap-4 py-12 text-center">
-        <p className="text-lg">Votre panier est vide.</p>
+        <p className="text-lg">{t('Votre panier est vide.')}</p>
         <Link href="/" className="btn-primary">
-          Voir les boutiques
+          {t('Voir les boutiques')}
         </Link>
       </div>
     )
@@ -38,11 +40,11 @@ export function CheckoutForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
   function submit() {
     if (!cart) return
     if (!address) {
-      setError('Choisissez une adresse de livraison')
+      setError(t('Choisissez une adresse de livraison'))
       return
     }
     if (!feeValid) {
-      setError(`Prix de livraison entre ${formatDzd(feeRange.minDzd)} et ${formatDzd(feeRange.maxDzd)}`)
+      setError(t('Prix de livraison entre {min} et {max}', { min: formatDzd(feeRange.minDzd), max: formatDzd(feeRange.maxDzd) }))
       return
     }
     setError(null)
@@ -66,9 +68,9 @@ export function CheckoutForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <section className="flex flex-col gap-2">
-        <h2 className="font-medium">Votre commande · {cart.shopName}</h2>
+        <h2 className="font-medium">{t('Votre commande')} · {cart.shopName}</h2>
         <ul className="flex flex-col gap-1 text-sm">
           {cart.lines.map((l) => (
             <li key={l.productId} className="flex justify-between gap-2">
@@ -80,15 +82,15 @@ export function CheckoutForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
           ))}
         </ul>
         <Link href="/cart" className="text-sm text-link underline">
-          Modifier le panier
+          {t('Modifier le panier')}
         </Link>
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-medium">Adresse de livraison</h2>
+        <h2 className="font-medium">{t('Adresse de livraison')}</h2>
         <AddressPicker value={address} onChange={setAddress} />
         <label className="flex flex-col gap-1 text-sm">
-          Indications pour le livreur (bâtiment, étage, repère…)
+          {t('Indications pour le livreur (bâtiment, étage, repère…)')}
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
@@ -100,9 +102,9 @@ export function CheckoutForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-medium">Prix de la livraison</h2>
+        <h2 className="font-medium">{t('Prix de la livraison')}</h2>
         <label className="flex flex-col gap-1 text-sm">
-          Votre proposition (DA)
+          {t('Votre proposition (DA)')}
           <input
             type="number"
             inputMode="numeric"
@@ -116,30 +118,33 @@ export function CheckoutForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
           />
         </label>
         <p className="text-sm text-zinc-500">
-          Prix conseillé : {formatDzd(feeRange.suggestedDzd)} (entre {formatDzd(feeRange.minDzd)} et {formatDzd(feeRange.maxDzd)}).
-          Un livreur accepte votre prix ou vous propose le sien, que vous êtes libre d’accepter.
+          {t('Prix conseillé : {suggested} (entre {min} et {max}). Un livreur accepte votre prix ou vous propose le sien, que vous êtes libre d’accepter.', {
+            suggested: formatDzd(feeRange.suggestedDzd),
+            min: formatDzd(feeRange.minDzd),
+            max: formatDzd(feeRange.maxDzd),
+          })}
         </p>
       </section>
 
       <section className="flex flex-col gap-1 border-t border-zinc-200 pt-4 dark:border-zinc-800">
         <div className="flex justify-between">
-          <span>Sous-total</span>
+          <span>{t('Sous-total')}</span>
           <span className="tabular-nums">{formatDzd(subtotal)}</span>
         </div>
         <div className="flex justify-between">
-          <span>Livraison (proposée)</span>
+          <span>{t('Livraison (proposée)')}</span>
           <span className="tabular-nums">{formatDzd(deliveryFeeDzd)}</span>
         </div>
         <div className="flex justify-between text-lg font-semibold">
-          <span>Total à payer au livreur</span>
+          <span>{t('Total à payer au livreur')}</span>
           <span className="tabular-nums">{formatDzd(subtotal + deliveryFeeDzd)}</span>
         </div>
-        <p className="text-sm text-zinc-500">Paiement en espèces à la livraison. Les prix sont vérifiés au moment de la commande.</p>
+        <p className="text-sm text-zinc-500">{t('Paiement en espèces à la livraison. Les prix sont vérifiés au moment de la commande.')}</p>
       </section>
 
       {error && (
         <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
-          {error}
+          {t(error)}
         </p>
       )}
 
@@ -149,7 +154,7 @@ export function CheckoutForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
         disabled={pending}
         className="btn-primary min-h-14 text-lg"
       >
-        {pending ? 'Envoi de la commande…' : 'Commander'}
+        {pending ? t('Envoi de la commande…') : t('Commander')}
       </button>
     </div>
   )

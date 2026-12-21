@@ -8,8 +8,11 @@ import { CounterOffers } from '@/components/orders/CounterOffers'
 import { LiveOrderTracking } from '@/components/orders/LiveOrderTracking'
 import { PersonCard } from '@/components/profile/PersonCard'
 import { RateOrderForm } from '@/components/ratings/RateOrderForm'
+import { RECEIPTS_BUCKET } from '@/lib/errand/purchase'
 import { formatDzd } from '@/lib/money'
 import { getPendingCounterOffers } from '@/lib/queries/counter-offers'
+import { dateLocale } from '@/lib/i18n/core'
+import { getLocale, getT } from '@/lib/i18n/server'
 import { getOrderDetail } from '@/lib/queries/orders'
 import { getMyRating, getUserCards } from '@/lib/queries/user-cards'
 import { createServerSupabase } from '@/lib/supabase/server'
@@ -24,6 +27,8 @@ async function OrderContent({ params }: Props) {
   if (!userId) redirect(`/login?next=${encodeURIComponent(`/orders/${orderId}`)}`)
 
   const detail = await getOrderDetail(supabase, orderId, userId)
+  const locale = await getLocale()
+  const t = await getT()
   if (!detail) notFound()
   const { order, items, shopName, shop, deliveryCode, tracking } = detail
   // Prix négociable tant qu'aucun livreur n'a pris la course
@@ -36,16 +41,20 @@ async function OrderContent({ params }: Props) {
     getUserCards(supabase, [order.driver_id, ...counterOffers.map((o) => o.driver_id)]),
     delivered && isCustomer && order.driver_id ? getMyRating(supabase, order.id, userId) : Promise.resolve(null),
   ])
+  // Photo du ticket de caisse (lien temporaire, espace privé)
+  const receiptUrl = order.receipt_path
+    ? (await supabase.storage.from(RECEIPTS_BUCKET).createSignedUrl(order.receipt_path, 600)).data?.signedUrl ?? null
+    : null
   const showDriver = order.driver_id !== null && ['assigned', 'picked_up', 'delivered'].includes(order.status)
 
   return (
     <>
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-3xl font-bold">{errand ? 'Livraison libre' : `Commande ${shopName ? `chez ${shopName}` : ''}`}</h1>
+          <h1 className="text-3xl font-bold">{errand ? t('Livraison libre') : shopName ? t('Commande chez {shop}', { shop: shopName }) : t('Commande')}</h1>
           <p className="text-sm text-zinc-500">
-            Passée le{' '}
-            {new Date(order.created_at).toLocaleString('fr-DZ', {
+            {t('Passée le')}{' '}
+            {new Date(order.created_at).toLocaleString(dateLocale(locale), {
               dateStyle: 'medium',
               timeStyle: 'short',
               timeZone: 'Africa/Algiers',
@@ -57,21 +66,21 @@ async function OrderContent({ params }: Props) {
 
       {deliveryCode && (
         <section className="rounded-2xl border-2 border-link p-4 text-center">
-          <h2 className="text-sm font-medium">Code de livraison</h2>
-          <p className="my-2 font-mono text-5xl font-bold tracking-[0.3em]" aria-label={`Code ${deliveryCode.split('').join(' ')}`}>
+          <h2 className="text-sm font-medium">{t('Code de livraison')}</h2>
+          <p className="my-2 font-mono text-5xl font-bold tracking-[0.3em]" aria-label={`${t('Code')} ${deliveryCode.split('').join(' ')}`}>
             {deliveryCode}
           </p>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             {errand
-              ? 'Donnez ce code à la personne qui reçoit le colis : elle le dira au livreur à la remise.'
-              : 'Donnez ce code au livreur seulement quand vous avez reçu votre commande.'}
+              ? t('Donnez ce code à la personne qui reçoit le colis : elle le dira au livreur à la remise.')
+              : t('Donnez ce code au livreur seulement quand vous avez reçu votre commande.')}
           </p>
         </section>
       )}
 
       {!['delivered', 'cancelled', 'failed'].includes(order.status) && (
         <EnableNotifications
-          reason={errand ? 'Soyez prévenu quand un livreur prend la course et quand le colis est livré.' : 'Soyez prévenu quand la boutique accepte et quand le livreur arrive.'}
+          reason={errand ? t('Soyez prévenu quand un livreur prend la course et quand le colis est livré.') : t('Soyez prévenu quand la boutique accepte et quand le livreur arrive.')}
         />
       )}
       {negotiable && (
@@ -92,31 +101,37 @@ async function OrderContent({ params }: Props) {
       />
       {errand && negotiable && order.status === 'ready' && <CancelErrandButton orderId={order.id} />}
       {showDriver && (
-        <section aria-labelledby="livreur" className="card flex flex-col gap-2 p-5">
+        <section aria-labelledby="livreur" className="card flex flex-col gap-2 p-4">
           <h2 id="livreur" className="text-sm font-medium text-zinc-500">
-            {delivered ? 'Livré par' : 'Votre livreur'}
+            {delivered ? t('Livré par') : t('Votre livreur')}
           </h2>
-          <PersonCard card={cards[order.driver_id!]} fallback="Votre livreur" />
+          <PersonCard card={cards[order.driver_id!]} fallback={t('Votre livreur')} />
         </section>
       )}
-      {delivered && isCustomer && order.driver_id && <RateOrderForm orderId={order.id} who="le livreur" existing={myRating} />}
+      {delivered && isCustomer && order.driver_id && <RateOrderForm orderId={order.id} who={t('le livreur')} existing={myRating} />}
 
       <section aria-labelledby="recap" className="flex flex-col gap-2">
-        <h2 id="recap" className="font-medium">Récapitulatif</h2>
+        <h2 id="recap" className="font-medium">{t('Récapitulatif')}</h2>
         {errand && (
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-            <dt className="text-zinc-500">Départ</dt>
+            <dt className="text-zinc-500">{t('Départ')}</dt>
             <dd>
               {order.pickup_address}
               {order.pickup_phone && ` · ${order.pickup_phone}`}
             </dd>
-            <dt className="text-zinc-500">Arrivée</dt>
+            <dt className="text-zinc-500">{t('Arrivée')}</dt>
             <dd>
               {order.delivery_address}
               {order.recipient_phone && ` · ${order.recipient_phone}`}
             </dd>
-            <dt className="text-zinc-500">Colis</dt>
+            <dt className="text-zinc-500">{order.purchase_budget_dzd ? t('Achats') : t('Colis')}</dt>
             <dd>{order.item_description}</dd>
+            {order.purchase_budget_dzd != null && (
+              <>
+                <dt className="text-zinc-500">{t('Budget')}</dt>
+                <dd>{t('jusqu’à {amount}', { amount: formatDzd(order.purchase_budget_dzd) })}</dd>
+              </>
+            )}
           </dl>
         )}
         <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
@@ -130,31 +145,45 @@ async function OrderContent({ params }: Props) {
           ))}
         </ul>
         <dl className="grid grid-cols-[1fr_auto] gap-1 text-sm">
-          {!errand && (
+          {errand && order.purchase_budget_dzd != null && (
             <>
-              <dt>Sous-total</dt>
-              <dd className="text-right">{formatDzd(order.subtotal_dzd)}</dd>
+              <dt>{t('Achats (ticket)')}</dt>
+              <dd className="text-end">
+                {order.purchase_amount_dzd != null ? formatDzd(order.purchase_amount_dzd) : t('en attente du ticket')}
+              </dd>
             </>
           )}
-          <dt>Livraison</dt>
-          <dd className="text-right">{formatDzd(order.delivery_fee_dzd)}</dd>
-          <dt className="font-semibold">Total à payer en espèces</dt>
-          <dd className="text-right font-semibold">{formatDzd(order.total_dzd)}</dd>
+          {!errand && (
+            <>
+              <dt>{t('Sous-total')}</dt>
+              <dd className="text-end">{formatDzd(order.subtotal_dzd)}</dd>
+            </>
+          )}
+          <dt>{t('Livraison')}</dt>
+          <dd className="text-end">{formatDzd(order.delivery_fee_dzd)}</dd>
+          <dt className="font-semibold">{t('Total à payer en espèces')}</dt>
+          <dd className="text-end font-semibold">{formatDzd(order.total_dzd)}</dd>
         </dl>
-        {!errand && <p className="text-sm text-zinc-600 dark:text-zinc-400">Adresse : {order.delivery_address}</p>}
-        {order.notes && <p className="text-sm text-zinc-600 dark:text-zinc-400">Note : {order.notes}</p>}
+        {receiptUrl && (
+          <a href={receiptUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-link underline">
+            {t('Voir la photo du ticket de caisse')}
+          </a>
+        )}
+        {!errand && <p className="text-sm text-zinc-600 dark:text-zinc-400">{t('Adresse :')} {order.delivery_address}</p>}
+        {order.notes && <p className="text-sm text-zinc-600 dark:text-zinc-400">{t('Note :')} {order.notes}</p>}
       </section>
     </>
   )
 }
 
-export default function OrderPage({ params }: Props) {
+export default async function OrderPage({ params }: Props) {
+  const t = await getT()
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-4 sm:p-8">
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
       <Link href="/" className="text-sm text-link underline">
-        ← Retour aux boutiques
+        {t('← Retour aux boutiques')}
       </Link>
-      <Suspense fallback={<p className="text-zinc-500">Chargement de la commande…</p>}>
+      <Suspense fallback={<p className="text-zinc-500">{t('Chargement de la commande…')}</p>}>
         <OrderContent params={params} />
       </Suspense>
     </main>

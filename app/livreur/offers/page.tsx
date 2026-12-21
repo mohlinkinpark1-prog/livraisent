@@ -8,8 +8,10 @@ import { getCurrentCourse, getOpenCourses } from '@/lib/queries/courses'
 import { getMyDriver } from '@/lib/queries/driver'
 import { getUserCards } from '@/lib/queries/user-cards'
 import { createServerSupabase } from '@/lib/supabase/server'
+import { getT } from '@/lib/i18n/server'
 
 async function OffersContent() {
+  const t = await getT()
   const profile = await requireRole('livreur', '/livreur/offers')
   const supabase = await createServerSupabase()
   const driver = await getMyDriver(supabase, profile.id)
@@ -17,10 +19,10 @@ async function OffersContent() {
   if (!driver?.is_online) {
     return (
       <>
-        <h1 className="text-3xl font-bold">Courses disponibles</h1>
-        <p className="text-zinc-600 dark:text-zinc-400">Vous êtes hors ligne : passez en ligne pour voir les courses.</p>
+        <h1 className="text-3xl font-bold">{t('Courses disponibles')}</h1>
+        <p className="text-zinc-600 dark:text-zinc-400">{t('Vous êtes hors ligne : passez en ligne pour voir les courses.')}</p>
         <Link href="/livreur" className="text-link underline">
-          Aller à mon espace
+          {t('Aller à mon espace')}
         </Link>
       </>
     )
@@ -37,21 +39,21 @@ async function OffersContent() {
   return (
     <>
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-3xl font-bold">Courses disponibles</h1>
+        <h1 className="text-3xl font-bold">{t('Courses disponibles')}</h1>
         <RefreshButton />
       </header>
       {current && (
         <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
-          Vous avez une course en cours.{' '}
+          {t('Vous avez une course en cours.')}{' '}
           <Link href={`/livreur/course/${current.id}`} className="font-medium text-link underline">
-            La reprendre
+            {t('La reprendre')}
           </Link>{' '}
-          avant d’en accepter une autre.
+          {t('avant d’en accepter une autre.')}
         </p>
       )}
-      {!position && <p className="text-sm text-zinc-500">Position inconnue : les distances s’afficheront dès que le GPS répond.</p>}
+      {!position && <p className="text-sm text-zinc-500">{t('Position inconnue : les distances s’afficheront dès que le GPS répond.')}</p>}
       {offers.length === 0 ? (
-        <p className="text-zinc-500">Aucune course prête pour le moment.</p>
+        <p className="text-zinc-500">{t('Aucune course prête pour le moment.')}</p>
       ) : (
         offers.map((o) => <CourseOfferCard key={o.id} offer={o} disabled={current !== null} myCounter={myCounters.get(o.id) ?? null} customer={customers[o.customer_id]} />)
       )}
@@ -59,10 +61,11 @@ async function OffersContent() {
   )
 }
 
-export default function OffersPage() {
+export default async function OffersPage() {
+  const t = await getT()
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 p-4 sm:p-8">
-      <Suspense fallback={<p className="text-zinc-500">Chargement des courses…</p>}>
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
+      <Suspense fallback={<p className="text-zinc-500">{t('Chargement des courses…')}</p>}>
         <OffersContent />
       </Suspense>
     </main>

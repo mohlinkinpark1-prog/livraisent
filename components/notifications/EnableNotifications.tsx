@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { pushSupport, type PushSupport } from '@/lib/notifications/ios'
+import { useT } from '@/components/i18n/LocaleProvider'
 
 const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
 
@@ -36,6 +37,7 @@ function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
  * comment ajouter l'app à l'écran d'accueil.
  */
 export function EnableNotifications({ reason }: { reason: string }) {
+  const t = useT()
   // null côté serveur, détecté côté navigateur (pas de décalage à l'hydratation)
   const support = useSyncExternalStore<PushSupport | null>(noSubscribe, pushSupport, () => null)
   const [state, setState] = useState<State>('loading')
@@ -57,8 +59,7 @@ export function EnableNotifications({ reason }: { reason: string }) {
   if (support === 'ios-needs-install') {
     return (
       <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
-        Pour recevoir les notifications sur iPhone : touchez Partager puis « Sur l’écran d’accueil », ouvrez Wassalli depuis
-        l’icône, puis activez les notifications.
+        {t('Pour recevoir les notifications sur iPhone : touchez Partager puis « Sur l’écran d’accueil », ouvrez Wassalli depuis l’icône, puis activez les notifications.')}
       </p>
     )
   }
@@ -68,7 +69,7 @@ export function EnableNotifications({ reason }: { reason: string }) {
   if (state === 'denied') {
     return (
       <p className="rounded-lg bg-zinc-100 px-3 py-2 text-sm text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
-        Notifications bloquées : autorisez-les dans les réglages du navigateur pour ce site.
+        {t('Notifications bloquées : autorisez-les dans les réglages du navigateur pour ce site.')}
       </p>
     )
   }
@@ -100,19 +101,19 @@ export function EnableNotifications({ reason }: { reason: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-2 card p-5">
-      <p className="text-sm">{reason}</p>
+    <div className="flex flex-col gap-2 card p-4">
+      <p className="text-sm">{t(reason)}</p>
       <button
         type="button"
         onClick={enable}
         disabled={state === 'working'}
         className="btn-ghost"
       >
-        {state === 'working' ? 'Activation…' : 'Activer les notifications'}
+        {state === 'working' ? t('Activation…') : t('Activer les notifications')}
       </button>
       {error && (
         <p role="alert" className="text-sm text-red-700 dark:text-red-400">
-          {error}
+          {t(error)}
         </p>
       )}
     </div>

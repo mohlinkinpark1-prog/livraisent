@@ -3,9 +3,11 @@
 import { useState, useTransition } from 'react'
 import { setShopOpen } from '@/app/actions/shop'
 import { errorBox } from './boutique-ui'
+import { useT } from '@/components/i18n/LocaleProvider'
 
 /** Interrupteur ouvert / fermé : fermée, la boutique ne reçoit pas de commande. */
 export function OpenToggle({ isOpen }: { isOpen: boolean }) {
+  const t = useT()
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
@@ -23,16 +25,16 @@ export function OpenToggle({ isOpen }: { isOpen: boolean }) {
             if (result.error) setError(result.error)
           })
         }}
-        className={`flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-left font-medium disabled:opacity-60 ${
+        className={`flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-start font-medium disabled:opacity-60 ${
           isOpen ? 'bg-accent text-accent-fg' : 'bg-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200'
         }`}
       >
-        <span>{isOpen ? 'Boutique ouverte : vous recevez des commandes' : 'Boutique fermée : aucune commande possible'}</span>
+        <span>{isOpen ? t('Boutique ouverte : vous recevez des commandes') : t('Boutique fermée : aucune commande possible')}</span>
         <span className="text-sm underline">{pending ? '…' : isOpen ? 'Fermer' : 'Ouvrir'}</span>
       </button>
       {error && (
         <p role="alert" className={errorBox}>
-          {error}
+          {t(error)}
         </p>
       )}
     </div>

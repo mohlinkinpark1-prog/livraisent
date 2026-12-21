@@ -6,16 +6,18 @@ import { requireRole } from '@/lib/auth/require-role'
 import { getMyShop } from '@/lib/queries/boutique'
 import { getShopOrders, type ShopOrder } from '@/lib/queries/shop-orders'
 import { createServerSupabase } from '@/lib/supabase/server'
+import { getT } from '@/lib/i18n/server'
 
-function Group({ title, orders, empty }: { title: string; orders: ShopOrder[]; empty?: string }) {
+async function Group({ title, orders, empty }: { title: string; orders: ShopOrder[]; empty?: string }) {
+  const t = await getT()
   if (orders.length === 0 && !empty) return null
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-lg font-medium">
-        {title} <span className="text-zinc-500">({orders.length})</span>
+        {t(title)} <span className="text-zinc-500">({orders.length})</span>
       </h2>
       {orders.length === 0 ? (
-        <p className="text-sm text-zinc-500">{empty}</p>
+        <p className="text-sm text-zinc-500">{t(empty ?? '')}</p>
       ) : (
         orders.map((o) => <ShopOrderCard key={o.id} order={o} />)
       )}
@@ -24,6 +26,7 @@ function Group({ title, orders, empty }: { title: string; orders: ShopOrder[]; e
 }
 
 async function OrdersContent() {
+  const t = await getT()
   const profile = await requireRole('boutique', '/boutique/orders')
   const supabase = await createServerSupabase() // appelle io() : l'heure ci-dessous est lue à la requête
   const shop = await getMyShop(supabase, profile.id)
@@ -33,14 +36,14 @@ async function OrdersContent() {
   return (
     <>
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-3xl font-bold">Commandes</h1>
+        <h1 className="text-3xl font-bold">{t('Commandes')}</h1>
         <div className="flex items-center gap-3">
           <RefreshButton />
         </div>
       </header>
       {!shop.is_open && (
         <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
-          Votre boutique est fermée : vous ne recevez pas de nouvelle commande.
+          {t('Votre boutique est fermée : vous ne recevez pas de nouvelle commande.')}
         </p>
       )}
       <Group title="À accepter" orders={groups.toAccept} empty="Aucune commande en attente." />
@@ -51,10 +54,11 @@ async function OrdersContent() {
   )
 }
 
-export default function BoutiqueOrdersPage() {
+export default async function BoutiqueOrdersPage() {
+  const t = await getT()
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-4 sm:p-8">
-      <Suspense fallback={<p className="text-zinc-500">Chargement des commandes…</p>}>
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
+      <Suspense fallback={<p className="text-zinc-500">{t('Chargement des commandes…')}</p>}>
         <OrdersContent />
       </Suspense>
     </main>

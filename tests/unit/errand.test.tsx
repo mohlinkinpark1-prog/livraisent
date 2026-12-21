@@ -31,6 +31,11 @@ describe('createErrand', () => {
     notifyLater.mockReset()
   })
 
+  it('transmet le budget d’achat', async () => {
+    await createErrand({ ...valid, purchaseBudgetDzd: 1500 })
+    expect(rpc).toHaveBeenCalledWith('create_errand', expect.objectContaining({ p_purchase_budget_dzd: 1500 }))
+  })
+
   it('crée la livraison et prévient les livreurs', async () => {
     expect(await createErrand(valid)).toEqual({ orderId: 'e1' })
     expect(rpc).toHaveBeenCalledWith('create_errand', {
@@ -45,6 +50,7 @@ describe('createErrand', () => {
       p_pickup_phone: '0555123456',
       p_recipient_phone: null,
       p_notes: null,
+      p_purchase_budget_dzd: null,
     })
     expect(notifyLater).toHaveBeenCalledWith('ready', 'e1')
   })

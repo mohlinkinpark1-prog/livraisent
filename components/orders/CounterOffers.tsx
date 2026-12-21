@@ -11,6 +11,7 @@ import type { CounterOffer } from '@/lib/queries/counter-offers'
 import type { UserCard } from '@/lib/queries/user-cards'
 import { createBrowserClient } from '@/lib/supabase/client'
 import { authRealtime } from '@/lib/supabase/realtime'
+import { useT } from '@/components/i18n/LocaleProvider'
 
 type Props = {
   orderId: string
@@ -33,6 +34,7 @@ export function applyOfferChange(list: CounterOffer[], row: CounterOffer): Count
  * avec ce livreur au nouveau prix) ou refuse.
  */
 export function CounterOffers({ orderId, subtotalDzd, proposedFeeDzd, initialOffers, initialCards = {} }: Props) {
+  const t = useT()
   const router = useRouter()
   const [offers, setOffers] = useState(initialOffers)
   const [cards, setCards] = useState(initialCards)
@@ -80,7 +82,7 @@ export function CounterOffers({ orderId, subtotalDzd, proposedFeeDzd, initialOff
   if (offers.length === 0) {
     return (
       <p className="text-sm text-zinc-500">
-        Vous proposez {formatDzd(proposedFeeDzd)} pour la livraison. Si un livreur propose un autre prix, il s’affichera ici.
+        {t('Vous proposez {fee} pour la livraison. Si un livreur propose un autre prix, il s’affichera ici.', { fee: formatDzd(proposedFeeDzd) })}
       </p>
     )
   }
@@ -100,27 +102,27 @@ export function CounterOffers({ orderId, subtotalDzd, proposedFeeDzd, initialOff
   }
 
   return (
-    <section aria-labelledby="contre-offres" className="flex flex-col gap-2 card p-5">
+    <section aria-labelledby="contre-offres" className="flex flex-col gap-2 card p-4">
       <h2 id="contre-offres" className="font-medium">
-        Des livreurs proposent un autre prix
+        {t('Des livreurs proposent un autre prix')}
       </h2>
-      <p className="text-sm text-zinc-500">Vous aviez proposé {formatDzd(proposedFeeDzd)}.</p>
+      <p className="text-sm text-zinc-500">{t('Vous aviez proposé {fee}.', { fee: formatDzd(proposedFeeDzd) })}</p>
       <ul className="flex flex-col gap-2">
         {offers.map((o) => (
           <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200 pt-2 dark:border-zinc-800">
             <span className="flex flex-col gap-1">
-              <PersonCard card={cards[o.driver_id]} fallback="Un livreur" compact />
+              <PersonCard card={cards[o.driver_id]} fallback={t('Un livreur')} compact />
               <span>
-                Livraison à <strong className="tabular-nums">{formatDzd(o.fee_dzd)}</strong>
-                <span className="text-sm text-zinc-500"> · total {formatDzd(subtotalDzd + o.fee_dzd)}</span>
+                {t('Livraison à')} <strong className="tabular-nums">{formatDzd(o.fee_dzd)}</strong>
+                <span className="text-sm text-zinc-500"> · {t('total')} {formatDzd(subtotalDzd + o.fee_dzd)}</span>
               </span>
             </span>
             <span className="flex gap-2">
               <button type="button" disabled={pending} onClick={() => act(acceptCounterOffer, o.id)} className="btn-primary min-h-11">
-                Accepter
+                {t('Accepter')}
               </button>
               <button type="button" disabled={pending} onClick={() => act(declineCounterOffer, o.id)} className="btn-ghost min-h-11">
-                Refuser
+                {t('Refuser')}
               </button>
             </span>
           </li>
@@ -128,7 +130,7 @@ export function CounterOffers({ orderId, subtotalDzd, proposedFeeDzd, initialOff
       </ul>
       {error && (
         <p role="alert" className="text-sm text-red-700 dark:text-red-400">
-          {error}
+          {t(error)}
         </p>
       )}
     </section>

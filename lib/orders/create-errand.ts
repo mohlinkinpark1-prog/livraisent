@@ -12,6 +12,8 @@ export type CreateErrandInput = {
   pickupPhone?: string
   recipientPhone?: string
   notes?: string
+  /** Budget maximum pour des achats que le livreur avance (facultatif). */
+  purchaseBudgetDzd?: number
 }
 
 const phone = z
@@ -34,6 +36,7 @@ const schema = z.object({
   pickupPhone: phone,
   recipientPhone: phone,
   notes: z.string().trim().max(500, { error: 'Indications trop longues (500 caractères maximum)' }).optional(),
+  purchaseBudgetDzd: z.int({ error: 'Budget d’achat invalide' }).min(1, { error: 'Budget d’achat invalide' }).optional(),
 })
 
 /** Erreurs métier levées par create_errand (raise exception) : déjà en français. */
@@ -61,6 +64,7 @@ export async function createErrand(input: CreateErrandInput): Promise<{ orderId:
     p_pickup_phone: d.pickupPhone || null,
     p_recipient_phone: d.recipientPhone || null,
     p_notes: d.notes || null,
+    p_purchase_budget_dzd: d.purchaseBudgetDzd ?? null,
   })
   if (error) {
     return { error: error.code === BUSINESS_ERROR ? error.message : 'La demande n’a pas pu être envoyée, réessayez' }

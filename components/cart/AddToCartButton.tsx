@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { addToCart, loadCart, saveCart } from '@/lib/cart'
 import type { Product } from '@/lib/queries/shops'
+import { useT } from '@/components/i18n/LocaleProvider'
 
 export function AddToCartButton({
   product,
@@ -13,6 +14,7 @@ export function AddToCartButton({
   shopName: string
   disabled?: boolean
 }) {
+  const t = useT()
   const [message, setMessage] = useState<string | null>(null)
 
   function add() {
@@ -22,7 +24,7 @@ export function AddToCartButton({
       shopName,
     )
     saveCart(cart)
-    setMessage(replaced ? 'Panier vidé : un seul magasin par commande' : 'Ajouté au panier')
+    setMessage(replaced ? t('Panier vidé : un seul magasin par commande') : t('Ajouté au panier'))
   }
 
   return (
@@ -31,14 +33,14 @@ export function AddToCartButton({
         type="button"
         onClick={add}
         disabled={disabled}
-        aria-label={`Ajouter ${product.name} au panier`}
+        aria-label={t('Ajouter {name} au panier', { name: product.name })}
         className="btn-primary min-h-10 px-4 text-sm disabled:cursor-not-allowed"
       >
-        Ajouter
+        {t('Ajouter')}
       </button>
       {message && (
         <p role="status" className="text-xs text-zinc-600 dark:text-zinc-400">
-          {message}
+          {t(message)}
         </p>
       )}
     </div>
