@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react'
 import { registerShop, updateShopSettings } from '@/app/actions/shop'
 import { AddressPicker, type AddressValue } from '@/components/map/AddressPicker'
 import type { MyShop } from '@/lib/queries/boutique'
+import { guessCategory, isShopCategory, SHOP_CATEGORIES } from '@/lib/shop/categories'
 import { errorBox, inputClass, primaryButton } from './boutique-ui'
 import { useT } from '@/components/i18n/LocaleProvider'
 
@@ -15,6 +16,9 @@ export function ShopDetailsForm({ shop }: { shop?: MyShop }) {
   const [name, setName] = useState(shop?.name ?? '')
   const [description, setDescription] = useState(shop?.description ?? '')
   const [phone, setPhone] = useState(shop?.phone ?? '')
+  const [category, setCategory] = useState<string>(
+    shop && isShopCategory(shop.category) ? shop.category : guessCategory(shop?.name ?? '', shop?.description),
+  )
   const [address, setAddress] = useState<AddressValue | null>(
     shop ? { address: shop.address, lat: shop.lat, lng: shop.lng } : null,
   )
@@ -32,7 +36,7 @@ export function ShopDetailsForm({ shop }: { shop?: MyShop }) {
     setError(null)
     startTransition(async () => {
       const base = { name, phone, address: address.address, lat: address.lat, lng: address.lng }
-      const result = shop ? await updateShopSettings({ ...base, description }) : await registerShop(base)
+      const result = shop ? await updateShopSettings({ ...base, description, category }) : await registerShop(base)
       if (result.error) {
         setError(result.error)
         return
@@ -48,6 +52,19 @@ export function ShopDetailsForm({ shop }: { shop?: MyShop }) {
         {t('Nom de la boutique')}
         <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} className={inputClass} />
       </label>
+      {shop && (
+        <label className="flex flex-col gap-1 text-sm">
+          {t('Type de boutique')}
+          <select value={category} onChange={(e) => setCategory(e.target.value)} className={inputClass}>
+            {SHOP_CATEGORIES.map((c) => (
+              <option key={c.slug} value={c.slug}>
+                {t(c.label)}
+              </option>
+            ))}
+          </select>
+          <span className="text-xs text-zinc-500">{t('Les clients filtrent les boutiques par type sur l’accueil.')}</span>
+        </label>
+      )}
       {shop && (
         <label className="flex flex-col gap-1 text-sm">
           {t('Description (facultatif)')}

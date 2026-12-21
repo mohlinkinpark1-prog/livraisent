@@ -12,6 +12,7 @@ export type MyShop = {
   is_open: boolean
   is_active: boolean
   opening_hours?: OpeningHours | null
+  category?: string
 }
 export type MyProduct = {
   id: string
@@ -28,7 +29,7 @@ export type MyProduct = {
 export async function getMyShop(supabase: SupabaseClient, userId: string): Promise<MyShop | null> {
   const { data, error } = await supabase
     .from('shops')
-    .select('id, name, description, address, lat, lng, phone, is_open, is_active, opening_hours')
+    .select('id, name, description, address, lat, lng, phone, is_open, is_active, opening_hours, category')
     .eq('owner_id', userId)
     .maybeSingle<MyShop>()
   if (error) throw new Error(`Impossible de charger votre boutique : ${error.message}`)

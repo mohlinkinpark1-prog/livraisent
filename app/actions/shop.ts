@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { isValidHours, type OpeningHours } from '@/lib/shop/hours'
 import { IMAGE_EXTENSIONS as IMAGE_TYPES, MAX_IMAGE_BYTES } from '@/lib/shop/images'
 import { createServerSupabase } from '@/lib/supabase/server'
+import { CATEGORY_SLUGS, guessCategory } from '@/lib/shop/categories'
 
 type Result = { error?: string }
 type Supabase = Awaited<ReturnType<typeof createServerSupabase>>
@@ -25,6 +26,7 @@ export type ShopSettingsInput = {
   lat: number
   lng: number
   phone: string
+  category?: string
 }
 
 const BUCKET = 'products'
@@ -56,7 +58,15 @@ const updateSchema = z.object({
   priceDzd: priceDzd.optional(),
   isAvailable: z.boolean().optional(),
 })
-const settingsSchema = z.object({ name, description, address, lat, lng, phone })
+const settingsSchema = z.object({
+  name,
+  description,
+  address,
+  lat,
+  lng,
+  phone,
+  category: z.enum(CATEGORY_SLUGS, { error: 'Catégorie inconnue' }).optional(),
+})
 
 function firstIssue(error: z.ZodError, fallback: string): string {
   return error.issues[0]?.message ?? fallback
@@ -121,6 +131,8 @@ export async function registerShop(input: RegisterShopInput): Promise<Result> {
     p_phone: parsed.data.phone,
   })
   if (error) return { error: error.code === BUSINESS_ERROR ? error.message : 'La boutique n’a pas pu être créée, réessayez' }
+  // catégorie devinée d'après le nom, modifiable dans les réglages (au mieux)
+  await supabase.from('shops').update({ category: guessCategory(parsed.data.name) }).eq('owner_id', auth.claims.sub)
   revalidateCatalog()
   return {}
 }
@@ -243,6 +255,7 @@ export async function updateShopSettings(input: ShopSettingsInput): Promise<Resu
       lat: parsed.data.lat,
       lng: parsed.data.lng,
       phone: parsed.data.phone,
+      ...(parsed.data.category ? { category: parsed.data.category } : {}),
     })
     .eq('id', shop.id)
     .select('id')

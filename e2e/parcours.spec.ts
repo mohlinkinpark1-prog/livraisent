@@ -20,6 +20,28 @@ test.describe('visiteur', () => {
     await expect(page.getByText('Lait Candia 1 L')).toBeVisible()
   })
 
+  test('cherche un produit dans toutes les boutiques', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('searchbox', { name: 'Rechercher un produit' }).fill('lait')
+    await page.getByRole('button', { name: 'Chercher' }).click()
+    await expect(page).toHaveURL(/\/recherche\?q=lait/)
+    await expect(page.getByText('Lait Candia 1 L')).toBeVisible()
+    await page.getByRole('button', { name: 'Ajouter Lait Candia 1 L au panier' }).click()
+    await expect(page.getByText('Ajouté au panier')).toBeVisible()
+  })
+
+  test('filtre les boutiques par type', async ({ page }) => {
+    await page.goto('/')
+    const types = page.getByRole('navigation', { name: 'Types de boutiques' })
+    await types.getByRole('link', { name: 'Boulangerie' }).click()
+    await expect(page).toHaveURL(/categorie=boulangerie/)
+    const list = page.locator('#boutiques')
+    await expect(list.getByText('Boulangerie Ennour')).toBeVisible()
+    await expect(list.getByText('Phone Store Blida')).toHaveCount(0)
+    await types.getByRole('link', { name: 'Toutes' }).click()
+    await expect(list.getByText('Phone Store Blida')).toBeVisible()
+  })
+
   test('les heures et les unités s’affichent correctement', async ({ page }) => {
     await page.goto(`/shops/${SHOP}`)
     // « 1 kg » ne doit pas devenir « 1 Kg » (ancien bug de capitalisation)

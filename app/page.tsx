@@ -2,7 +2,9 @@ import { Banknote, Bike, Clock, MapPinned, Store } from 'lucide-react'
 import Link from 'next/link'
 import { io } from 'next/cache'
 import { Suspense } from 'react'
+import { SearchForm } from '@/components/search/SearchForm'
 import { ShopCard } from '@/components/shop/ShopCard'
+import { SHOP_CATEGORIES } from '@/lib/shop/categories'
 import { getT } from '@/lib/i18n/server'
 import { ProductCard } from '@/components/shop/ProductCard'
 import { getOpenShops, getPromotions } from '@/lib/queries/shops'
@@ -37,8 +39,11 @@ async function Promotions() {
   )
 }
 
-async function ShopList() {
-  const [shops, t] = await Promise.all([getOpenShops(), getT()])
+type HomeProps = { searchParams: Promise<{ categorie?: string | string[] }> }
+
+/** Pastilles des types de boutiques présents parmi les boutiques ouvertes, puis la liste filtrée. */
+async function ShopList({ searchParams }: HomeProps) {
+  const [shops, t, params] = await Promise.all([getOpenShops(), getT(), searchParams])
   await io()
   const now = new Date()
   if (shops.length === 0) {
@@ -46,14 +51,41 @@ async function ShopList() {
       <p className="card p-4 text-center text-zinc-500">{t('Aucune boutique ouverte pour le moment. Revenez un peu plus tard.')}</p>
     )
   }
+  const raw = Array.isArray(params.categorie) ? params.categorie[0] : params.categorie
+  const present = SHOP_CATEGORIES.filter((c) => shops.some((s) => (s.category ?? 'autre') === c.slug))
+  const active = present.some((c) => c.slug === raw) ? raw : null
+  const visible = active ? shops.filter((s) => (s.category ?? 'autre') === active) : shops
+  const chip = 'inline-flex min-h-10 shrink-0 items-center rounded-full px-4 text-sm font-semibold transition'
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {shops.map((shop) => (
-        <li key={shop.id}>
-          <ShopCard shop={shop} t={t} now={now} />
-        </li>
-      ))}
-    </ul>
+    <>
+      {present.length > 1 && (
+        <nav aria-label={t('Types de boutiques')} className="-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+          <ul className="flex gap-2">
+            <li>
+              <Link href="/#boutiques" scroll={false} aria-current={active ? undefined : 'page'}
+                className={`${chip} ${active ? 'bg-surface text-zinc-700 shadow-soft dark:text-zinc-300' : 'bg-brand text-brand-fg shadow-soft'}`}>
+                {t('Toutes')}
+              </Link>
+            </li>
+            {present.map((c) => (
+              <li key={c.slug}>
+                <Link href={`/?categorie=${c.slug}#boutiques`} scroll={false} aria-current={active === c.slug ? 'page' : undefined}
+                  className={`${chip} ${active === c.slug ? 'bg-brand text-brand-fg shadow-soft' : 'bg-surface text-zinc-700 shadow-soft dark:text-zinc-300'}`}>
+                  {t(c.label)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {visible.map((shop) => (
+          <li key={shop.id}>
+            <ShopCard shop={shop} t={t} now={now} />
+          </li>
+        ))}
+      </ul>
+    </>
   )
 }
 
@@ -73,7 +105,7 @@ const PERKS = [
   { icon: Clock, title: 'Rapide', text: 'Les boutiques de votre quartier.' },
 ]
 
-export default async function Home() {
+export default async function Home({ searchParams }: HomeProps) {
   const t = await getT()
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-4 pt-6 pb-10 sm:pt-10">
@@ -92,10 +124,8 @@ export default async function Home() {
           <p className="text-sm text-white/70 sm:text-base">
             {t('Épicerie, pain, téléphone ou colis à déposer : un livreur du quartier s’en charge, et vous payez en espèces à la porte.')}
           </p>
+          <SearchForm t={t} className="mt-1" />
           <div className="flex flex-wrap gap-3">
-            <a href="#boutiques" className="btn-primary">
-              {t('Voir les boutiques')}
-            </a>
             <Link href="/envoyer" className="inline-flex min-h-12 items-center rounded-full bg-white px-5 font-semibold text-zinc-950 transition hover:bg-white/90">
               {t('Envoyer un colis')}
             </Link>
@@ -128,7 +158,7 @@ export default async function Home() {
           <p className="text-zinc-500">{t('Choisissez, commandez, c’est livré.')}</p>
         </div>
         <Suspense fallback={<ShopListSkeleton label={t('Chargement des boutiques')} />}>
-          <ShopList />
+          <ShopList searchParams={searchParams} />
         </Suspense>
       </section>
 
