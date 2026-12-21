@@ -54,7 +54,7 @@ export async function getAdminShops(supabase: SupabaseClient): Promise<AdminShop
 export async function getAdminDrivers(supabase: SupabaseClient): Promise<AdminDriver[]> {
   const { data, error } = await supabase
     .from('driver_profiles')
-    .select('id, vehicle_type, is_active, is_online, last_seen_at, verification_status, profile:profiles(full_name, phone, is_active)')
+    .select('id, vehicle_type, is_active, is_online, last_seen_at, verification_status, profile:profiles!driver_profiles_id_fkey(full_name, phone, is_active)')
     .order('is_online', { ascending: false })
   if (error) throw new Error(`Impossible de charger les livreurs : ${error.message}`)
   return (data ?? []) as unknown as AdminDriver[]
@@ -106,7 +106,7 @@ const SIGNED_URL_SECONDS = 600
 export async function getPendingDriverReviews(supabase: SupabaseClient): Promise<DriverReview[]> {
   const { data, error } = await supabase
     .from('driver_profiles')
-    .select('id, vehicle_type, plate_number, documents_submitted_at, profile:profiles(full_name, phone)')
+    .select('id, vehicle_type, plate_number, documents_submitted_at, profile:profiles!driver_profiles_id_fkey(full_name, phone)')
     .eq('verification_status', 'pending')
     .order('documents_submitted_at')
   if (error) throw new Error(`Impossible de charger les vérifications : ${error.message}`)
