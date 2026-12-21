@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { DOCUMENT_TYPES, DRIVER_DOCS_BUCKET, type DocumentType, type VerificationStatus } from '@/lib/driver/documents'
 import type { VehicleType } from '@/lib/driver/vehicles'
 import { startOfDayAlgiers } from '@/lib/queries/shop-orders'
 
@@ -11,6 +12,9 @@ export type DriverProfile = {
   current_lat: number | null
   accuracy_m?: number | null
   current_lng: number | null
+  verification_status: VerificationStatus
+  verification_note: string | null
+  plate_number: string | null
 }
 
 export type DriverDayStats = { delivered: number; earnedDzd: number; inProgress: number }
@@ -19,7 +23,7 @@ export type DriverDayStats = { delivered: number; earnedDzd: number; inProgress:
 export async function getMyDriver(supabase: SupabaseClient, userId: string): Promise<DriverProfile | null> {
   const { data } = await supabase
     .from('driver_profiles')
-    .select('id, vehicle_type, is_active, is_online, last_seen_at, current_lat, current_lng, accuracy_m')
+    .select('id, vehicle_type, is_active, is_online, last_seen_at, current_lat, current_lng, accuracy_m, verification_status, verification_note, plate_number')
     .eq('id', userId)
     .maybeSingle<DriverProfile>()
   return data ?? null
@@ -47,4 +51,11 @@ export async function getDriverDayStats(supabase: SupabaseClient, userId: string
     earnedDzd: rows.reduce((sum, r) => sum + r.driver_amount_dzd, 0),
     inProgress: inProgress.count ?? 0,
   }
+}
+
+/** Documents déjà déposés par le livreur (RLS Storage : son dossier). */
+export async function getMyDocuments(supabase: SupabaseClient, driverId: string): Promise<DocumentType[]> {
+  const { data } = await supabase.storage.from(DRIVER_DOCS_BUCKET).list(driverId)
+  const names = new Set((data ?? []).map((f) => f.name))
+  return DOCUMENT_TYPES.filter((d) => names.has(d))
 }

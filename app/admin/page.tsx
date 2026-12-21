@@ -1,9 +1,10 @@
 import { Suspense } from 'react'
-import { AccountToggle, CancelOrderForm, PricingForm, UnlockCodeButton } from '@/components/admin/AdminActions'
+import { AccountToggle, CancelOrderForm, DriverReviewActions, PricingForm, UnlockCodeButton } from '@/components/admin/AdminActions'
 import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge'
 import { RefreshButton } from '@/components/shop/RefreshButton'
 import { requireRole } from '@/lib/auth/require-role'
-import { getAdminDrivers, getAdminOpenOrders, getAdminShops, getPricing } from '@/lib/queries/admin'
+import { getAdminDrivers, getAdminOpenOrders, getAdminShops, getPendingDriverReviews, getPricing } from '@/lib/queries/admin'
+import { DOCUMENT_LABELS } from '@/lib/driver/documents'
 import { formatDzd } from '@/lib/money'
 import { createServerSupabase } from '@/lib/supabase/server'
 
@@ -24,6 +25,12 @@ function Section({ title, count, children }: { title: string; count?: number; ch
   )
 }
 
+const VERIFICATION_LABELS: Record<string, string> = {
+  none: 'documents non envoyés',
+  pending: 'à vérifier',
+  rejected: 'documents refusés',
+}
+
 function Inactive() {
   return <span className="rounded-full bg-zinc-200 px-2 py-0.5 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">désactivé</span>
 }
@@ -31,11 +38,12 @@ function Inactive() {
 async function AdminHome() {
   await requireRole('admin', '/admin')
   const supabase = await createServerSupabase()
-  const [orders, shops, drivers, pricing] = await Promise.all([
+  const [orders, shops, drivers, pricing, reviews] = await Promise.all([
     getAdminOpenOrders(supabase),
     getAdminShops(supabase),
     getAdminDrivers(supabase),
     getPricing(supabase),
+    getPendingDriverReviews(supabase),
   ])
   const onlineDrivers = drivers.filter((d) => d.is_online && d.is_active).length
   const openShops = shops.filter((s) => s.is_open && s.is_active).length
@@ -61,6 +69,41 @@ async function AdminHome() {
           <dd className="text-3xl font-bold tabular-nums">{onlineDrivers}</dd>
         </div>
       </dl>
+
+      {reviews.length > 0 && (
+        <Section title="Livreurs à vérifier" count={reviews.length}>
+          <ul className="flex flex-col gap-3">
+            {reviews.map((r) => (
+              <li key={r.id} className="card flex flex-col gap-3 p-4 text-sm">
+                <div>
+                  <p className="font-medium">{r.profile?.full_name || 'Livreur'}</p>
+                  <p className="text-zinc-600 dark:text-zinc-400">
+                    {r.vehicle_type}
+                    {r.plate_number && ` · plaque ${r.plate_number}`} · {r.profile?.phone ?? 'sans téléphone'} · envoyé le{' '}
+                    {when(r.documents_submitted_at)}
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  {r.documents.map((d) => (
+                    <figure key={d.type} className="flex flex-col gap-1">
+                      {d.url ? (
+                        <a href={d.url} target="_blank" rel="noopener noreferrer" title="Ouvrir en grand">
+                          {/* eslint-disable-next-line @next/next/no-img-element -- lien signé temporaire, pas d'optimisation */}
+                          <img src={d.url} alt={DOCUMENT_LABELS[d.type].title} className="h-40 w-full rounded-lg object-cover" />
+                        </a>
+                      ) : (
+                        <p className="flex h-40 items-center justify-center rounded-lg bg-zinc-100 text-zinc-500 dark:bg-zinc-900">Document manquant</p>
+                      )}
+                      <figcaption className="text-zinc-500">{DOCUMENT_LABELS[d.type].title}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+                <DriverReviewActions driverId={r.id} name={r.profile?.full_name || 'le livreur'} />
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
 
       <Section title="Commandes en cours" count={orders.length}>
         {orders.length === 0 ? (
@@ -129,7 +172,12 @@ async function AdminHome() {
               <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
                 <div>
                   <p className="font-medium">
-                    {d.profile?.full_name || 'Livreur'} {!d.is_active && <Inactive />}
+                    {d.profile?.full_name || 'Livreur'} {!d.is_active && <Inactive />}{' '}
+                    {d.verification_status !== 'approved' && (
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                        {VERIFICATION_LABELS[d.verification_status] ?? 'non vérifié'}
+                      </span>
+                    )}
                   </p>
                   <p className="text-zinc-600 dark:text-zinc-400">
                     {d.vehicle_type} · {d.profile?.phone ?? 'sans téléphone'} · {d.is_online ? 'en ligne' : 'hors ligne'} · vu{' '}

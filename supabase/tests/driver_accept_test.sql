@@ -27,6 +27,8 @@ insert into driver_profiles (id, vehicle_type, is_online) values
   ('00000000-0000-0000-0000-000000000503', 'moto', true),
   ('00000000-0000-0000-0000-000000000504', 'vélo', true),
   ('00000000-0000-0000-0000-000000000505', 'vélo', false);
+-- Comptes livreurs déjà vérifiés (voir driver_verification_test.sql)
+update driver_profiles set verification_status = 'approved';
 insert into shops (id, owner_id, name, address, lat, lng, is_open) values
   ('00000000-0000-0000-0000-0000000005a1', '00000000-0000-0000-0000-000000000502', 'A', 'Alger', 36.75, 3.05, true);
 insert into orders (id, customer_id, shop_id, status, subtotal_dzd, delivery_fee_dzd, total_dzd,

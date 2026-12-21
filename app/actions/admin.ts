@@ -96,3 +96,18 @@ export async function updatePricing(input: { suggestedDzd: number; minDzd: numbe
   revalidatePath('/checkout')
   return {}
 }
+
+/** Valide les documents d'un livreur, ou les refuse avec ce qu'il doit corriger. */
+export async function reviewDriver(driverId: string, approve: boolean, note: string): Promise<Result> {
+  if (!id.safeParse(driverId).success || typeof approve !== 'boolean') return { error: 'Livreur introuvable' }
+  const motif = (note ?? '').trim()
+  if (!approve && !motif) return { error: 'Indiquez au livreur ce qu’il doit corriger' }
+  if (motif.length > 300) return { error: 'Motif trop long (300 caractères maximum)' }
+  const c = await adminClient()
+  if ('error' in c) return { error: c.error }
+  const { error } = await c.supabase.rpc('admin_review_driver', { p_driver_id: driverId, p_approve: approve, p_note: motif || null })
+  if (error) return dbError(error)
+  revalidatePath('/admin')
+  revalidatePath('/livreur')
+  return {}
+}

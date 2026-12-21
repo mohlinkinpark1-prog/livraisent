@@ -33,6 +33,8 @@ on conflict (id) do update set role = excluded.role, full_name = excluded.full_n
 insert into driver_profiles (id, vehicle_type, is_active) values
   ('00000000-0000-0000-0000-0000000000d1', 'moto', true),
   ('00000000-0000-0000-0000-0000000000d2', 'moto', false);
+-- Comptes livreurs déjà vérifiés (voir driver_verification_test.sql)
+update driver_profiles set verification_status = 'approved';
 
 insert into shops (id, owner_id, name, address, lat, lng, is_open) values
   ('00000000-0000-0000-0000-00000000005a', '00000000-0000-0000-0000-0000000000c1',

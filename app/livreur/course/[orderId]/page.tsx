@@ -4,6 +4,7 @@ import { DriverCourse } from '@/components/driver/DriverCourse'
 import { requireRole } from '@/lib/auth/require-role'
 import { getDriverCourse } from '@/lib/queries/courses'
 import { getMyDriver } from '@/lib/queries/driver'
+import { getMyRating, getUserCards } from '@/lib/queries/user-cards'
 import { createServerSupabase } from '@/lib/supabase/server'
 
 type Props = { params: Promise<{ orderId: string }> }
@@ -14,9 +15,13 @@ async function CourseContent({ params }: Props) {
   const supabase = await createServerSupabase()
   const [driver, course] = await Promise.all([getMyDriver(supabase, profile.id), getDriverCourse(supabase, orderId, profile.id)])
   if (!driver || !course) notFound()
+  const [cards, myRating] = await Promise.all([
+    getUserCards(supabase, [course.customer_id]),
+    course.status === 'delivered' ? getMyRating(supabase, course.id, profile.id) : Promise.resolve(null),
+  ])
 
   const position = driver.current_lat !== null && driver.current_lng !== null ? { lat: driver.current_lat, lng: driver.current_lng, accuracy: driver.accuracy_m ?? undefined } : null
-  return <DriverCourse course={course} driverId={profile.id} vehicle={driver.vehicle_type} initialPosition={position} />
+  return <DriverCourse course={course} driverId={profile.id} vehicle={driver.vehicle_type} initialPosition={position} customer={cards[course.customer_id]} myRating={myRating} />
 }
 
 export default function CoursePage(props: Props) {

@@ -6,6 +6,7 @@ import { requireRole } from '@/lib/auth/require-role'
 import { getMyCounterOffers } from '@/lib/queries/counter-offers'
 import { getCurrentCourse, getOpenCourses } from '@/lib/queries/courses'
 import { getMyDriver } from '@/lib/queries/driver'
+import { getUserCards } from '@/lib/queries/user-cards'
 import { createServerSupabase } from '@/lib/supabase/server'
 
 async function OffersContent() {
@@ -31,6 +32,7 @@ async function OffersContent() {
     getOpenCourses(supabase, position),
     getMyCounterOffers(supabase, profile.id),
   ])
+  const customers = await getUserCards(supabase, offers.map((o) => o.customer_id))
 
   return (
     <>
@@ -51,7 +53,7 @@ async function OffersContent() {
       {offers.length === 0 ? (
         <p className="text-zinc-500">Aucune course prête pour le moment.</p>
       ) : (
-        offers.map((o) => <CourseOfferCard key={o.id} offer={o} disabled={current !== null} myCounter={myCounters.get(o.id) ?? null} />)
+        offers.map((o) => <CourseOfferCard key={o.id} offer={o} disabled={current !== null} myCounter={myCounters.get(o.id) ?? null} customer={customers[o.customer_id]} />)
       )}
     </>
   )

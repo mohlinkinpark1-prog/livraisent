@@ -1275,3 +1275,16 @@ git commit -m "feat(livreur): app Android Capacitor avec GPS en arrière-plan"
 - **Couverture de la spec** : espaces client (4, 5, 6, 7, 8, 14), boutique (9, 10), livreur (11, 12, 13), admin (16), GPS/carte (6, 13, 14), notifications (15), sécurité/RLS (2, 3), erreurs (6, 7, 12, 13, 14), tests (chaque tâche + 17), lots (mappés 1→18). Paiement espèces et partage boutique/livreur : tâches 7, 10, 13 + checklist 17. GPS en arrière-plan : tâche 18. Marché Algérie (DZD, Alger) : contraintes globales. Gratuit au lancement : aucune tâche de facturation.
 - **Cohérence des noms** : `create_order`, `shop_accept_order`, `shop_mark_ready`, `driver_accept_order`, `mark_picked_up`, `confirm_delivery`, `register_shop`, `register_driver`, `shop_reject_order`, `admin_unlock_delivery_code`, `computeSplit`, `getMapProvider`, `defaultPositionSource` - utilisés avec le même nom dans toutes les tâches. `startPositionSender` / `startHeartbeat` distincts. `OrderStatus` / `Role` définis une seule fois en tâche 3.
 - **Points de vigilance** : chacun a son test dans sa tâche (1→6, 2→13, 3→12, 4→7, 5→14, 6→18, 7→13, 8→2).
+### Notes et avis, fiche du livreur (inspiré de Yassir / inDrive)
+
+- Migration `0017_ratings` : table `ratings` (lecture : l'auteur, la personne notée, l'admin ; écriture seulement par `rate_order`), RPC `rate_order` (commande livrée, une note par personne, 7 jours), RPC `get_user_cards` (prénom, note moyenne, nombre d'avis, courses livrées, véhicule ; aucun contact).
+- Le client note le livreur sur la page de la commande livrée ; le livreur note le client sur l'écran « Course livrée ».
+- Fiche du livreur sur les contre-offres et dans le suivi ; fiche du client sur les offres et la course du livreur.
+- Pas encore de photo : il faudra un espace de stockage des avatars (à faire plus tard).
+
+### Vérification des livreurs
+
+- Migration `0018_driver_verification` : statut de vérification sur `driver_profiles` (none, pending, approved, rejected), espace privé `driver-documents` (« {id}/identite|permis|plaque »), RPC `submit_driver_documents` et `admin_review_driver`.
+- Un livreur non vérifié ne peut ni passer en ligne, ni voir les courses, ni accepter ou contre-proposer. Vélo : pièce d'identité seulement.
+- Les livreurs déjà inscrits sont marqués vérifiés par la migration (comptes de test).
+- Photos réduites en JPEG 1600 px dans le navigateur, puis envoyées directement à Supabase Storage. L'admin les voit par liens signés de 10 minutes.

@@ -122,7 +122,7 @@ export async function setOnline(online: boolean): Promise<Result> {
     .update(online ? { is_online: true, last_seen_at: new Date().toISOString() } : { is_online: false })
     .eq('id', userId)
     .select('id')
-  if (error) return { error: 'Impossible de changer votre disponibilité, réessayez' }
+  if (error) return { error: error.code === BUSINESS_ERROR ? error.message : 'Impossible de changer votre disponibilité, réessayez' }
   if (!data || data.length === 0) return { error: 'Compte livreur introuvable ou suspendu' }
   revalidatePath('/livreur')
   return {}
@@ -145,4 +145,16 @@ export async function counterOffer(orderId: string, feeDzd: number): Promise<{ o
   revalidatePath('/livreur/offers')
   notifyLater('counter_offer', orderId)
   return { ok: true }
+}
+
+/** Envoie les documents déposés (et la plaque) pour validation par l'admin. */
+export async function submitDriverDocuments(plateNumber: string): Promise<Result> {
+  if (typeof plateNumber !== 'string' || plateNumber.length > 40) return { error: 'Numéro d’immatriculation invalide' }
+  const { supabase, userId } = await currentUser()
+  if (!userId) return { error: 'Connectez-vous' }
+  const { error } = await supabase.rpc('submit_driver_documents', { p_plate_number: plateNumber.trim() || null })
+  if (error) return { error: error.code === BUSINESS_ERROR ? error.message : 'Envoi impossible pour le moment, réessayez' }
+  revalidatePath('/livreur')
+  revalidatePath('/admin')
+  return {}
 }

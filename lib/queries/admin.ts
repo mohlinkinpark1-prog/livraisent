@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { DRIVER_DOCS_BUCKET, documentPath, requiredDocuments, type DocumentType } from '@/lib/driver/documents'
 import type { OrderStatus } from '@/lib/types'
 
 export type AdminShop = {
@@ -18,6 +19,7 @@ export type AdminDriver = {
   is_active: boolean
   is_online: boolean
   last_seen_at: string | null
+  verification_status: string
   profile: { full_name: string; phone: string | null; is_active: boolean } | null
 }
 
@@ -52,7 +54,7 @@ export async function getAdminShops(supabase: SupabaseClient): Promise<AdminShop
 export async function getAdminDrivers(supabase: SupabaseClient): Promise<AdminDriver[]> {
   const { data, error } = await supabase
     .from('driver_profiles')
-    .select('id, vehicle_type, is_active, is_online, last_seen_at, profile:profiles(full_name, phone, is_active)')
+    .select('id, vehicle_type, is_active, is_online, last_seen_at, verification_status, profile:profiles(full_name, phone, is_active)')
     .order('is_online', { ascending: false })
   if (error) throw new Error(`Impossible de charger les livreurs : ${error.message}`)
   return (data ?? []) as unknown as AdminDriver[]
@@ -86,4 +88,37 @@ export async function getPricing(supabase: SupabaseClient): Promise<Pricing> {
     maxDzd: v.get('delivery_fee_max_dzd') ?? 3000,
     commissionPct: v.get('platform_commission_pct') ?? 0,
   }
+}
+
+export type DriverReview = {
+  id: string
+  vehicle_type: string
+  plate_number: string | null
+  documents_submitted_at: string | null
+  profile: { full_name: string; phone: string | null } | null
+  /** Liens temporaires (10 min) vers les photos privées ; null si le document manque. */
+  documents: { type: DocumentType; url: string | null }[]
+}
+
+const SIGNED_URL_SECONDS = 600
+
+/** Livreurs dont les documents attendent une validation, les plus anciens d'abord. */
+export async function getPendingDriverReviews(supabase: SupabaseClient): Promise<DriverReview[]> {
+  const { data, error } = await supabase
+    .from('driver_profiles')
+    .select('id, vehicle_type, plate_number, documents_submitted_at, profile:profiles(full_name, phone)')
+    .eq('verification_status', 'pending')
+    .order('documents_submitted_at')
+  if (error) throw new Error(`Impossible de charger les vérifications : ${error.message}`)
+  const rows = (data ?? []) as unknown as Omit<DriverReview, 'documents'>[]
+  return Promise.all(
+    rows.map(async (row) => {
+      const types = requiredDocuments(row.vehicle_type)
+      const { data: signed } = await supabase.storage
+        .from(DRIVER_DOCS_BUCKET)
+        .createSignedUrls(types.map((t) => documentPath(row.id, t)), SIGNED_URL_SECONDS)
+      const documents = types.map((type, i) => ({ type, url: signed?.[i]?.signedUrl ?? null }))
+      return { ...row, documents }
+    }),
+  )
 }

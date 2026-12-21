@@ -1,132 +1,215 @@
-'use client'
+"use client";
 
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
-import { confirmDelivery, markPickedUp } from '@/app/actions/driver'
-import { MapView } from '@/components/map/MapView'
-import { errorBox, inputClass, primaryButton } from '@/components/shop/boutique-ui'
-import { useWakeLock } from '@/hooks/useWakeLock'
-import { formatAccuracy, isApproximate } from '@/lib/geo/accuracy'
-import { formatKm } from '@/lib/geo/distance'
-import { browserPositionSource, startPositionSender, type Fix, type PositionSource } from '@/lib/geo/position-sender'
-import { formatDuration, getRoute, profileForVehicle, type RouteResult } from '@/lib/geo/route'
-import { formatDzd } from '@/lib/money'
-import type { Course } from '@/lib/queries/courses'
-import type { LatLng } from '@/lib/types'
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { confirmDelivery, markPickedUp } from "@/app/actions/driver";
+import { MapView } from "@/components/map/MapView";
+import { PersonCard } from "@/components/profile/PersonCard";
+import { RateOrderForm } from "@/components/ratings/RateOrderForm";
+import {
+  errorBox,
+  inputClass,
+  primaryButton,
+} from "@/components/shop/boutique-ui";
+import { useWakeLock } from "@/hooks/useWakeLock";
+import { formatAccuracy, isApproximate } from "@/lib/geo/accuracy";
+import { formatKm } from "@/lib/geo/distance";
+import {
+  browserPositionSource,
+  startPositionSender,
+  type Fix,
+  type PositionSource,
+} from "@/lib/geo/position-sender";
+import {
+  formatDuration,
+  getRoute,
+  profileForVehicle,
+  type RouteResult,
+} from "@/lib/geo/route";
+import { formatDzd } from "@/lib/money";
+import type { Course } from "@/lib/queries/courses";
+import type { MyRating, UserCard } from "@/lib/queries/user-cards";
+import type { LatLng } from "@/lib/types";
 
-const ROUTE_REFRESH_MS = 30_000
+const ROUTE_REFRESH_MS = 30_000;
 
 function mapsLink(to: LatLng): string {
-  return `https://www.google.com/maps/dir/?api=1&destination=${to.lat},${to.lng}&travelmode=driving`
+  return `https://www.google.com/maps/dir/?api=1&destination=${to.lat},${to.lng}&travelmode=driving`;
 }
 
-type Props = { course: Course; driverId: string; vehicle: string; initialPosition: Fix | null }
+type Props = {
+  course: Course;
+  driverId: string;
+  vehicle: string;
+  initialPosition: Fix | null;
+  /** Fiche du client : prénom, note, commandes reçues. */
+  customer?: UserCard;
+  /** Ma note sur ce client, une fois la course livrée. */
+  myRating?: MyRating | null;
+};
 
 /** Écran de course du livreur : carte, itinéraire, récupération, livraison avec code. */
-export function DriverCourse({ course, driverId, vehicle, initialPosition }: Props) {
-  const router = useRouter()
-  const active = course.status === 'assigned' || course.status === 'picked_up'
-  const [position, setPosition] = useState<Fix | null>(initialPosition)
-  const positionRef = useRef<LatLng | null>(position)
-  const [gpsError, setGpsError] = useState<string | null>(null)
-  const [route, setRoute] = useState<RouteResult | null>(null)
-  const screenOn = useWakeLock(active)
+export function DriverCourse({
+  course,
+  driverId,
+  vehicle,
+  initialPosition,
+  customer,
+  myRating = null,
+}: Props) {
+  const router = useRouter();
+  const active = course.status === "assigned" || course.status === "picked_up";
+  const [position, setPosition] = useState<Fix | null>(initialPosition);
+  const positionRef = useRef<LatLng | null>(position);
+  const [gpsError, setGpsError] = useState<string | null>(null);
+  const [route, setRoute] = useState<RouteResult | null>(null);
+  const screenOn = useWakeLock(active);
 
-  const errand = course.kind === 'errand'
-  const shop: LatLng | null = course.pickup ? { lat: course.pickup.lat, lng: course.pickup.lng } : null
-  const client: LatLng = { lat: course.delivery_lat, lng: course.delivery_lng }
-  const target = course.status === 'assigned' && shop ? shop : client
+  const errand = course.kind === "errand";
+  const shop: LatLng | null = course.pickup
+    ? { lat: course.pickup.lat, lng: course.pickup.lng }
+    : null;
+  const client: LatLng = { lat: course.delivery_lat, lng: course.delivery_lng };
+  const target = course.status === "assigned" && shop ? shop : client;
 
   // Position : envoyée au client et à la boutique (toutes les 5 s) pendant la course
   useEffect(() => {
-    if (!active) return
-    const base = browserPositionSource()
+    if (!active) return;
+    const base = browserPositionSource();
     const tapped: PositionSource = {
       watch: (cb, onError) =>
-        base.watch(
-          (p) => {
-            positionRef.current = p
-            setPosition(p)
-            setGpsError(null)
-            cb(p)
-          },
-          onError,
-        ),
-    }
-    return startPositionSender(course.id, driverId, { source: tapped, onError: setGpsError })
-  }, [active, course.id, driverId])
+        base.watch((p) => {
+          positionRef.current = p;
+          setPosition(p);
+          setGpsError(null);
+          cb(p);
+        }, onError),
+    };
+    return startPositionSender(course.id, driverId, {
+      source: tapped,
+      onError: setGpsError,
+    });
+  }, [active, course.id, driverId]);
 
   // Itinéraire vers la prochaine étape, rafraîchi toutes les 30 s (quota ORS)
   useEffect(() => {
-    if (!active) return
-    let cancelled = false
+    if (!active) return;
+    let cancelled = false;
     const refresh = async () => {
-      const from = positionRef.current ?? (course.status === 'picked_up' ? shop : null)
-      if (!from) return
-      const r = await getRoute(from, target, profileForVehicle(vehicle))
-      if (!cancelled && r) setRoute(r)
-    }
-    void refresh()
-    const timer = setInterval(refresh, ROUTE_REFRESH_MS)
+      const from =
+        positionRef.current ?? (course.status === "picked_up" ? shop : null);
+      if (!from) return;
+      const r = await getRoute(from, target, profileForVehicle(vehicle));
+      if (!cancelled && r) setRoute(r);
+    };
+    void refresh();
+    const timer = setInterval(refresh, ROUTE_REFRESH_MS);
     return () => {
-      cancelled = true
-      clearInterval(timer)
-    }
+      cancelled = true;
+      clearInterval(timer);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- recalcul à chaque étape, la position est lue via positionRef
-  }, [active, course.status, target.lat, target.lng, vehicle])
+  }, [active, course.status, target.lat, target.lng, vehicle]);
 
   const markers = useMemo(() => {
-    const list = [{ ...client, label: `Client : ${course.delivery_address}`, color: '#1d4ed8' }]
-    if (shop) list.push({ ...shop, label: errand ? `Départ : ${course.pickup?.address ?? ''}` : `Boutique : ${course.pickup?.name ?? ''}`, color: '#15803d' })
+    const list = [
+      {
+        ...client,
+        label: `Client : ${course.delivery_address}`,
+        color: "#1d4ed8",
+      },
+    ];
+    if (shop)
+      list.push({
+        ...shop,
+        label: errand
+          ? `Départ : ${course.pickup?.address ?? ""}`
+          : `Boutique : ${course.pickup?.name ?? ""}`,
+        color: "#15803d",
+      });
     if (position) {
-      const label = isApproximate(position.accuracy) ? 'Vous (position approximative)' : 'Vous'
-      list.push({ lat: position.lat, lng: position.lng, label, color: '#ea580c' })
+      const label = isApproximate(position.accuracy)
+        ? "Vous (position approximative)"
+        : "Vous";
+      list.push({
+        lat: position.lat,
+        lng: position.lng,
+        label,
+        color: "#ea580c",
+      });
     }
-    return list
+    return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- shop et client viennent de la course, stable
-  }, [position, course.id])
+  }, [position, course.id]);
 
-  if (course.status === 'delivered') {
+  if (course.status === "delivered") {
     return (
-      <section className="flex flex-col gap-3 card p-5">
-        <h1 className="text-3xl font-bold">Course livrée</h1>
-        {errand ? (
-          <p>
-            Vous gardez toute la somme encaissée : <strong>{formatDzd(course.driver_amount_dzd)}</strong>.
-          </p>
-        ) : (
-          <p>
-            Remettez {formatDzd(course.shop_amount_dzd)} à {course.shop?.name ?? 'la boutique'}. Votre part :{' '}
-            <strong>{formatDzd(course.driver_amount_dzd)}</strong>.
-          </p>
-        )}
-        <Link href="/livreur/offers" className={`${primaryButton} min-h-12 text-center leading-8`}>
-          Voir d’autres courses
-        </Link>
-      </section>
-    )
+      <>
+        <section className="flex flex-col gap-3 card p-5">
+          <h1 className="text-3xl font-bold">Course livrée</h1>
+          {errand ? (
+            <p>
+              Vous gardez toute la somme encaissée :{" "}
+              <strong>{formatDzd(course.driver_amount_dzd)}</strong>.
+            </p>
+          ) : (
+            <p>
+              Remettez {formatDzd(course.shop_amount_dzd)} à{" "}
+              {course.shop?.name ?? "la boutique"}. Votre part :{" "}
+              <strong>{formatDzd(course.driver_amount_dzd)}</strong>.
+            </p>
+          )}
+          <Link
+            href="/livreur/offers"
+            className={`${primaryButton} min-h-12 text-center leading-8`}
+          >
+            Voir d’autres courses
+          </Link>
+        </section>
+        <RateOrderForm
+          orderId={course.id}
+          who={
+            customer?.first_name
+              ? `le client (${customer.first_name})`
+              : "le client"
+          }
+          existing={myRating}
+        />
+      </>
+    );
   }
 
   return (
     <>
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold">{course.status === 'assigned' ? 'Récupérer la commande' : 'Livrer le client'}</h1>
+        <h1 className="text-3xl font-bold">
+          {course.status === "assigned"
+            ? "Récupérer la commande"
+            : "Livrer le client"}
+        </h1>
         <p className="text-sm text-zinc-500">
-          Étape {course.status === 'assigned' ? '1' : '2'} sur 2
-          {route && ` · ${formatKm(route.distanceMeters / 1000)} · environ ${formatDuration(route.durationSeconds)}`}
+          Étape {course.status === "assigned" ? "1" : "2"} sur 2
+          {route &&
+            ` · ${formatKm(route.distanceMeters / 1000)} · environ ${formatDuration(route.durationSeconds)}`}
         </p>
       </header>
 
       {active && !screenOn && (
         <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
-          Gardez l’écran allumé et cette page ouverte : sinon votre position n’est plus envoyée.
+          Gardez l’écran allumé et cette page ouverte : sinon votre position
+          n’est plus envoyée.
         </p>
       )}
       {position && isApproximate(position.accuracy) && (
-        <p role="note" className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
-          Position approximative ({formatAccuracy(position.accuracy!)}) : cet appareil n’a pas de GPS et se situe par sa
-          connexion internet. Faites la course avec votre téléphone, GPS activé, pour que le client vous voie au bon endroit.
+        <p
+          role="note"
+          className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200"
+        >
+          Position approximative ({formatAccuracy(position.accuracy!)}) : cet
+          appareil n’a pas de GPS et se situe par sa connexion internet. Faites
+          la course avec votre téléphone, GPS activé, pour que le client vous
+          voie au bon endroit.
         </p>
       )}
       {gpsError && (
@@ -135,61 +218,106 @@ export function DriverCourse({ course, driverId, vehicle, initialPosition }: Pro
         </p>
       )}
 
-      <MapView center={position ?? target} markers={markers} route={route?.geometry ?? null} className="h-72 sm:h-96" />
+      <MapView
+        center={position ?? target}
+        markers={markers}
+        route={route?.geometry ?? null}
+        className="h-72 sm:h-96"
+      />
+
+      <PersonCard card={customer} fallback="Client" compact />
 
       <section className="card flex flex-col gap-1 p-5 text-sm">
-        {course.status === 'assigned' ? (
+        {course.status === "assigned" ? (
           <>
-            <p className="font-medium">{errand ? 'Point de départ' : course.pickup?.name}</p>
-            <p className="text-zinc-600 dark:text-zinc-400">{course.pickup?.address}</p>
-            {errand && course.item_description && <p>À récupérer : {course.item_description}</p>}
+            <p className="font-medium">
+              {errand ? "Point de départ" : course.pickup?.name}
+            </p>
+            <p className="text-zinc-600 dark:text-zinc-400">
+              {course.pickup?.address}
+            </p>
+            {errand && course.item_description && (
+              <p>À récupérer : {course.item_description}</p>
+            )}
             {course.pickup?.phone && (
-              <a href={`tel:${course.pickup.phone}`} className="text-link underline">
-                {errand ? 'Appeler au départ' : 'Appeler la boutique'} ({course.pickup.phone})
+              <a
+                href={`tel:${course.pickup.phone}`}
+                className="text-link underline"
+              >
+                {errand ? "Appeler au départ" : "Appeler la boutique"} (
+                {course.pickup.phone})
               </a>
             )}
           </>
         ) : (
           <>
             <p className="font-medium">{course.delivery_address}</p>
-            {course.notes && <p className="text-zinc-600 dark:text-zinc-400">Indications : {course.notes}</p>}
+            {course.notes && (
+              <p className="text-zinc-600 dark:text-zinc-400">
+                Indications : {course.notes}
+              </p>
+            )}
             {course.recipient_phone && (
-              <a href={`tel:${course.recipient_phone}`} className="text-link underline">
+              <a
+                href={`tel:${course.recipient_phone}`}
+                className="text-link underline"
+              >
                 Appeler le destinataire ({course.recipient_phone})
               </a>
             )}
           </>
         )}
-        <a href={mapsLink(target)} target="_blank" rel="noopener noreferrer" className="mt-1 text-link underline">
+        <a
+          href={mapsLink(target)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-1 text-link underline"
+        >
           Ouvrir le trajet dans Google Maps
         </a>
       </section>
 
       <dl className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1 rounded-xl bg-brand-soft p-4 text-sm">
         <dt>À encaisser auprès du client</dt>
-        <dd className="text-right font-semibold tabular-nums">{formatDzd(course.total_dzd)}</dd>
+        <dd className="text-right font-semibold tabular-nums">
+          {formatDzd(course.total_dzd)}
+        </dd>
         {!errand && (
           <>
             <dt>À remettre à la boutique</dt>
-            <dd className="text-right tabular-nums">{formatDzd(course.shop_amount_dzd)}</dd>
+            <dd className="text-right tabular-nums">
+              {formatDzd(course.shop_amount_dzd)}
+            </dd>
           </>
         )}
         <dt>Votre part (livraison)</dt>
-        <dd className="text-right font-semibold tabular-nums text-link">{formatDzd(course.driver_amount_dzd)}</dd>
+        <dd className="text-right font-semibold tabular-nums text-link">
+          {formatDzd(course.driver_amount_dzd)}
+        </dd>
       </dl>
 
-      {course.status === 'assigned' ? (
+      {course.status === "assigned" ? (
         <PickupButton orderId={course.id} onDone={() => router.refresh()} />
       ) : (
-        <DeliveryForm orderId={course.id} total={course.total_dzd} onDone={() => router.refresh()} />
+        <DeliveryForm
+          orderId={course.id}
+          total={course.total_dzd}
+          onDone={() => router.refresh()}
+        />
       )}
     </>
-  )
+  );
 }
 
-function PickupButton({ orderId, onDone }: { orderId: string; onDone: () => void }) {
-  const [error, setError] = useState<string | null>(null)
-  const [pending, startTransition] = useTransition()
+function PickupButton({
+  orderId,
+  onDone,
+}: {
+  orderId: string;
+  onDone: () => void;
+}) {
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
   return (
     <div className="flex flex-col gap-2">
       {error && (
@@ -202,42 +330,50 @@ function PickupButton({ orderId, onDone }: { orderId: string; onDone: () => void
         disabled={pending}
         onClick={() =>
           startTransition(async () => {
-            setError(null)
-            const result = await markPickedUp(orderId)
-            if (result.error) setError(result.error)
-            else onDone()
+            setError(null);
+            const result = await markPickedUp(orderId);
+            if (result.error) setError(result.error);
+            else onDone();
           })
         }
         className={`${primaryButton} min-h-14 text-lg`}
       >
-        {pending ? 'Enregistrement…' : 'J’ai récupéré la commande'}
+        {pending ? "Enregistrement…" : "J’ai récupéré la commande"}
       </button>
     </div>
-  )
+  );
 }
 
-function DeliveryForm({ orderId, total, onDone }: { orderId: string; total: number; onDone: () => void }) {
-  const [code, setCode] = useState('')
-  const [cash, setCash] = useState(String(total))
-  const [error, setError] = useState<string | null>(null)
-  const [pending, startTransition] = useTransition()
+function DeliveryForm({
+  orderId,
+  total,
+  onDone,
+}: {
+  orderId: string;
+  total: number;
+  onDone: () => void;
+}) {
+  const [code, setCode] = useState("");
+  const [cash, setCash] = useState(String(total));
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
 
   return (
     <form
       className="flex flex-col gap-3 card p-5"
       onSubmit={(e) => {
-        e.preventDefault()
-        setError(null)
+        e.preventDefault();
+        setError(null);
         startTransition(async () => {
-          const result = await confirmDelivery(orderId, code, Number(cash))
-          if (result.ok) onDone()
+          const result = await confirmDelivery(orderId, code, Number(cash));
+          if (result.ok) onDone();
           else
             setError(
               result.remaining !== undefined && result.remaining > 0
-                ? `${result.error} : encore ${result.remaining} essai${result.remaining > 1 ? 's' : ''}`
+                ? `${result.error} : encore ${result.remaining} essai${result.remaining > 1 ? "s" : ""}`
                 : result.error,
-            )
-        })
+            );
+        });
       }}
     >
       <h2 className="font-medium">Livraison</h2>
@@ -245,7 +381,9 @@ function DeliveryForm({ orderId, total, onDone }: { orderId: string; total: numb
         Code donné par le client (4 chiffres)
         <input
           value={code}
-          onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 4))}
+          onChange={(e) =>
+            setCode(e.target.value.replace(/\D/g, "").slice(0, 4))
+          }
           inputMode="numeric"
           autoComplete="one-time-code"
           pattern="\d{4}"
@@ -258,26 +396,33 @@ function DeliveryForm({ orderId, total, onDone }: { orderId: string; total: numb
         Montant reçu en espèces (DA)
         <input
           value={cash}
-          onChange={(e) => setCash(e.target.value.replace(/\D/g, ''))}
+          onChange={(e) => setCash(e.target.value.replace(/\D/g, ""))}
           inputMode="numeric"
           required
           className={`${inputClass} tabular-nums`}
         />
       </label>
-      {Number(cash) !== total && cash !== '' && (
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">Le total de la commande est {formatDzd(total)}.</p>
+      {Number(cash) !== total && cash !== "" && (
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          Le total de la commande est {formatDzd(total)}.
+        </p>
       )}
       {error && (
         <p role="alert" className={errorBox}>
           {error}
         </p>
       )}
-      <button type="submit" disabled={pending || code.length !== 4} className={`${primaryButton} min-h-14 text-lg`}>
-        {pending ? 'Vérification…' : 'Confirmer la livraison'}
+      <button
+        type="submit"
+        disabled={pending || code.length !== 4}
+        className={`${primaryButton} min-h-14 text-lg`}
+      >
+        {pending ? "Vérification…" : "Confirmer la livraison"}
       </button>
       <p className="text-xs text-zinc-500">
-        Après 5 mauvais codes, la livraison est bloquée et le support doit intervenir.
+        Après 5 mauvais codes, la livraison est bloquée et le support doit
+        intervenir.
       </p>
     </form>
-  )
+  );
 }
