@@ -1,0 +1,82 @@
+'use server'
+
+import { z } from 'zod'
+import { notifyLater } from '@/lib/notifications/later'
+import { createServerSupabase } from '@/lib/supabase/server'
+
+export type CreateErrandInput = {
+  pickup: { address: string; lat: number; lng: number }
+  dropoff: { address: string; lat: number; lng: number }
+  description: string
+  deliveryFeeDzd: number
+  pickupPhone?: string
+  recipientPhone?: string
+  notes?: string
+}
+
+const phone = z
+  .string()
+  .trim()
+  .regex(/^(0[5-7][0-9]{8})?$/, { error: 'Numéro de téléphone invalide (ex. 0555123456)' })
+  .optional()
+const place = (what: string) =>
+  z.object({
+    address: z.string().trim().min(1, { error: `Choisissez l’adresse ${what}` }).max(300),
+    lat: z.number().min(-90).max(90),
+    lng: z.number().min(-180).max(180),
+  })
+
+const schema = z.object({
+  pickup: place('de départ'),
+  dropoff: place('de livraison'),
+  description: z.string().trim().min(1, { error: 'Décrivez ce qu’il faut livrer' }).max(300, { error: 'Description trop longue (300 caractères maximum)' }),
+  deliveryFeeDzd: z.int({ error: 'Prix de livraison invalide' }).min(1, { error: 'Prix de livraison invalide' }),
+  pickupPhone: phone,
+  recipientPhone: phone,
+  notes: z.string().trim().max(500, { error: 'Indications trop longues (500 caractères maximum)' }).optional(),
+})
+
+/** Erreurs métier levées par create_errand (raise exception) : déjà en français. */
+const BUSINESS_ERROR = 'P0001'
+
+/** Crée une livraison libre (sans boutique) : tout de suite proposée aux livreurs. */
+export async function createErrand(input: CreateErrandInput): Promise<{ orderId: string } | { error: string }> {
+  const parsed = schema.safeParse(input)
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Demande invalide' }
+  const d = parsed.data
+
+  const supabase = await createServerSupabase()
+  const { data: auth } = await supabase.auth.getClaims()
+  if (!auth?.claims?.sub) return { error: 'Connectez-vous pour envoyer un colis' }
+
+  const { data, error } = await supabase.rpc('create_errand', {
+    p_pickup_address: d.pickup.address,
+    p_pickup_lat: d.pickup.lat,
+    p_pickup_lng: d.pickup.lng,
+    p_address: d.dropoff.address,
+    p_lat: d.dropoff.lat,
+    p_lng: d.dropoff.lng,
+    p_description: d.description,
+    p_delivery_fee_dzd: d.deliveryFeeDzd,
+    p_pickup_phone: d.pickupPhone || null,
+    p_recipient_phone: d.recipientPhone || null,
+    p_notes: d.notes || null,
+  })
+  if (error) {
+    return { error: error.code === BUSINESS_ERROR ? error.message : 'La demande n’a pas pu être envoyée, réessayez' }
+  }
+  const orderId = (data as { id: string }).id
+  notifyLater('ready', orderId)
+  return { orderId }
+}
+
+/** Le client annule sa livraison libre avant qu'un livreur ne la prenne. */
+export async function cancelErrand(orderId: string): Promise<{ error?: string }> {
+  if (!z.uuid().safeParse(orderId).success) return { error: 'Livraison introuvable' }
+  const supabase = await createServerSupabase()
+  const { data: auth } = await supabase.auth.getClaims()
+  if (!auth?.claims?.sub) return { error: 'Connectez-vous' }
+  const { error } = await supabase.rpc('customer_cancel_errand', { p_order_id: orderId })
+  if (error) return { error: error.code === BUSINESS_ERROR ? error.message : 'Annulation impossible pour le moment, réessayez' }
+  return {}
+}

@@ -13,7 +13,31 @@ export type Course = {
   delivery_lng: number
   notes: string | null
   ready_at: string | null
+  kind: 'shop' | 'errand'
+  item_description: string | null
+  recipient_phone: string | null
   shop: { name: string; address: string; lat: number; lng: number; phone: string | null } | null
+  /** Lieu de retrait : la boutique, ou l'adresse de départ d'une livraison libre. */
+  pickup: Pickup | null
+}
+
+export type Pickup = { name: string; address: string; lat: number; lng: number; phone: string | null }
+
+type CourseRow = Omit<Course, 'pickup'> & {
+  pickup_address: string | null
+  pickup_lat: number | null
+  pickup_lng: number | null
+  pickup_phone: string | null
+}
+
+/** Ajoute le lieu de retrait commun aux commandes boutique et aux livraisons libres. */
+export function withPickup(row: CourseRow): Course {
+  const { pickup_address, pickup_lat, pickup_lng, pickup_phone, ...rest } = row
+  let pickup: Pickup | null = row.shop
+  if (row.kind === 'errand' && pickup_address && pickup_lat !== null && pickup_lng !== null) {
+    pickup = { name: 'Point de départ', address: pickup_address, lat: pickup_lat, lng: pickup_lng, phone: pickup_phone }
+  }
+  return { ...rest, pickup }
 }
 
 export type CourseOffer = Course & {
@@ -24,15 +48,15 @@ export type CourseOffer = Course & {
 }
 
 const COLUMNS =
-  'id, status, total_dzd, shop_amount_dzd, driver_amount_dzd, delivery_address, delivery_lat, delivery_lng, notes, ready_at, shop:shops(name, address, lat, lng, phone)'
+  'id, status, kind, total_dzd, shop_amount_dzd, driver_amount_dzd, delivery_address, delivery_lat, delivery_lng, notes, ready_at, item_description, recipient_phone, pickup_address, pickup_lat, pickup_lng, pickup_phone, shop:shops(name, address, lat, lng, phone)'
 
 /** Ajoute les distances et trie : boutiques les plus proches d'abord, puis les plus anciennes. */
 export function rankOffers(courses: Course[], driver: Point | null): CourseOffer[] {
   return courses
     .map((c) => ({
       ...c,
-      toShopKm: driver && c.shop ? distanceKm(driver, c.shop) : null,
-      tripKm: c.shop ? distanceKm(c.shop, { lat: c.delivery_lat, lng: c.delivery_lng }) : null,
+      toShopKm: driver && c.pickup ? distanceKm(driver, c.pickup) : null,
+      tripKm: c.pickup ? distanceKm(c.pickup, { lat: c.delivery_lat, lng: c.delivery_lng }) : null,
     }))
     .sort((a, b) => {
       if (a.toShopKm !== null && b.toShopKm !== null && a.toShopKm !== b.toShopKm) return a.toShopKm - b.toShopKm
@@ -50,14 +74,14 @@ export async function getOpenCourses(supabase: SupabaseClient, driver: Point | n
     .order('ready_at', { ascending: true })
     .limit(50)
   if (error) throw new Error(`Impossible de charger les courses : ${error.message}`)
-  return rankOffers((data ?? []) as unknown as Course[], driver)
+  return rankOffers(((data ?? []) as unknown as CourseRow[]).map(withPickup), driver)
 }
 
 /** Une course du livreur connecté (RLS : la sienne), null sinon. */
 export async function getDriverCourse(supabase: SupabaseClient, orderId: string, driverId: string): Promise<Course | null> {
   if (!/^[0-9a-f-]{36}$/i.test(orderId)) return null
   const { data } = await supabase.from('orders').select(COLUMNS).eq('id', orderId).eq('driver_id', driverId).maybeSingle()
-  return (data as unknown as Course) ?? null
+  return data ? withPickup(data as unknown as CourseRow) : null
 }
 
 /** Course en cours du livreur (une à la fois), null s'il n'en a pas. */
@@ -69,5 +93,5 @@ export async function getCurrentCourse(supabase: SupabaseClient, driverId: strin
     .in('status', ['assigned', 'picked_up'])
     .limit(1)
     .maybeSingle()
-  return (data as unknown as Course) ?? null
+  return data ? withPickup(data as unknown as CourseRow) : null
 }

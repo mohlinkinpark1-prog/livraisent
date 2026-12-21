@@ -22,10 +22,10 @@ const TONES: Record<OrderStatus, string> = {
   cancelled: 'bg-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200',
 }
 
-export function OrderStatusBadge({ status }: { status: OrderStatus }) {
+export function OrderStatusBadge({ status, kind = 'shop' }: { status: OrderStatus; kind?: 'shop' | 'errand' }) {
   return (
     <span className={`inline-block rounded-full px-3 py-1 text-xs font-medium ${TONES[status]}`}>
-      {STATUS_LABELS[status]}
+      {kind === 'errand' && status === 'ready' ? 'Recherche d’un livreur' : STATUS_LABELS[status]}
     </span>
   )
 }

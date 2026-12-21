@@ -12,6 +12,7 @@ type Props = {
   shop: (LatLng & { name: string }) | null
   destination: LatLng
   initialPosition: DriverPosition | null
+  kind?: 'shop' | 'errand'
 }
 
 /**
@@ -19,7 +20,7 @@ type Props = {
  * livreur une fois la commande prise en charge. Quand le statut change, la
  * page serveur est rechargée (code de livraison, etc.).
  */
-export function LiveOrderTracking({ initialOrder, shop, destination, initialPosition }: Props) {
+export function LiveOrderTracking({ initialOrder, shop, destination, initialPosition, kind = 'shop' }: Props) {
   const router = useRouter()
   const { order, driverPosition } = useOrderLive(initialOrder.id, initialOrder, initialPosition)
   const lastStatus = useRef(initialOrder.status)
@@ -37,8 +38,8 @@ export function LiveOrderTracking({ initialOrder, shop, destination, initialPosi
       <h2 id="suivi" className="font-medium">
         Suivi
       </h2>
-      {showMap && <DeliveryTracker status={order.status} shop={shop} destination={destination} driverPosition={driverPosition} />}
-      <OrderTimeline status={order.status} cancelReason={order.cancel_reason} />
+      {showMap && <DeliveryTracker status={order.status} shop={shop} destination={destination} driverPosition={driverPosition} kind={kind} />}
+      <OrderTimeline status={order.status} cancelReason={order.cancel_reason} kind={kind} />
     </section>
   )
 }

@@ -6,6 +6,7 @@ import {
   type LucideIcon,
   MapPinned,
   Package,
+  Send,
   ReceiptText,
   Settings,
   Shield,
@@ -21,6 +22,7 @@ import { cartCount } from '@/lib/cart'
 const ICONS: Record<string, LucideIcon> = {
   '/': Store,
   '/cart': ShoppingBag,
+  '/envoyer': Send,
   '/boutique': LayoutDashboard,
   '/boutique/orders': ReceiptText,
   '/boutique/products': Package,

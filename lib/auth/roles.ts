@@ -53,12 +53,16 @@ export type RoleTheme = {
 export const ROLE_THEME: Record<Role | 'visitor', RoleTheme> = {
   visitor: {
     label: null,
-    links: [{ href: '/', label: 'Boutiques' }],
+    links: [
+      { href: '/', label: 'Boutiques' },
+      { href: '/envoyer', label: 'Envoyer un colis' },
+    ],
   },
   client: {
     label: null,
     links: [
       { href: '/', label: 'Boutiques' },
+      { href: '/envoyer', label: 'Envoyer un colis' },
       { href: '/cart', label: 'Panier' },
     ],
   },

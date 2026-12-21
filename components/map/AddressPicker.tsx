@@ -20,7 +20,18 @@ function pointLabel(p: LatLng): string {
  * Choix de l'adresse de livraison : recherche, « Ma position » ou clic sur la
  * carte. Si la géolocalisation est refusée, la saisie manuelle reste possible.
  */
-export function AddressPicker({ value, onChange }: { value: AddressValue | null; onChange: (v: AddressValue) => void }) {
+export function AddressPicker({
+  value,
+  onChange,
+  label = 'Adresse de livraison',
+  markerLabel = 'Livraison ici',
+}: {
+  value: AddressValue | null
+  onChange: (v: AddressValue) => void
+  /** Nom du champ de recherche (lecteurs d'écran). */
+  label?: string
+  markerLabel?: string
+}) {
   const geo = useGeolocation()
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<Place[]>([])
@@ -63,7 +74,7 @@ export function AddressPicker({ value, onChange }: { value: AddressValue | null;
 
   const visibleResults = query.trim().length >= 3 ? results : []
   const center = value ?? defaultCenter()
-  const markers = useMemo(() => (value ? [{ lat: value.lat, lng: value.lng, label: 'Livraison ici' }] : []), [value])
+  const markers = useMemo(() => (value ? [{ lat: value.lat, lng: value.lng, label: markerLabel }] : []), [value, markerLabel])
 
   return (
     <div className="flex flex-col gap-3">
@@ -73,7 +84,7 @@ export function AddressPicker({ value, onChange }: { value: AddressValue | null;
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Saisir l'adresse"
-          aria-label="Adresse de livraison"
+          aria-label={label}
           autoComplete="street-address"
           className={input}
         />

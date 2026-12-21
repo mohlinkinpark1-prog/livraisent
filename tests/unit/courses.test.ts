@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { distanceKm, formatKm } from '@/lib/geo/distance'
-import { rankOffers, type Course } from '@/lib/queries/courses'
+import { rankOffers, withPickup, type Course } from '@/lib/queries/courses'
 
 const course = (id: string, shopLat: number, readyAt: string): Course => ({
   id,
@@ -13,7 +13,11 @@ const course = (id: string, shopLat: number, readyAt: string): Course => ({
   delivery_lng: 3.18,
   notes: null,
   ready_at: readyAt,
+  kind: 'shop',
+  item_description: null,
+  recipient_phone: null,
   shop: { name: id, address: 'Alger', lat: shopLat, lng: 3.05, phone: null },
+  pickup: { name: id, address: 'Alger', lat: shopLat, lng: 3.05, phone: null },
 })
 
 describe('distances', () => {
@@ -45,5 +49,40 @@ describe('classement des courses', () => {
     expect(ranked.map((o) => o.id)).toEqual(['loin', 'proche'])
     expect(ranked[0].toShopKm).toBeNull()
     expect(ranked[0].tripKm).toBeGreaterThan(0)
+  })
+})
+
+describe('lieu de retrait', () => {
+  const base = {
+    id: 'e1',
+    status: 'ready' as const,
+    total_dzd: 300,
+    shop_amount_dzd: 0,
+    driver_amount_dzd: 300,
+    delivery_address: 'Sidi Amar',
+    delivery_lat: 35.08,
+    delivery_lng: -1.8,
+    notes: null,
+    ready_at: null,
+    item_description: 'Un sac',
+    recipient_phone: null,
+  }
+  it('une livraison libre part de son adresse de départ', () => {
+    const c = withPickup({
+      ...base,
+      kind: 'errand',
+      shop: null,
+      pickup_address: 'Cité 200 logements',
+      pickup_lat: 35.09,
+      pickup_lng: -1.86,
+      pickup_phone: '0555123456',
+    })
+    expect(c.pickup).toEqual({ name: 'Point de départ', address: 'Cité 200 logements', lat: 35.09, lng: -1.86, phone: '0555123456' })
+    expect(c).not.toHaveProperty('pickup_address')
+  })
+  it('une commande part de la boutique', () => {
+    const shop = { name: 'Superette', address: 'Ghazaouet', lat: 35.1, lng: -1.84, phone: null }
+    const c = withPickup({ ...base, kind: 'shop', shop, pickup_address: null, pickup_lat: null, pickup_lng: null, pickup_phone: null })
+    expect(c.pickup).toEqual(shop)
   })
 })
