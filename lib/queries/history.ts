@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { earningOf } from '@/lib/driver/earnings'
 import type { OrderStatus } from '@/lib/types'
 
 export type HistoryEntry = {
@@ -7,6 +8,7 @@ export type HistoryEntry = {
   kind: 'shop' | 'errand'
   total_dzd: number
   driver_amount_dzd: number
+  purchase_amount_dzd?: number | null
   delivery_address: string
   pickup_address: string | null
   item_description: string | null
@@ -16,7 +18,7 @@ export type HistoryEntry = {
 }
 
 const COLUMNS =
-  'id, status, kind, total_dzd, driver_amount_dzd, delivery_address, pickup_address, item_description, created_at, delivered_at, shop:shops(name)'
+  'id, status, kind, total_dzd, driver_amount_dzd, purchase_amount_dzd, delivery_address, pickup_address, item_description, created_at, delivered_at, shop:shops(name)'
 
 /** Toutes les commandes du client, les plus récentes d'abord (RLS : les siennes). */
 export async function getCustomerHistory(supabase: SupabaseClient, customerId: string, limit = 50): Promise<HistoryEntry[]> {
@@ -43,7 +45,7 @@ export async function getDriverHistory(supabase: SupabaseClient, driverId: strin
 
 /** Total gagné par le livreur sur les courses livrées de la liste. */
 export function totalEarned(entries: HistoryEntry[]): number {
-  return entries.filter((e) => e.status === 'delivered').reduce((sum, e) => sum + e.driver_amount_dzd, 0)
+  return entries.filter((e) => e.status === 'delivered').reduce((sum, e) => sum + earningOf(e), 0)
 }
 
 /** « 21 déc. 2026, 10:45 », heure d'Alger. */

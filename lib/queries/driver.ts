@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { DOCUMENT_TYPES, DRIVER_DOCS_BUCKET, type DocumentType, type VerificationStatus } from '@/lib/driver/documents'
 import type { VehicleType } from '@/lib/driver/vehicles'
+import { earningOf, earningsSince, summarizeEarnings, type EarningRow, type EarningsSummary } from '@/lib/driver/earnings'
 import { startOfDayAlgiers } from '@/lib/queries/shop-orders'
 
 export type DriverProfile = {
@@ -35,7 +36,7 @@ export async function getDriverDayStats(supabase: SupabaseClient, userId: string
   const [delivered, inProgress] = await Promise.all([
     supabase
       .from('orders')
-      .select('driver_amount_dzd')
+      .select('driver_amount_dzd, purchase_amount_dzd')
       .eq('driver_id', userId)
       .eq('status', 'delivered')
       .gte('delivered_at', since),
@@ -45,12 +46,23 @@ export async function getDriverDayStats(supabase: SupabaseClient, userId: string
       .eq('driver_id', userId)
       .in('status', ['assigned', 'picked_up']),
   ])
-  const rows = (delivered.data ?? []) as Array<{ driver_amount_dzd: number }>
+  const rows = (delivered.data ?? []) as Array<Pick<EarningRow, 'driver_amount_dzd' | 'purchase_amount_dzd'>>
   return {
     delivered: rows.length,
-    earnedDzd: rows.reduce((sum, r) => sum + r.driver_amount_dzd, 0),
+    earnedDzd: rows.reduce((sum, r) => sum + earningOf(r), 0),
     inProgress: inProgress.count ?? 0,
   }
+}
+
+/** Gains des 4 dernières semaines, par jour et par semaine (RLS : ses courses). */
+export async function getDriverEarnings(supabase: SupabaseClient, userId: string, now: Date): Promise<EarningsSummary> {
+  const { data } = await supabase
+    .from('orders')
+    .select('delivered_at, driver_amount_dzd, purchase_amount_dzd')
+    .eq('driver_id', userId)
+    .eq('status', 'delivered')
+    .gte('delivered_at', earningsSince(now))
+  return summarizeEarnings((data ?? []) as EarningRow[], now)
 }
 
 /** Documents déjà déposés par le livreur (RLS Storage : son dossier). */
