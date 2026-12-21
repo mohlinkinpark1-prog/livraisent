@@ -6,12 +6,15 @@ import type { MyProduct } from '@/lib/queries/boutique'
 import { formatDzd } from '@/lib/money'
 import { errorBox, secondaryButton } from './boutique-ui'
 import { ProductForm } from './ProductForm'
+import { PromoEditor } from './PromoEditor'
+import { discountPct, promoActive } from '@/lib/shop/promo'
 import { useT } from '@/components/i18n/LocaleProvider'
 
 /** Une ligne de la liste « Mes produits » : disponibilité, modification, suppression. */
 export function ProductAdminRow({ product }: { product: MyProduct }) {
   const t = useT()
   const [editing, setEditing] = useState(false)
+  const [promoOpen, setPromoOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
@@ -41,7 +44,15 @@ export function ProductAdminRow({ product }: { product: MyProduct }) {
         <div className="flex flex-1 flex-col">
           <span className="font-medium">{product.name}</span>
           {product.description && <span className="text-sm text-zinc-500">{product.description}</span>}
-          <span className="font-semibold text-link">{formatDzd(product.price_dzd)}</span>
+          {promoActive(product) ? (
+            <span className="flex flex-wrap items-baseline gap-x-2">
+              <span className="font-semibold text-red-600 dark:text-red-400">{formatDzd(product.promo_price_dzd!)}</span>
+              <s className="text-sm text-zinc-500">{formatDzd(product.price_dzd)}</s>
+              <span className="text-xs font-bold text-red-600">-{discountPct(product)} %</span>
+            </span>
+          ) : (
+            <span className="font-semibold text-link">{formatDzd(product.price_dzd)}</span>
+          )}
         </div>
         <span
           className={`h-fit rounded-full px-2 py-0.5 text-xs ${
@@ -60,10 +71,13 @@ export function ProductAdminRow({ product }: { product: MyProduct }) {
           className={secondaryButton}
           onClick={() => run(() => updateProduct(product.id, { isAvailable: !product.is_available }))}
         >
-          {product.is_available ? t('Rendre indisponible') : t('Remettre en vente')}
+          {product.is_available ? t('Rupture de stock') : t('Remettre en vente')}
         </button>
         <button type="button" disabled={pending} className={secondaryButton} onClick={() => setEditing(true)}>
           {t('Modifier')}
+        </button>
+        <button type="button" disabled={pending} className={`${secondaryButton} text-red-700 dark:text-red-400`} onClick={() => setPromoOpen((v) => !v)}>
+          {promoActive(product) ? t('Modifier la promo') : t('Mettre en promo')}
         </button>
         <button
           type="button"
@@ -76,6 +90,7 @@ export function ProductAdminRow({ product }: { product: MyProduct }) {
           {t('Supprimer')}
         </button>
       </div>
+      {promoOpen && <PromoEditor product={product} onDone={() => setPromoOpen(false)} />}
       {error && (
         <p role="alert" className={errorBox}>
           {t(error)}

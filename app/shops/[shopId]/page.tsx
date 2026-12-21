@@ -7,6 +7,7 @@ import { CartLink } from '@/components/cart/CartLink'
 import { ProductCard } from '@/components/shop/ProductCard'
 import { coverFor } from '@/components/shop/ShopCard'
 import { getShopWithProducts } from '@/lib/queries/shops'
+import { DAY_NAMES, openingLabel, WEEK_ORDER, withinHours } from '@/lib/shop/hours'
 import { getT } from '@/lib/i18n/server'
 
 type Props = { params: Promise<{ shopId: string }> }
@@ -17,6 +18,9 @@ async function ShopContent({ params }: Props) {
   const result = await getShopWithProducts(shopId)
   if (!result) notFound()
   const { shop, products } = result
+  const now = new Date()
+  const canOrder = shop.is_open && withinHours(shop.opening_hours, now)
+  const later = shop.is_open && !canOrder ? openingLabel(shop.opening_hours, now, t) : null
 
   return (
     <>
@@ -40,10 +44,27 @@ async function ShopContent({ params }: Props) {
         </div>
       </header>
 
-      {!shop.is_open && (
+      {!canOrder && (
         <p role="status" className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
           {t('Cette boutique est fermée pour le moment : vous pouvez consulter les produits mais pas commander.')}
+          {later && ` ${later}.`}
         </p>
+      )}
+      {shop.opening_hours && (
+        <details className="card p-4 text-sm">
+          <summary className="cursor-pointer font-medium">{t('Heures d’ouverture')}</summary>
+          <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+            {WEEK_ORDER.map((d) => {
+              const h = shop.opening_hours![d]
+              return (
+                <div key={d} className="contents">
+                  <dt className="text-zinc-500">{t(DAY_NAMES[d])}</dt>
+                  <dd className="tabular-nums">{h ? `${h.open} – ${h.close}` : t('Fermé')}</dd>
+                </div>
+              )
+            })}
+          </dl>
+        </details>
       )}
 
       {products.length === 0 ? (
@@ -54,7 +75,8 @@ async function ShopContent({ params }: Props) {
             <li key={product.id}>
               <ProductCard
                 product={product}
-                action={<AddToCartButton product={product} shopName={shop.name} disabled={!shop.is_open} />}
+                now={now}
+                action={<AddToCartButton product={product} shopName={shop.name} disabled={!canOrder} />}
               />
             </li>
           ))}

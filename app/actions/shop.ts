@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
+import { isValidHours, type OpeningHours } from '@/lib/shop/hours'
 import { IMAGE_EXTENSIONS as IMAGE_TYPES, MAX_IMAGE_BYTES } from '@/lib/shop/images'
 import { createServerSupabase } from '@/lib/supabase/server'
 
@@ -259,6 +260,55 @@ export async function setShopOpen(open: boolean): Promise<Result> {
   if (!shop) return { error: 'Boutique introuvable' }
   const { data, error } = await supabase.from('shops').update({ is_open: open }).eq('id', shop.id).select('id')
   if (error || !data || data.length === 0) return { error: 'Impossible de changer l’ouverture, réessayez' }
+  revalidateCatalog(shop.id)
+  revalidatePath('/')
+  return {}
+}
+
+const promoSchema = z.object({
+  promoPriceDzd: z.int({ error: 'Prix promo invalide' }).min(1, { error: 'Prix promo invalide' }).nullable(),
+  promoEndsAt: z.iso.datetime({ offset: true, error: 'Date de fin invalide' }).nullable(),
+})
+
+/** Met un produit en promotion (prix barré) ou retire la promotion (null). */
+export async function setProductPromo(id: string, input: { promoPriceDzd: number | null; promoEndsAt: string | null }): Promise<Result> {
+  if (!productId.safeParse(id).success) return { error: 'Produit introuvable' }
+  const parsed = promoSchema.safeParse(input)
+  if (!parsed.success) return { error: firstIssue(parsed.error, 'Promotion invalide') }
+  const { promoPriceDzd, promoEndsAt } = parsed.data
+  if (promoEndsAt && Date.parse(promoEndsAt) <= Date.now()) return { error: 'La date de fin doit être dans le futur' }
+
+  const supabase = await createServerSupabase()
+  const shop = await getOwnShop(supabase)
+  if (!shop) return { error: 'Boutique introuvable' }
+  const { data: product } = await supabase
+    .from('products')
+    .select('price_dzd')
+    .eq('id', id)
+    .eq('shop_id', shop.id)
+    .maybeSingle<{ price_dzd: number }>()
+  if (!product) return { error: 'Produit introuvable' }
+  if (promoPriceDzd !== null && promoPriceDzd >= product.price_dzd) return { error: 'Le prix promo doit être inférieur au prix normal' }
+
+  const { error } = await supabase
+    .from('products')
+    .update({ promo_price_dzd: promoPriceDzd, promo_ends_at: promoPriceDzd === null ? null : promoEndsAt })
+    .eq('id', id)
+    .eq('shop_id', shop.id)
+  if (error) return { error: 'La promotion n’a pas pu être enregistrée, réessayez' }
+  revalidateCatalog(shop.id)
+  revalidatePath('/')
+  return {}
+}
+
+/** Heures d'ouverture de la semaine (null = pas d'horaires : seul le bouton ouvert/fermé compte). */
+export async function setOpeningHours(hours: OpeningHours | null): Promise<Result> {
+  if (hours !== null && !isValidHours(hours)) return { error: 'Heures d’ouverture invalides' }
+  const supabase = await createServerSupabase()
+  const shop = await getOwnShop(supabase)
+  if (!shop) return { error: 'Boutique introuvable' }
+  const { data, error } = await supabase.from('shops').update({ opening_hours: hours }).eq('id', shop.id).select('id')
+  if (error || !data || data.length === 0) return { error: 'Les horaires n’ont pas pu être enregistrés, réessayez' }
   revalidateCatalog(shop.id)
   revalidatePath('/')
   return {}

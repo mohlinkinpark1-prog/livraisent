@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { addToCart, loadCart, saveCart } from '@/lib/cart'
 import type { Product } from '@/lib/queries/shops'
+import { effectivePrice } from '@/lib/shop/promo'
 import { useT } from '@/components/i18n/LocaleProvider'
 
 export function AddToCartButton({
@@ -20,7 +21,7 @@ export function AddToCartButton({
   function add() {
     const { cart, replaced } = addToCart(
       loadCart(),
-      { productId: product.id, shopId: product.shop_id, name: product.name, priceDzd: product.price_dzd, quantity: 1 },
+      { productId: product.id, shopId: product.shop_id, name: product.name, priceDzd: effectivePrice(product), quantity: 1 },
       shopName,
     )
     saveCart(cart)

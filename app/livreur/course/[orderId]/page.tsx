@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import { OrderChat } from '@/components/chat/OrderChat'
 import { DriverCourse } from '@/components/driver/DriverCourse'
+import { ReportForm } from '@/components/reports/ReportForm'
 import { requireRole } from '@/lib/auth/require-role'
 import { getDriverCourse } from '@/lib/queries/courses'
 import { getMyDriver } from '@/lib/queries/driver'
@@ -30,6 +31,7 @@ async function CourseContent({ params }: Props) {
     <>
       <DriverCourse course={course} driverId={profile.id} vehicle={driver.vehicle_type} initialPosition={position} customer={cards[course.customer_id]} myRating={myRating} />
       {messages && <OrderChat orderId={course.id} userId={profile.id} role="driver" initialMessages={messages} />}
+      <ReportForm orderId={course.id} />
     </>
   )
 }

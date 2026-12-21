@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import { OpenToggle } from '@/components/shop/OpenToggle'
+import { OpeningHoursForm } from '@/components/shop/OpeningHoursForm'
 import { ShopDetailsForm } from '@/components/shop/ShopDetailsForm'
 import { requireRole } from '@/lib/auth/require-role'
 import { getMyShop } from '@/lib/queries/boutique'
@@ -20,6 +21,7 @@ async function SettingsContent() {
         <h1 className="text-3xl font-bold">{t('Réglages de la boutique')}</h1>
       </header>
       {shop.is_active && <OpenToggle isOpen={shop.is_open} />}
+      <OpeningHoursForm initial={shop.opening_hours ?? null} />
       <ShopDetailsForm shop={shop} />
     </>
   )

@@ -10,6 +10,7 @@ import { ReorderButton } from '@/components/orders/ReorderButton'
 import { LiveOrderTracking } from '@/components/orders/LiveOrderTracking'
 import { PersonCard } from '@/components/profile/PersonCard'
 import { RateOrderForm } from '@/components/ratings/RateOrderForm'
+import { ReportForm } from '@/components/reports/ReportForm'
 import { RECEIPTS_BUCKET } from '@/lib/errand/purchase'
 import { formatSchedule, isUpcoming } from '@/lib/errand/schedule'
 import { formatDzd } from '@/lib/money'
@@ -125,6 +126,7 @@ async function OrderContent({ params }: Props) {
       )}
       {chat && <OrderChat orderId={order.id} userId={userId} role="customer" initialMessages={chat} />}
       {isCustomer && !errand && ['delivered', 'cancelled', 'failed'].includes(order.status) && <ReorderButton orderId={order.id} />}
+      {isCustomer && <ReportForm orderId={order.id} />}
       {delivered && isCustomer && order.driver_id && <RateOrderForm orderId={order.id} who={t('le livreur')} existing={myRating} />}
 
       <section aria-labelledby="recap" className="flex flex-col gap-2">

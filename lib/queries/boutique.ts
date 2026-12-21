@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import type { OpeningHours } from '@/lib/shop/hours'
 
 export type MyShop = {
   id: string
@@ -10,12 +11,15 @@ export type MyShop = {
   phone: string | null
   is_open: boolean
   is_active: boolean
+  opening_hours?: OpeningHours | null
 }
 export type MyProduct = {
   id: string
   name: string
   description: string | null
   price_dzd: number
+  promo_price_dzd?: number | null
+  promo_ends_at?: string | null
   image_url: string | null
   is_available: boolean
 }
@@ -24,7 +28,7 @@ export type MyProduct = {
 export async function getMyShop(supabase: SupabaseClient, userId: string): Promise<MyShop | null> {
   const { data, error } = await supabase
     .from('shops')
-    .select('id, name, description, address, lat, lng, phone, is_open, is_active')
+    .select('id, name, description, address, lat, lng, phone, is_open, is_active, opening_hours')
     .eq('owner_id', userId)
     .maybeSingle<MyShop>()
   if (error) throw new Error(`Impossible de charger votre boutique : ${error.message}`)
@@ -35,7 +39,7 @@ export async function getMyShop(supabase: SupabaseClient, userId: string): Promi
 export async function getMyProducts(supabase: SupabaseClient, shopId: string): Promise<MyProduct[]> {
   const { data, error } = await supabase
     .from('products')
-    .select('id, name, description, price_dzd, image_url, is_available')
+    .select('id, name, description, price_dzd, image_url, is_available, promo_price_dzd, promo_ends_at')
     .eq('shop_id', shopId)
     .order('name')
   if (error) throw new Error(`Impossible de charger vos produits : ${error.message}`)

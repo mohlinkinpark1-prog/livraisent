@@ -137,3 +137,23 @@ export async function getAdminDashboard(supabase: SupabaseClient, now: Date): Pr
   ])
   return summarizeDashboard((orders.data ?? []) as unknown as DashOrder[], users.count ?? 0, now)
 }
+
+export type AdminReport = {
+  id: string
+  order_id: string | null
+  category: string
+  message: string
+  created_at: string
+  reporter: { full_name: string | null; role: string } | null
+}
+
+/** Signalements à traiter, les plus anciens d'abord (RLS : admin). */
+export async function getOpenReports(supabase: SupabaseClient): Promise<AdminReport[]> {
+  const { data } = await supabase
+    .from('reports')
+    .select('id, order_id, category, message, created_at, reporter:profiles(full_name, role)')
+    .eq('status', 'open')
+    .order('created_at', { ascending: true })
+    .limit(100)
+  return (data ?? []) as unknown as AdminReport[]
+}
