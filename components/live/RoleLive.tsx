@@ -4,8 +4,10 @@ import type { RealtimeChannel } from '@supabase/supabase-js'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
+import { isNativeApp } from '@/lib/native/app'
 import { createBrowserClient } from '@/lib/supabase/client'
 import { authRealtime } from '@/lib/supabase/realtime'
+import { notifyInBackground, prepareNotifications } from '@/lib/native/notifications'
 import type { Role } from '@/lib/types'
 import { useT } from '@/components/i18n/LocaleProvider'
 
@@ -66,7 +68,8 @@ export function RoleLive({ role }: { role: Role }) {
           if (alert) {
             setToast(alert)
             beep()
-            if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+            if (isNativeApp()) void notifyInBackground(t(alert.title), alert.href)
+            else if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
               new Notification(alert.title, { tag: alert.href })
             }
           }
@@ -80,6 +83,13 @@ export function RoleLive({ role }: { role: Role }) {
       if (timer.current) clearTimeout(timer.current)
       if (channel) void supabase.removeChannel(channel)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- t ne sert qu'au texte de la notification
+  }, [role, router])
+
+  // App Android : alertes du téléphone pour ceux qui attendent des commandes
+  useEffect(() => {
+    if (!isNativeApp() || (role !== 'livreur' && role !== 'boutique')) return
+    return prepareNotifications((href) => router.push(href))
   }, [role, router])
 
   useEffect(() => {

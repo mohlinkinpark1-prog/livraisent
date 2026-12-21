@@ -18,6 +18,9 @@
     "e2e:db": "bash e2e/stack/setup-db.sh"
   },
   "dependencies": {
+    "@capacitor-community/background-geolocation": "^2.0.1",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/local-notifications": "^9.0.1",
     "@e965/xlsx": "^0.20.3",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.1",

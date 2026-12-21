@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Épingle vitesse : même dessin que app/icon.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="126" android:viewportHeight="126">
+    <group android:translateX="27" android:translateY="27">
+        <path android:pathData="M8,27H19M6,37H17M10,47H20" android:strokeColor="#FF5A1F" android:strokeAlpha="0.8" android:strokeWidth="4" android:strokeLineCap="round" />
+        <path android:pathData="M44,11c-10.5,0-19,8.2-19,18.4C25,42.4 44,62 44,62s19-19.6 19-32.6C63,19.2 54.5,11 44,11z" android:fillColor="#FF5A1F" />
+        <path android:pathData="M36.5,29.5l5.5,5.5 10,-10.5" android:strokeColor="#FFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
+</vector>

@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Worker MapLibre copié depuis node_modules à l’installation
     "public/maplibre/**",
+    // App Android : projet à part (mobile/package.json)
+    "mobile/**",
     // sql.js (lecture des bases SQLite) copié de la même façon
     "public/sqljs/**",
   ]),
