@@ -3,7 +3,7 @@ import { Suspense } from 'react'
 import { CheckoutForm } from '@/components/checkout/CheckoutForm'
 import { getDeliveryFeeRange } from '@/lib/queries/settings'
 
-export const metadata: Metadata = { title: 'Commander · Livraisent' }
+export const metadata: Metadata = { title: 'Commander · Wassalli' }
 
 async function Checkout() {
   const range = await getDeliveryFeeRange()

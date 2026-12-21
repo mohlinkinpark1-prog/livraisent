@@ -76,7 +76,7 @@ export function DriverDocumentsForm({ driverId, vehicle, uploaded, plateNumber, 
       <div>
         <h2 className="font-medium">Vérification de votre compte</h2>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          Avant votre première course, l’équipe Livraisent vérifie vos documents. Ils restent privés : seuls vous et l’équipe les voyez.
+          Avant votre première course, l’équipe Wassalli vérifie vos documents. Ils restent privés : seuls vous et l’équipe les voyez.
         </p>
       </div>
       {rejectionNote && (

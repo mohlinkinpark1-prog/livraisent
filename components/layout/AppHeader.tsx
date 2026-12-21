@@ -23,20 +23,25 @@ async function getViewer(): Promise<Viewer> {
   return { role: profile.role, name: profile.full_name }
 }
 
-/** Logo : pastille à la couleur du rôle + nom en police d'affichage. */
+/** Logo Wassalli « La Casbah » : porte en arc bleu nuit, flèche terre cuite qui part livrer. */
+export function LogoMark({ className = 'h-9 w-9' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 72 72" className={className} aria-hidden="true">
+      <path d="M10 64 V32 A26 26 0 0 1 62 32 V64 Z" fill="#1B2A4A" />
+      <path d="M24 46 H48 M40 37 L49 46 L40 55" fill="none" stroke="#E2603B" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/** Logo + nom (avec l'arabe) + nom de l'espace. */
 export function Logo({ label }: { label?: string | null }) {
   return (
     <span className="flex items-center gap-2.5">
-      <span aria-hidden className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-brand-fg shadow-sm">
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M4 7h11l5 5v5h-3" />
-          <path d="M4 7v10h3" />
-          <circle cx="8.5" cy="17.5" r="2" />
-          <circle cx="15.5" cy="17.5" r="2" />
-        </svg>
-      </span>
+      <LogoMark />
       <span className="flex flex-col leading-none">
-        <span className="font-display text-lg font-bold tracking-tight">Livraisent</span>
+        <span className="font-display text-lg font-extrabold tracking-tight text-brand dark:text-white">
+          Wassalli <span className="text-sm font-bold" lang="ar">وصّلي</span>
+        </span>
         {label && <span className="mt-0.5 text-[11px] font-medium text-zinc-500">{label}</span>}
       </span>
     </span>
@@ -66,7 +71,7 @@ export async function AppHeader() {
         data-role={viewer?.role ?? 'visitor'}
       >
         <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-4 px-4">
-          <Link href={viewer ? homeFor(viewer.role) : '/'} aria-label="Accueil Livraisent">
+          <Link href={viewer ? homeFor(viewer.role) : '/'} aria-label="Accueil Wassalli">
             <Logo label={theme.label} />
           </Link>
           <NavLinks links={theme.links} />

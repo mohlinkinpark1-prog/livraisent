@@ -63,6 +63,7 @@ export const ROLE_THEME: Record<Role | 'visitor', RoleTheme> = {
     links: [
       { href: '/', label: 'Boutiques' },
       { href: '/envoyer', label: 'Envoyer un colis' },
+      { href: '/orders', label: 'Mes commandes' },
       { href: '/cart', label: 'Panier' },
     ],
   },
@@ -80,6 +81,8 @@ export const ROLE_THEME: Record<Role | 'visitor', RoleTheme> = {
     links: [
       { href: '/livreur', label: 'Mon espace' },
       { href: '/livreur/offers', label: 'Courses' },
+      { href: '/livreur/historique', label: 'Historique' },
+      { href: '/classement', label: 'Classement' },
     ],
   },
   admin: {

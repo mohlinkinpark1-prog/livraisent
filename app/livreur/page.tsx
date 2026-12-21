@@ -44,7 +44,7 @@ async function LivreurHome() {
     return (
       <>
         <h1 className="text-3xl font-bold">Compte livreur suspendu</h1>
-        <p className="text-zinc-600 dark:text-zinc-400">Contactez l’équipe Livraisent pour le réactiver.</p>
+        <p className="text-zinc-600 dark:text-zinc-400">Contactez l’équipe Wassalli pour le réactiver.</p>
       </>
     )
   }
@@ -61,7 +61,7 @@ async function LivreurHome() {
           <section className="card flex flex-col gap-1 p-5">
             <h2 className="font-medium">Documents en cours de vérification</h2>
             <p className="text-sm text-zinc-600 dark:text-zinc-400">
-              L’équipe Livraisent vérifie vos documents. Revenez ici : dès qu’ils sont validés, vous pourrez passer en ligne et
+              L’équipe Wassalli vérifie vos documents. Revenez ici : dès qu’ils sont validés, vous pourrez passer en ligne et
               recevoir des courses.
             </p>
           </section>

@@ -4,7 +4,7 @@ import { AuthForm } from '@/components/auth/AuthForm'
 import { GuestForm } from '@/components/auth/GuestForm'
 import { safeNextPath } from '@/lib/auth/validation'
 
-export const metadata: Metadata = { title: 'Connexion · Livraisent' }
+export const metadata: Metadata = { title: 'Connexion · Wassalli' }
 
 type Props = { searchParams: Promise<{ next?: string }> }
 
