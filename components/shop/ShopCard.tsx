@@ -2,6 +2,7 @@ import { ArrowUpRight, MapPin } from 'lucide-react'
 import Link from 'next/link'
 import { translator, type T } from '@/lib/i18n/core'
 import type { Shop } from '@/lib/queries/shops'
+import { openingLabel, withinHours } from '@/lib/shop/hours'
 
 /** Dégradés de couverture, choisis à partir du nom (stables d'une visite à l'autre). */
 const COVERS = [
@@ -19,7 +20,10 @@ export function coverFor(name: string): string {
   return COVERS[h % COVERS.length]
 }
 
-export function ShopCard({ shop, t = translator('fr') }: { shop: Shop; t?: T }) {
+export function ShopCard({ shop, t = translator('fr'), now }: { shop: Shop; t?: T; now?: Date }) {
+  const at = now ?? new Date()
+  const open = shop.is_open && withinHours(shop.opening_hours, at)
+  const later = shop.is_open && !open ? openingLabel(shop.opening_hours, at, t) : null
   return (
     <Link
       href={`/shops/${shop.id}`}
@@ -29,17 +33,17 @@ export function ShopCard({ shop, t = translator('fr') }: { shop: Shop; t?: T }) 
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(255,255,255,.45),transparent_55%)]" />
         <span
           aria-hidden
-          className="absolute -bottom-6 start-5 grid h-14 w-14 place-items-center rounded-2xl bg-white font-display text-2xl font-bold text-zinc-900 shadow-lg ring-4 ring-white dark:bg-zinc-900 dark:text-white dark:ring-zinc-900"
+          className="absolute -bottom-6 start-5 grid h-14 w-14 place-items-center rounded-2xl bg-surface font-display text-2xl font-bold text-zinc-900 shadow-soft ring-4 ring-surface dark:text-white"
         >
           {shop.name.trim()[0]?.toUpperCase() ?? '?'}
         </span>
         <span
           className={`absolute top-3 end-3 rounded-full px-2.5 py-1 text-xs font-semibold backdrop-blur ${
-            shop.is_open ? 'bg-white/90 text-emerald-700' : 'bg-black/50 text-white'
+            open ? 'bg-white/90 text-emerald-700' : 'bg-black/50 text-white'
           }`}
         >
-          {shop.is_open && <span aria-hidden className="me-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-500 align-middle" />}
-          {shop.is_open ? t('Ouverte') : t('Fermée')}
+          {open && <span aria-hidden className="me-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-500 align-middle" />}
+          {open ? t('Ouverte') : later ? `${t('Fermée')} · ${later}` : t('Fermée')}
         </span>
       </div>
       <div className="flex flex-1 flex-col gap-1.5 p-4 pt-9">

@@ -62,3 +62,30 @@ export async function createOrder(input: CreateOrderInput): Promise<{ orderId: s
   notifyLater('created', orderId)
   return { orderId }
 }
+
+export type MultiOrderResult = {
+  /** Commandes créées, dans l'ordre des boutiques */
+  created: Array<{ shopId: string; orderId: string }>
+  /** Boutiques dont la commande a été refusée (fermée, produit indisponible…) */
+  failed: Array<{ shopId: string; error: string }>
+}
+
+/**
+ * Panier multi-boutiques : une commande par boutique, même adresse et même
+ * prix de livraison proposé. Une commande refusée n'empêche pas les autres.
+ */
+export async function createOrders(
+  groups: Array<{ shopId: string; items: CreateOrderInput['items'] }>,
+  common: Omit<CreateOrderInput, 'shopId' | 'items'>,
+): Promise<MultiOrderResult | { error: string }> {
+  if (!Array.isArray(groups) || groups.length === 0) return { error: 'Panier vide' }
+  if (groups.length > 3) return { error: 'Trois boutiques maximum par commande groupée' }
+  if (new Set(groups.map((g) => g.shopId)).size !== groups.length) return { error: 'Commande invalide' }
+  const result: MultiOrderResult = { created: [], failed: [] }
+  for (const g of groups) {
+    const r = await createOrder({ ...common, shopId: g.shopId, items: g.items })
+    if ('error' in r) result.failed.push({ shopId: g.shopId, error: r.error })
+    else result.created.push({ shopId: g.shopId, orderId: r.orderId })
+  }
+  return result
+}

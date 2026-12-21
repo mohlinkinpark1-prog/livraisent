@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState, useTransition } from 'react'
 import { acceptOrder, markOrderReady, rejectOrder } from '@/app/actions/shop-orders'
 import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge'
@@ -41,7 +42,12 @@ export function ShopOrderCard({ order }: { order: ShopOrder }) {
       <header className="flex items-start justify-between gap-2">
         <div>
           <p className="font-semibold">{t('Commande de {time}', { time })}</p>
-          <p className="text-sm text-zinc-500">{t('N°')} {order.id.slice(0, 8)}</p>
+          <p className="text-sm text-zinc-500">
+            {t('N°')} {order.id.slice(0, 8)} ·{' '}
+            <Link href={`/boutique/orders/${order.id}/ticket`} className="text-link underline">
+              {t('Bon à imprimer')}
+            </Link>
+          </p>
         </div>
         <OrderStatusBadge status={order.status} />
       </header>

@@ -10,7 +10,9 @@ import { formatDzd } from '@/lib/money'
 import type { CounterOffer } from '@/lib/queries/counter-offers'
 import type { CourseOffer } from '@/lib/queries/courses'
 import type { UserCard } from '@/lib/queries/user-cards'
-import { useT } from '@/components/i18n/LocaleProvider'
+import { useLocale, useT } from '@/components/i18n/LocaleProvider'
+import { formatSchedule } from '@/lib/errand/schedule'
+import { dateLocale } from '@/lib/i18n/core'
 
 /** Une course prête : gain, trajet, argent à encaisser, bouton Accepter. */
 export function CourseOfferCard({
@@ -26,6 +28,7 @@ export function CourseOfferCard({
   customer?: UserCard
 }) {
   const t = useT()
+  const locale = useLocale()
   const router = useRouter()
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -94,6 +97,11 @@ export function CourseOfferCard({
         </li>
       </ol>
 
+      {offer.scheduled_for && (
+        <p className="rounded-lg bg-amber-100 px-3 py-2 text-sm font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+          {t('Course programmée pour {when}', { when: formatSchedule(offer.scheduled_for, dateLocale(locale)) })}
+        </p>
+      )}
       <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
         {offer.kind === 'errand'
           ? t('Livraison libre : encaisser {total}, tout est pour vous', { total: formatDzd(offer.total_dzd) })

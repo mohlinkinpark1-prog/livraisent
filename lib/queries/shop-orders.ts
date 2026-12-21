@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { OrderStatus } from '@/lib/types'
+import { statsSince, summarizeShopStats, type ShopStats, type StatOrder } from '@/lib/shop/stats'
 
 export type ShopOrder = {
   id: string
@@ -57,4 +58,15 @@ export async function getShopOrders(supabase: SupabaseClient, shopId: string, no
     .limit(200)
   if (error) throw new Error(`Impossible de charger les commandes : ${error.message}`)
   return groupShopOrders((data ?? []) as ShopOrder[])
+}
+
+/** Commandes des 30 derniers jours pour les statistiques (RLS : la boutique). */
+export async function getShopStats(supabase: SupabaseClient, shopId: string, now: Date): Promise<ShopStats> {
+  const { data } = await supabase
+    .from('orders')
+    .select('status, created_at, shop_amount_dzd, items:order_items(product_name, quantity, line_total_dzd)')
+    .eq('shop_id', shopId)
+    .gte('created_at', statsSince(now))
+    .limit(2000)
+  return summarizeShopStats((data ?? []) as StatOrder[], now)
 }

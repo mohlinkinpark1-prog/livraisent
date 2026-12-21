@@ -3,10 +3,40 @@ import Link from 'next/link'
 import { Suspense } from 'react'
 import { ShopCard } from '@/components/shop/ShopCard'
 import { getT } from '@/lib/i18n/server'
-import { getOpenShops } from '@/lib/queries/shops'
+import { ProductCard } from '@/components/shop/ProductCard'
+import { getOpenShops, getPromotions } from '@/lib/queries/shops'
+
+async function Promotions() {
+  const t = await getT() // lit les cookies : l'heure ci-dessous est celle de la requête
+  const now = new Date()
+  const promos = await getPromotions(undefined, now)
+  if (promos.length === 0) return null
+  return (
+    <section className="flex flex-col gap-4">
+      <div>
+        <h2 className="text-2xl font-bold">{t('Promotions')}</h2>
+        <p className="text-zinc-500">{t('Les bonnes affaires des boutiques ouvertes.')}</p>
+      </div>
+      <ul className="grid gap-4 sm:grid-cols-2">
+        {promos.map((p) => (
+          <li key={p.id}>
+            <Link href={`/shops/${p.shop_id}`} className="block h-full">
+              <ProductCard
+                product={p}
+                now={now}
+                action={<span className="text-sm font-semibold text-link">{p.shop?.name} →</span>}
+              />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
 
 async function ShopList() {
   const [shops, t] = await Promise.all([getOpenShops(), getT()])
+  const now = new Date()
   if (shops.length === 0) {
     return (
       <p className="card p-4 text-center text-zinc-500">{t('Aucune boutique ouverte pour le moment. Revenez un peu plus tard.')}</p>
@@ -16,7 +46,7 @@ async function ShopList() {
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {shops.map((shop) => (
         <li key={shop.id}>
-          <ShopCard shop={shop} t={t} />
+          <ShopCard shop={shop} t={t} now={now} />
         </li>
       ))}
     </ul>
@@ -85,6 +115,10 @@ export default async function Home() {
           </li>
         ))}
       </ul>
+
+      <Suspense fallback={null}>
+        <Promotions />
+      </Suspense>
 
       <section id="boutiques" className="flex scroll-mt-24 flex-col gap-4">
         <div>

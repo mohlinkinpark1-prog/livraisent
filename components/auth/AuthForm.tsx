@@ -13,7 +13,7 @@ const INTENTS: Array<{ value: SignupIntent; title: string; text: string }> = [
 ]
 
 const input =
-  'w-full border bg-white px-4 py-2 text-base dark:bg-zinc-900'
+  'w-full border bg-surface px-4 py-2 text-base'
 
 export function AuthForm({ mode, next, intent = 'client' }: { mode: 'login' | 'signup'; next: string; intent?: SignupIntent }) {
   const t = useT()
@@ -37,7 +37,7 @@ export function AuthForm({ mode, next, intent = 'client' }: { mode: 'login' | 's
             {INTENTS.map((i) => (
               <label
                 key={i.value}
-                className="flex min-h-20 cursor-pointer flex-col justify-center rounded-2xl bg-white p-2 text-center shadow-sm ring-1 ring-black/10 transition has-checked:bg-brand-soft has-checked:ring-2 has-checked:ring-link has-focus-visible:ring-2 has-focus-visible:ring-link dark:bg-zinc-900 dark:ring-white/10"
+                className="flex min-h-20 cursor-pointer flex-col justify-center rounded-2xl bg-surface p-2 text-center shadow-soft transition has-checked:shadow-inset has-checked:bg-brand-soft has-checked:ring-2 has-checked:ring-link has-focus-visible:ring-2 has-focus-visible:ring-link"
               >
                 <input type="radio" name="intent" value={i.value} defaultChecked={i.value === intent} className="sr-only" />
                 <span className="text-sm font-semibold sm:text-base">{t(i.title)}</span>

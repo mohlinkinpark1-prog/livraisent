@@ -13,7 +13,9 @@ import {
   inputClass,
   primaryButton,
 } from "@/components/shop/boutique-ui";
-import { useT } from "@/components/i18n/LocaleProvider";
+import { useLocale, useT } from "@/components/i18n/LocaleProvider";
+import { formatSchedule } from "@/lib/errand/schedule";
+import { dateLocale } from "@/lib/i18n/core";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import { formatAccuracy, isApproximate } from "@/lib/geo/accuracy";
 import { formatKm } from "@/lib/geo/distance";
@@ -63,6 +65,7 @@ export function DriverCourse({
 }: Props) {
   const router = useRouter();
   const t = useT();
+  const locale = useLocale();
   const active = course.status === "assigned" || course.status === "picked_up";
   const [position, setPosition] = useState<Fix | null>(initialPosition);
   const positionRef = useRef<LatLng | null>(position);
@@ -206,6 +209,11 @@ export function DriverCourse({
           {route &&
             ` · ${formatKm(route.distanceMeters / 1000)} · ${t("environ")} ${formatDuration(route.durationSeconds)}`}
         </p>
+        {course.scheduled_for && (
+          <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
+            {t("Course programmée pour {when}", { when: formatSchedule(course.scheduled_for, dateLocale(locale)) })}
+          </p>
+        )}
       </header>
 
       {active && !screenOn && (

@@ -1,24 +1,28 @@
 @import "tailwindcss";
 
 /*
- * Thème Wassalli « La Casbah », règle 60-30-10, le même pour tous les espaces :
- *   60 % --surface (ivoire, fond des pages)
- *   30 % --brand   (bleu nuit : barre du haut, menu, liens, titres mis en avant)
- *   10 % --accent  (terre cuite : boutons d'action principaux seulement)
- * La terre cuite est foncée (#C24A27) pour garder 4,5:1 avec le texte blanc.
- * Le nom de l'espace (boutique, livreur, admin) s'affiche à côté du logo.
+ * Thème Wassalli « Neumorphism » (règle 60-30-10, le même pour tous les espaces) :
+ *   60 % --surface (gris bleuté doux, fond des pages ET des cartes)
+ *   30 % --brand   (ardoise : menu actif, liens, titres mis en avant)
+ *   10 % --accent  (orange : boutons d'action principaux seulement)
+ * Les cartes ne sont pas blanches : elles sortent du fond grâce à deux ombres,
+ * une claire en haut à gauche et une sombre en bas à droite ; les champs sont
+ * « creusés » avec les mêmes ombres à l'intérieur.
+ * L'orange #C94218 garde 4,9:1 avec le texte blanc.
  */
 :root {
-  --background: #ffffff;
-  --foreground: #1c1c1c;
+  --background: #e4e9f0;
+  --foreground: #1f2937;
 
-  --surface: #fbf8f3;
-  --brand: #1b2a4a;
+  --surface: #e4e9f0;
+  --neu-light: #ffffff;
+  --neu-dark: #b9c3d2;
+  --brand: #2d3a4f;
   --brand-fg: #ffffff;
-  --brand-soft: #e8ebf2;
-  --link: #1b2a4a;
-  --accent: #c24a27;
-  --accent-hover: #a33d1f;
+  --brand-soft: #d5dce7;
+  --link: #2d3a4f;
+  --accent: #c94218;
+  --accent-hover: #a9360f;
   --accent-fg: #ffffff;
 }
 
@@ -37,19 +41,22 @@
   --font-display: var(--font-cairo);
   --font-mono: var(--font-geist-mono);
   --radius-4xl: 2rem;
-  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -16px rgb(0 0 0 / 0.18);
-  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.05), 0 24px 48px -20px rgb(0 0 0 / 0.28);
+  /* Relief neumorphique : sortie (soft, lift) et creux (inset) */
+  --shadow-soft: 6px 6px 14px var(--neu-dark), -6px -6px 14px var(--neu-light);
+  --shadow-lift: 10px 10px 24px var(--neu-dark), -10px -10px 24px var(--neu-light);
+  --shadow-inset: inset 4px 4px 9px var(--neu-dark), inset -4px -4px 9px var(--neu-light);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-  :root {
-    --surface: #0d1424;
-    --brand-soft: #1e2a44;
-    --link: #f0a58c;
+    --background: #1f242c;
+    --foreground: #e8ecf2;
+    --surface: #1f242c;
+    --neu-light: #2b323d;
+    --neu-dark: #13161b;
+    --brand: #3a4a63;
+    --brand-soft: #2b323d;
+    --link: #ff9a76;
   }
 }
 
@@ -78,15 +85,16 @@ body {
   textarea {
     border-radius: 0.875rem;
     min-height: 3rem;
-    border-color: rgb(0 0 0 / 0.1);
-    background-color: #fff;
+    border-color: transparent;
+    background-color: var(--surface);
+    box-shadow: var(--shadow-inset);
     transition: border-color 150ms, box-shadow 150ms;
   }
   input:not([type="radio"], [type="checkbox"], [type="hidden"], [type="range"], [type="file"]):focus,
   select:focus,
   textarea:focus {
-    border-color: var(--link);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--link) 15%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    box-shadow: var(--shadow-inset), 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent);
     outline: none;
   }
   button,
@@ -103,27 +111,17 @@ body {
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  @layer base {
-    input:not([type="radio"], [type="checkbox"], [type="hidden"], [type="range"], [type="file"]),
-    select,
-    textarea {
-      background-color: #18181b;
-      border-color: rgb(255 255 255 / 0.1);
-    }
-  }
-}
-
-/* Carte : fond blanc, coins très arrondis, ombre douce */
+/* Carte : même couleur que le fond, sortie en relief par deux ombres */
 @utility card {
-  background-color: #fff;
+  background-color: var(--surface);
   border-radius: var(--radius-3xl);
   box-shadow: var(--shadow-soft);
-  outline: 1px solid rgb(0 0 0 / 0.05);
-  @media (prefers-color-scheme: dark) {
-    background-color: #141416;
-    outline-color: rgb(255 255 255 / 0.08);
-  }
+}
+
+/* Zone creusée (barres de progression, groupes de choix, compteurs) */
+@utility neu-inset {
+  background-color: var(--surface);
+  box-shadow: var(--shadow-inset);
 }
 
 /* Bouton d'action principal (10 % accent) */
@@ -137,15 +135,18 @@ body {
   padding-inline: 1.5rem;
   font-weight: 600;
   background-color: var(--accent);
+  background-image: linear-gradient(145deg, color-mix(in srgb, #fff 14%, var(--accent)), var(--accent));
   color: var(--accent-fg);
-  box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--accent) 70%, transparent);
+  box-shadow: 5px 5px 12px var(--neu-dark), -5px -5px 12px var(--neu-light);
   transition: transform 150ms, background-color 150ms, box-shadow 150ms;
   &:hover:not(:disabled) {
     background-color: var(--accent-hover);
+    background-image: none;
     transform: translateY(-1px);
   }
   &:active:not(:disabled) {
     transform: translateY(0);
+    box-shadow: inset 3px 3px 7px rgb(0 0 0 / 0.3), inset -2px -2px 6px rgb(255 255 255 / 0.15);
   }
   &:disabled {
     opacity: 0.6;
@@ -163,10 +164,14 @@ body {
   padding-inline: 1.25rem;
   font-weight: 600;
   color: var(--link);
-  background-color: color-mix(in srgb, var(--link) 8%, transparent);
-  transition: background-color 150ms;
+  background-color: var(--surface);
+  box-shadow: var(--shadow-soft);
+  transition: box-shadow 150ms;
   &:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--link) 14%, transparent);
+    box-shadow: var(--shadow-lift);
+  }
+  &:active:not(:disabled) {
+    box-shadow: var(--shadow-inset);
   }
   &:disabled {
     opacity: 0.6;

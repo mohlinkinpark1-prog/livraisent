@@ -7,6 +7,7 @@ import { CartLink } from '@/components/cart/CartLink'
 import { ProductCard } from '@/components/shop/ProductCard'
 import { coverFor } from '@/components/shop/ShopCard'
 import { getShopWithProducts } from '@/lib/queries/shops'
+import { DAY_NAMES, openingLabel, WEEK_ORDER, withinHours } from '@/lib/shop/hours'
 import { getT } from '@/lib/i18n/server'
 
 type Props = { params: Promise<{ shopId: string }> }
@@ -17,6 +18,9 @@ async function ShopContent({ params }: Props) {
   const result = await getShopWithProducts(shopId)
   if (!result) notFound()
   const { shop, products } = result
+  const now = new Date()
+  const canOrder = shop.is_open && withinHours(shop.opening_hours, now)
+  const later = shop.is_open && !canOrder ? openingLabel(shop.opening_hours, now, t) : null
 
   return (
     <>
@@ -25,7 +29,7 @@ async function ShopContent({ params }: Props) {
           <div aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(255,255,255,.45),transparent_55%)]" />
           <span
             aria-hidden
-            className="absolute -bottom-8 start-6 grid h-16 w-16 place-items-center rounded-2xl bg-white font-display text-3xl font-bold text-zinc-900 shadow-lg ring-4 ring-white dark:bg-zinc-900 dark:text-white dark:ring-zinc-900"
+            className="absolute -bottom-8 start-6 grid h-16 w-16 place-items-center rounded-2xl bg-surface font-display text-3xl font-bold text-zinc-900 shadow-soft ring-4 ring-surface dark:text-white"
           >
             {shop.name.trim()[0]?.toUpperCase() ?? '?'}
           </span>
@@ -40,10 +44,27 @@ async function ShopContent({ params }: Props) {
         </div>
       </header>
 
-      {!shop.is_open && (
+      {!canOrder && (
         <p role="status" className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
           {t('Cette boutique est fermée pour le moment : vous pouvez consulter les produits mais pas commander.')}
+          {later && ` ${later}.`}
         </p>
+      )}
+      {shop.opening_hours && (
+        <details className="card p-4 text-sm">
+          <summary className="cursor-pointer font-medium">{t('Heures d’ouverture')}</summary>
+          <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+            {WEEK_ORDER.map((d) => {
+              const h = shop.opening_hours![d]
+              return (
+                <div key={d} className="contents">
+                  <dt className="text-zinc-500">{t(DAY_NAMES[d])}</dt>
+                  <dd className="tabular-nums">{h ? `${h.open} – ${h.close}` : t('Fermé')}</dd>
+                </div>
+              )
+            })}
+          </dl>
+        </details>
       )}
 
       {products.length === 0 ? (
@@ -54,7 +75,8 @@ async function ShopContent({ params }: Props) {
             <li key={product.id}>
               <ProductCard
                 product={product}
-                action={<AddToCartButton product={product} shopName={shop.name} disabled={!shop.is_open} />}
+                now={now}
+                action={<AddToCartButton product={product} shopName={shop.name} disabled={!canOrder} />}
               />
             </li>
           ))}

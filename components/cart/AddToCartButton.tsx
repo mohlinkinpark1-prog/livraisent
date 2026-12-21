@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { addToCart, loadCart, saveCart } from '@/lib/cart'
 import type { Product } from '@/lib/queries/shops'
+import { effectivePrice } from '@/lib/shop/promo'
 import { useT } from '@/components/i18n/LocaleProvider'
 
 export function AddToCartButton({
@@ -18,13 +19,17 @@ export function AddToCartButton({
   const [message, setMessage] = useState<string | null>(null)
 
   function add() {
-    const { cart, replaced } = addToCart(
+    const { cart, tooManyShops } = addToCart(
       loadCart(),
-      { productId: product.id, shopId: product.shop_id, name: product.name, priceDzd: product.price_dzd, quantity: 1 },
+      { productId: product.id, shopId: product.shop_id, name: product.name, priceDzd: effectivePrice(product), quantity: 1 },
       shopName,
     )
+    if (tooManyShops) {
+      setMessage(t('Trois boutiques maximum par panier : commandez d’abord celles-ci'))
+      return
+    }
     saveCart(cart)
-    setMessage(replaced ? t('Panier vidé : un seul magasin par commande') : t('Ajouté au panier'))
+    setMessage(t('Ajouté au panier'))
   }
 
   return (

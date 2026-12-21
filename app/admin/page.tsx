@@ -1,9 +1,11 @@
 import { Suspense } from 'react'
-import { AccountToggle, CancelOrderForm, DriverReviewActions, PricingForm, UnlockCodeButton } from '@/components/admin/AdminActions'
+import Link from 'next/link'
+import { AccountToggle, CancelOrderForm, DriverReviewActions, PricingForm, ResolveReportForm, UnlockCodeButton } from '@/components/admin/AdminActions'
+import { REPORT_LABELS, type ReportCategory } from '@/lib/reports/categories'
 import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge'
 import { RefreshButton } from '@/components/shop/RefreshButton'
 import { requireRole } from '@/lib/auth/require-role'
-import { getAdminDrivers, getAdminOpenOrders, getAdminShops, getPendingDriverReviews, getPricing } from '@/lib/queries/admin'
+import { getAdminDrivers, getAdminOpenOrders, getAdminShops, getOpenReports, getPendingDriverReviews, getPricing } from '@/lib/queries/admin'
 import { DOCUMENT_LABELS } from '@/lib/driver/documents'
 import { formatDzd } from '@/lib/money'
 import { createServerSupabase } from '@/lib/supabase/server'
@@ -38,12 +40,13 @@ function Inactive() {
 async function AdminHome() {
   await requireRole('admin', '/admin')
   const supabase = await createServerSupabase()
-  const [orders, shops, drivers, pricing, reviews] = await Promise.all([
+  const [orders, shops, drivers, pricing, reviews, reports] = await Promise.all([
     getAdminOpenOrders(supabase),
     getAdminShops(supabase),
     getAdminDrivers(supabase),
     getPricing(supabase),
     getPendingDriverReviews(supabase),
+    getOpenReports(supabase),
   ])
   const onlineDrivers = drivers.filter((d) => d.is_online && d.is_active).length
   const openShops = shops.filter((s) => s.is_open && s.is_active).length
@@ -69,6 +72,31 @@ async function AdminHome() {
           <dd className="text-3xl font-bold tabular-nums">{onlineDrivers}</dd>
         </div>
       </dl>
+
+      {reports.length > 0 && (
+        <Section title="Signalements à traiter" count={reports.length}>
+          <ul className="flex flex-col gap-3">
+            {reports.map((r) => (
+              <li key={r.id} className="card flex flex-col gap-2 p-4 text-sm">
+                <p className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800 dark:bg-red-950 dark:text-red-200">
+                    {REPORT_LABELS[r.category as ReportCategory] ?? r.category}
+                  </span>
+                  <span className="font-medium">{r.reporter?.full_name || 'Utilisateur'}</span>
+                  <span className="text-zinc-500">({r.reporter?.role ?? '?'}) · {when(r.created_at)}</span>
+                  {r.order_id && (
+                    <Link href={`/orders/${r.order_id}`} className="text-link underline">
+                      commande {r.order_id.slice(0, 8)}
+                    </Link>
+                  )}
+                </p>
+                <p className="whitespace-pre-wrap">{r.message}</p>
+                <ResolveReportForm reportId={r.id} />
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
 
       {reviews.length > 0 && (
         <Section title="Livreurs à vérifier" count={reviews.length}>

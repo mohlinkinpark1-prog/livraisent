@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { adminCancelOrder, adminUnlockDeliveryCode, reviewDriver, setAccountActive, updatePricing } from '@/app/actions/admin'
+import { resolveReport } from '@/app/actions/reports'
 import { errorBox, inputClass, primaryButton, secondaryButton } from '@/components/shop/boutique-ui'
 import type { Pricing } from '@/lib/queries/admin'
 
@@ -197,6 +198,29 @@ export function DriverReviewActions({ driverId, name }: { driverId: string; name
           </button>
         </div>
       )}
+      <InlineError error={error} />
+    </div>
+  )
+}
+
+export function ResolveReportForm({ reportId }: { reportId: string }) {
+  const { error, pending, run } = useAction()
+  const [note, setNote] = useState('')
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap gap-2">
+        <input
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          maxLength={1000}
+          placeholder="Note interne (facultative)"
+          aria-label="Note interne"
+          className={`${inputClass} min-w-0 flex-1`}
+        />
+        <button type="button" disabled={pending} onClick={() => run(() => resolveReport(reportId, note))} className={primaryButton}>
+          {pending ? '…' : 'Marquer traité'}
+        </button>
+      </div>
       <InlineError error={error} />
     </div>
   )

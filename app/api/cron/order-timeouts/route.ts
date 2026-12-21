@@ -1,11 +1,12 @@
 import { notifyOrderEvent } from '@/lib/notifications/order-events'
 import { createAdminClient } from '@/lib/supabase/admin'
 
-type TimeoutEvent = { order_id: string; kind: 'reminder' | 'expired' }
+type TimeoutEvent = { order_id: string; kind: 'ready' | 'reminder' | 'expired' }
 
 /**
  * Appelée chaque minute par la tâche planifiée de la base (pg_cron) quand une
- * course n'a pas été prise : relance des livreurs à 10 min, annulation à 30 min.
+ * course n'a pas été prise : relance des livreurs à 10 min, annulation à 30 min,
+ * et à l'ouverture d'une course programmée (livreurs prévenus).
  * Sans secret : chaque événement n'est récupéré qu'une fois par la base, donc
  * un appel en trop n'envoie rien de plus.
  */

@@ -1,10 +1,12 @@
 'use client'
 
 import {
+  BarChart3,
   Bike,
   History,
   Trophy,
   ListOrdered,
+  Wallet,
   LayoutDashboard,
   type LucideIcon,
   MapPinned,
@@ -31,12 +33,15 @@ const ICONS: Record<string, LucideIcon> = {
   '/boutique/orders': ReceiptText,
   '/boutique/products': Package,
   '/boutique/settings': Settings,
+  '/boutique/stats': BarChart3,
   '/livreur': Bike,
   '/livreur/historique': History,
+  '/livreur/gains': Wallet,
   '/classement': Trophy,
   '/orders': ListOrdered,
   '/livreur/offers': MapPinned,
   '/admin': Shield,
+  '/admin/stats': BarChart3,
 }
 
 function useActive(links: NavLink[]) {
@@ -63,7 +68,7 @@ export function NavLinks({ links }: { links: NavLink[] }) {
   const t = useT()
 
   return (
-    <nav aria-label={t('Menu principal')} className="hidden items-center gap-1 rounded-full bg-black/[0.04] p-1 text-sm sm:flex dark:bg-white/[0.06]">
+    <nav aria-label={t('Menu principal')} className="hidden items-center gap-1 rounded-full neu-inset p-1.5 text-sm sm:flex">
       {links.map((l) => {
         const on = l.href === active
         return (
@@ -72,7 +77,7 @@ export function NavLinks({ links }: { links: NavLink[] }) {
             href={l.href}
             aria-current={on ? 'page' : undefined}
             className={`relative inline-flex min-h-10 items-center rounded-full px-4 font-medium transition ${
-              on ? 'bg-brand text-brand-fg shadow-sm' : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white'
+              on ? 'bg-brand text-brand-fg shadow-soft' : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white'
             }`}
           >
             {t(l.label)}
@@ -94,7 +99,7 @@ export function BottomTabs({ links }: { links: NavLink[] }) {
   return (
     <nav
       aria-label={t('Menu')}
-      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex justify-around rounded-[1.75rem] bg-white/85 p-1.5 shadow-[var(--shadow-lift)] ring-1 ring-black/5 backdrop-blur-xl sm:hidden dark:bg-zinc-900/85 dark:ring-white/10"
+      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex print:hidden justify-around rounded-[1.75rem] bg-surface/95 p-1.5 shadow-lift backdrop-blur-xl sm:hidden"
     >
       {links.map((l) => {
         const on = l.href === active
@@ -105,7 +110,7 @@ export function BottomTabs({ links }: { links: NavLink[] }) {
             href={l.href}
             aria-current={on ? 'page' : undefined}
             className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-[1.25rem] text-[11px] font-semibold transition ${
-              on ? 'bg-brand text-brand-fg' : 'text-zinc-500 dark:text-zinc-400'
+              on ? 'neu-inset text-link' : 'text-zinc-600 dark:text-zinc-400'
             }`}
           >
             <span className="relative">

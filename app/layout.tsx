@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   description: "Wassalli (وصّلي) : livraison locale depuis les boutiques de votre quartier",
 };
 
-export const viewport: Viewport = { themeColor: "#1b2a4a" };
+export const viewport: Viewport = { themeColor: "#e4e9f0" };
 
 /** Langue lue dans le cookie : donnée aux composants client et serveur. */
 async function LocaleRoot({ children }: { children: React.ReactNode }) {
@@ -46,7 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: setDir }} />
       </head>
-      <body className="min-h-full flex flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:pb-0">
+      <body className="min-h-full flex flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:pb-0 print:pb-0">
         <Suspense fallback={<AppHeaderFallback />}>
           <LocaleRoot>
             <Suspense fallback={<AppHeaderFallback />}>

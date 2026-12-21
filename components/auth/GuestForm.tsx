@@ -5,7 +5,7 @@ import { continueAsGuest, type AuthState } from '@/app/(auth)/actions'
 import { useT } from '@/components/i18n/LocaleProvider'
 
 const input =
-  'w-full border bg-white px-4 py-2 text-base dark:bg-zinc-900'
+  'w-full border bg-surface px-4 py-2 text-base'
 
 /** « Commander sans compte » : nom + téléphone, puis on revient à la commande. */
 export function GuestForm({ next }: { next: string }) {

@@ -14,6 +14,8 @@ export type CreateErrandInput = {
   notes?: string
   /** Budget maximum pour des achats que le livreur avance (facultatif). */
   purchaseBudgetDzd?: number
+  /** Heure choisie (ISO) pour une course programmée ; absente = tout de suite. */
+  scheduledFor?: string
 }
 
 const phone = z
@@ -37,12 +39,13 @@ const schema = z.object({
   recipientPhone: phone,
   notes: z.string().trim().max(500, { error: 'Indications trop longues (500 caractères maximum)' }).optional(),
   purchaseBudgetDzd: z.int({ error: 'Budget d’achat invalide' }).min(1, { error: 'Budget d’achat invalide' }).optional(),
+  scheduledFor: z.iso.datetime({ offset: true, error: 'Choisissez la date et l’heure' }).optional(),
 })
 
 /** Erreurs métier levées par create_errand (raise exception) : déjà en français. */
 const BUSINESS_ERROR = 'P0001'
 
-/** Crée une livraison libre (sans boutique) : tout de suite proposée aux livreurs. */
+/** Crée une livraison libre (sans boutique) : proposée aux livreurs tout de suite ou à l'heure choisie. */
 export async function createErrand(input: CreateErrandInput): Promise<{ orderId: string } | { error: string }> {
   const parsed = schema.safeParse(input)
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Demande invalide' }
@@ -65,12 +68,14 @@ export async function createErrand(input: CreateErrandInput): Promise<{ orderId:
     p_recipient_phone: d.recipientPhone || null,
     p_notes: d.notes || null,
     p_purchase_budget_dzd: d.purchaseBudgetDzd ?? null,
+    p_scheduled_for: d.scheduledFor ?? null,
   })
   if (error) {
     return { error: error.code === BUSINESS_ERROR ? error.message : 'La demande n’a pas pu être envoyée, réessayez' }
   }
   const orderId = (data as { id: string }).id
-  notifyLater('ready', orderId)
+  // Course programmée : les livreurs sont prévenus à son ouverture (tâche planifiée)
+  if (!d.scheduledFor) notifyLater('ready', orderId)
   return { orderId }
 }
 
