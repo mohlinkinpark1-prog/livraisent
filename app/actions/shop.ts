@@ -313,3 +313,40 @@ export async function setOpeningHours(hours: OpeningHours | null): Promise<Resul
   revalidatePath('/')
   return {}
 }
+
+const importItem = z.object({
+  name: z.string().trim().min(1).max(120),
+  price_dzd: z.int().min(1).max(1_000_000),
+  description: z.string().trim().max(500).optional(),
+  is_available: z.boolean().optional(),
+  image_url: z.string().trim().max(1000).optional(),
+})
+const importSchema = z.array(importItem).min(1, { error: 'Le fichier ne contient aucun produit' }).max(1000, {
+  error: 'Trop de produits (1000 maximum par import)',
+})
+
+export type ImportResult = {
+  error?: string
+  created?: number
+  updated?: number
+  unchanged?: number
+  skipped?: { line: number; name?: string; reason: string }[]
+}
+
+/** Import d'une liste de produits : tout passe ou rien ne change (fonction Postgres import_products). */
+export async function importProducts(items: unknown, updateExisting: boolean): Promise<ImportResult> {
+  const parsed = importSchema.safeParse(items)
+  if (!parsed.success) return { error: firstIssue(parsed.error, 'Liste de produits invalide') }
+  const supabase = await createServerSupabase()
+  const shop = await getOwnShop(supabase)
+  if (!shop) return { error: 'Boutique introuvable' }
+  const { data, error } = await supabase.rpc('import_products', {
+    p_items: parsed.data,
+    p_update_existing: updateExisting === true,
+  })
+  if (error) {
+    return { error: error.code === BUSINESS_ERROR ? error.message : 'L’import n’a pas pu se faire, aucun produit n’a été modifié' }
+  }
+  revalidateCatalog(shop.id)
+  return data as ImportResult
+}

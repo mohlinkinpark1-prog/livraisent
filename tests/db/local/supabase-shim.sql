@@ -38,6 +38,10 @@ $$;
 grant execute on function auth.jwt() to anon, authenticated, service_role;
 
 -- Storage minimal (bucket des photos produits, tâche 9)
+-- Schéma des extensions, comme sur Supabase
+create schema if not exists extensions;
+grant usage on schema extensions to anon, authenticated, service_role;
+
 create schema storage;
 grant usage on schema storage to anon, authenticated, service_role;
 create table storage.buckets (

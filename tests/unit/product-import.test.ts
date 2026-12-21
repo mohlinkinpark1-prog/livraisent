@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest'
+import { parseAvailable, parseImportFile, parsePrice, productKey, toCsv, toJson } from '@/lib/shop/import'
+
+describe('lecture des prix', () => {
+  it('accepte les écritures courantes', () => {
+    expect(parsePrice('1 200 DA')).toBe(1200)
+    expect(parsePrice('1200,00')).toBe(1200)
+    expect(parsePrice('1.200')).toBe(1200)
+    expect(parsePrice('350 دج')).toBe(350)
+    expect(parsePrice(99.6)).toBe(100)
+    expect(parsePrice('gratuit')).toBeNull()
+    expect(parsePrice('0')).toBeNull()
+    expect(parsePrice('')).toBeNull()
+  })
+})
+
+describe('disponibilité', () => {
+  it('oui, non, vide', () => {
+    expect(parseAvailable('Oui')).toBe(true)
+    expect(parseAvailable('rupture')).toBe(false)
+    expect(parseAvailable('لا')).toBe(false)
+    expect(parseAvailable('')).toBeUndefined()
+  })
+})
+
+describe('import CSV', () => {
+  it('tableur Excel français (point-virgule, guillemets, accents)', () => {
+    const csv = '\ufeffDésignation;Prix (DA);Description;En stock\r\n"Café; moulu";"1 200";"Paquet ""250 g""";oui\r\nSucre;120;;non\r\n'
+    const r = parseImportFile('catalogue.csv', csv)
+    expect(r.errors).toEqual([])
+    expect(r.items).toEqual([
+      { name: 'Café; moulu', price_dzd: 1200, description: 'Paquet "250 g"', is_available: true },
+      { name: 'Sucre', price_dzd: 120, is_available: false },
+    ])
+  })
+
+  it('virgule, colonnes en anglais, lignes fautives et doublons signalés', () => {
+    const csv = 'name,price\nPain,20\n,30\nLait,abc\nPAIN ,25\n'
+    const r = parseImportFile('x.csv', csv)
+    expect(r.items).toEqual([{ name: 'Pain', price_dzd: 20 }])
+    expect(r.errors.map((e) => [e.line, e.reason])).toEqual([
+      [3, 'Nom manquant'],
+      [4, 'Prix manquant ou illisible'],
+      [5, 'Déjà présent plus haut dans le fichier'],
+    ])
+  })
+
+  it('refuse un fichier sans colonnes nom et prix', () => {
+    const r = parseImportFile('x.csv', 'a;b\n1;2\n')
+    expect(r.items).toEqual([])
+    expect(r.errors[0].reason).toMatch(/nom/)
+  })
+})
+
+describe('sauvegarde', () => {
+  const products = [
+    { name: 'Café; moulu', description: 'Paquet "250 g"', price_dzd: 1200, is_available: true, image_url: null },
+    { name: 'Sucre', description: null, price_dzd: 120, is_available: false, image_url: 'https://x.supabase.co/storage/v1/object/public/products/s/1.jpg' },
+  ]
+
+  it('le CSV exporté se réimporte à l’identique', () => {
+    const r = parseImportFile('produits.csv', toCsv(products))
+    expect(r.errors).toEqual([])
+    expect(r.items).toEqual([
+      { name: 'Café; moulu', price_dzd: 1200, description: 'Paquet "250 g"', is_available: true },
+      { name: 'Sucre', price_dzd: 120, is_available: false, image_url: products[1].image_url },
+    ])
+  })
+
+  it('le JSON exporté se réimporte à l’identique', () => {
+    const r = parseImportFile('produits.json', toJson('Ma boutique', products, '2026-12-21T00:00:00Z'))
+    expect(r.items.map((i) => i.name)).toEqual(['Café; moulu', 'Sucre'])
+    expect(r.items[1].is_available).toBe(false)
+  })
+
+  it('JSON d’un autre logiciel (liste simple, clés en arabe)', () => {
+    const r = parseImportFile('a.json', JSON.stringify([{ 'الاسم': 'خبز', 'السعر': '15' }]))
+    expect(r.items).toEqual([{ name: 'خبز', price_dzd: 15 }])
+  })
+
+  it('même clé de nom que la base', () => {
+    expect(productKey('  Café   MOULU ')).toBe(productKey('cafe moulu'))
+  })
+})

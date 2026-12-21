@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import { ProductAdminRow } from '@/components/shop/ProductAdminRow'
 import { ProductForm } from '@/components/shop/ProductForm'
+import { ProductImport } from '@/components/shop/ProductImport'
 import { requireRole } from '@/lib/auth/require-role'
 import { getMyProducts, getMyShop } from '@/lib/queries/boutique'
 import { createServerSupabase } from '@/lib/supabase/server'
@@ -26,6 +27,16 @@ async function ProductsContent() {
         </h2>
         <ProductForm />
       </section>
+      <ProductImport
+        shopName={shop.name}
+        products={products.map((p) => ({
+          name: p.name,
+          description: p.description,
+          price_dzd: p.price_dzd,
+          is_available: p.is_available,
+          image_url: p.image_url,
+        }))}
+      />
       <section aria-labelledby="liste" className="flex flex-col gap-2">
         <h2 id="liste" className="font-medium">
           {products.length} produit{products.length > 1 ? 's' : ''}
