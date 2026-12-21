@@ -4,7 +4,14 @@ import type { OrderStatus } from '@/lib/types'
 export type OrderDetail = {
   id: string
   customer_id: string
-  shop_id: string
+  shop_id: string | null
+  kind: 'shop' | 'errand'
+  pickup_address: string | null
+  pickup_lat: number | null
+  pickup_lng: number | null
+  pickup_phone: string | null
+  recipient_phone: string | null
+  item_description: string | null
   driver_id: string | null
   status: OrderStatus
   subtotal_dzd: number
@@ -26,7 +33,7 @@ export type OrderItem = {
 }
 
 const ORDER_COLUMNS =
-  'id, customer_id, shop_id, driver_id, status, subtotal_dzd, delivery_fee_dzd, total_dzd, delivery_address, delivery_lat, delivery_lng, notes, cancel_reason, created_at'
+  'id, customer_id, shop_id, kind, pickup_address, pickup_lat, pickup_lng, pickup_phone, recipient_phone, item_description, driver_id, status, subtotal_dzd, delivery_fee_dzd, total_dzd, delivery_address, delivery_lat, delivery_lng, notes, cancel_reason, created_at'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const FINAL: OrderStatus[] = ['delivered', 'failed', 'cancelled']
 
@@ -61,7 +68,9 @@ export async function getOrderDetail(
 
   const [itemsRes, shopRes, codeRes, trackRes] = await Promise.all([
     supabase.from('order_items').select('id, product_name, unit_price_dzd, quantity, line_total_dzd').eq('order_id', orderId),
-    supabase.from('shops').select('name, lat, lng').eq('id', order.shop_id).maybeSingle<{ name: string; lat: number; lng: number }>(),
+    order.shop_id
+      ? supabase.from('shops').select('name, lat, lng').eq('id', order.shop_id).maybeSingle<{ name: string; lat: number; lng: number }>()
+      : Promise.resolve({ data: null }),
     showCode
       ? supabase.from('delivery_codes').select('code').eq('order_id', orderId).maybeSingle<{ code: string }>()
       : Promise.resolve({ data: null }),
@@ -78,7 +87,12 @@ export async function getOrderDetail(
     order,
     items: (itemsRes.data ?? []) as OrderItem[],
     shopName: shopRes.data?.name ?? null,
-    shop: shopRes.data ?? null,
+    // Livraison libre : le point de départ tient la place de la boutique sur la carte
+    shop:
+      shopRes.data ??
+      (order.kind === 'errand' && order.pickup_lat !== null && order.pickup_lng !== null
+        ? { name: 'Départ', lat: order.pickup_lat, lng: order.pickup_lng }
+        : null),
     deliveryCode: codeRes.data?.code ?? null,
     tracking: trackRes.data ? {
           lat: trackRes.data.lat,

@@ -57,10 +57,18 @@ export function CourseOfferCard({
 
       <ol className="flex flex-col gap-2 text-sm">
         <li>
-          <span className="font-medium">Retrait : {offer.shop?.name ?? 'Boutique'}</span>
+          <span className="font-medium">
+            {offer.kind === 'errand' ? 'Retrait : point de départ' : `Retrait : ${offer.pickup?.name ?? 'Boutique'}`}
+          </span>
           {offer.toShopKm !== null && <span className="text-zinc-500"> · à {formatKm(offer.toShopKm)} de vous</span>}
           <br />
-          <span className="text-zinc-600 dark:text-zinc-400">{offer.shop?.address}</span>
+          <span className="text-zinc-600 dark:text-zinc-400">{offer.pickup?.address}</span>
+          {offer.kind === 'errand' && offer.item_description && (
+            <>
+              <br />
+              <span>Colis : {offer.item_description}</span>
+            </>
+          )}
         </li>
         <li>
           <span className="font-medium">Livraison</span>
@@ -70,7 +78,9 @@ export function CourseOfferCard({
       </ol>
 
       <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
-        Encaisser {formatDzd(offer.total_dzd)} auprès du client · remettre {formatDzd(offer.shop_amount_dzd)} à la boutique
+        {offer.kind === 'errand'
+          ? `Livraison libre : encaisser ${formatDzd(offer.total_dzd)}, tout est pour vous`
+          : `Encaisser ${formatDzd(offer.total_dzd)} auprès du client · remettre ${formatDzd(offer.shop_amount_dzd)} à la boutique`}
       </p>
 
       {waiting && (

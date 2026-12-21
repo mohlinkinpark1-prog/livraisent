@@ -71,10 +71,10 @@ async function AdminHome() {
               <li key={o.id} className="card flex flex-col gap-2 p-4 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-medium">
-                    {o.shop?.name ?? 'Boutique'} · <span className="tabular-nums">{formatDzd(o.total_dzd)}</span>
+                    {o.shop?.name ?? 'Livraison libre'} · <span className="tabular-nums">{formatDzd(o.total_dzd)}</span>
                     <span className="text-zinc-500"> (livraison {formatDzd(o.delivery_fee_dzd)})</span>
                   </span>
-                  <OrderStatusBadge status={o.status} />
+                  <OrderStatusBadge status={o.status} kind={o.shop ? 'shop' : 'errand'} />
                 </div>
                 <p className="text-zinc-600 dark:text-zinc-400">
                   Client : {o.customer?.full_name || 'invité'}

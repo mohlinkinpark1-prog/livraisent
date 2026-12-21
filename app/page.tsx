@@ -60,6 +60,9 @@ export default function Home() {
             <a href="#boutiques" className="btn-primary">
               Voir les boutiques
             </a>
+            <Link href="/envoyer" className="inline-flex min-h-12 items-center rounded-full bg-white px-5 font-semibold text-zinc-950 transition hover:bg-white/90">
+              Envoyer un colis
+            </Link>
             <Link href="/signup?as=livreur" className="inline-flex min-h-12 items-center rounded-full px-5 font-semibold ring-1 ring-white/25 transition hover:bg-white/10">
               Devenir livreur
             </Link>

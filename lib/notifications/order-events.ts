@@ -31,13 +31,17 @@ type OrderInfo = {
   driver_amount_dzd: number
   cancel_reason: string | null
   shop: { name: string; owner_id: string; lat: number; lng: number } | null
+  kind?: 'shop' | 'errand'
+  pickup_lat?: number | null
+  pickup_lng?: number | null
 }
 
 type Message = { to: string[]; payload: PushPayload }
 
 /** Qui prévenir et avec quel texte, pour chaque étape. Fonction pure (testée). */
 export function messagesFor(event: OrderEvent, o: OrderInfo, driverIds: string[] = []): Message[] {
-  const shopName = o.shop?.name ?? 'La boutique'
+  const errand = o.kind === 'errand'
+  const shopName = o.shop?.name ?? (errand ? 'Livraison libre' : 'La boutique')
   const owner = o.shop ? [o.shop.owner_id] : []
   const client = [o.customer_id]
   const clientUrl = `/orders/${o.id}`
@@ -63,7 +67,7 @@ export function messagesFor(event: OrderEvent, o: OrderInfo, driverIds: string[]
       ]
     case 'assigned':
       return [
-        { to: client, payload: { title: 'Un livreur a pris votre commande', body: `Il va la chercher chez ${shopName}`, url: clientUrl } },
+        { to: client, payload: { title: 'Un livreur a pris votre commande', body: errand ? 'Il va chercher le colis au point de départ' : `Il va la chercher chez ${shopName}`, url: clientUrl } },
         { to: owner, payload: { title: 'Livreur en route', body: 'Un livreur arrive pour récupérer la commande', url: '/boutique/orders' } },
       ]
     case 'picked_up':
@@ -102,14 +106,18 @@ export async function notifyOrderEvent(event: OrderEvent, orderId: string): Prom
     const admin = createAdminClient()
     const { data } = await admin
       .from('orders')
-      .select('id, customer_id, driver_id, delivery_fee_dzd, total_dzd, shop_amount_dzd, driver_amount_dzd, cancel_reason, shop:shops(name, owner_id, lat, lng)')
+      .select('id, customer_id, driver_id, delivery_fee_dzd, total_dzd, shop_amount_dzd, driver_amount_dzd, cancel_reason, kind, pickup_lat, pickup_lng, shop:shops(name, owner_id, lat, lng)')
       .eq('id', orderId)
       .maybeSingle()
     const order = data as unknown as OrderInfo | null
     if (!order) return
 
     let driverIds: string[] = []
-    if (event === 'ready' && order.shop) {
+    // Point de retrait : la boutique, ou le départ d'une livraison libre
+    const origin =
+      order.shop ??
+      (order.pickup_lat != null && order.pickup_lng != null ? { lat: order.pickup_lat, lng: order.pickup_lng } : null)
+    if (event === 'ready' && origin) {
       const since = new Date(Date.now() - DRIVER_SEEN_MS).toISOString()
       const { data: drivers } = await admin
         .from('driver_profiles')
@@ -117,7 +125,7 @@ export async function notifyOrderEvent(event: OrderEvent, orderId: string): Prom
         .eq('is_online', true)
         .eq('is_active', true)
         .gte('last_seen_at', since)
-      const shop = order.shop
+      const shop = origin
       // Position inconnue ou approximative (PC sans GPS) : on prévient quand même le livreur
       driverIds = ((drivers ?? []) as Array<{ id: string; current_lat: number | null; current_lng: number | null; accuracy_m?: number | null }>)
         .filter(

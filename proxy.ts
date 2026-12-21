@@ -11,7 +11,7 @@ function redirectWithCookies(url: URL, from: NextResponse): NextResponse {
   return res
 }
 
-const PROTECTED_PREFIXES = ['/boutique', '/livreur', '/admin', '/checkout', '/orders']
+const PROTECTED_PREFIXES = ['/boutique', '/livreur', '/admin', '/checkout', '/orders', '/envoyer']
 
 /** Pages réservées à un compte connecté (le rôle est vérifié par requireRole). */
 export function isProtectedPath(pathname: string): boolean {

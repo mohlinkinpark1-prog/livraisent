@@ -32,10 +32,11 @@ type Props = {
   shop: (LatLng & { name: string }) | null
   destination: LatLng
   driverPosition: DriverPosition | null
+  kind?: 'shop' | 'errand'
 }
 
 /** Carte du suivi : boutique, adresse de livraison et livreur, avec l'heure d'arrivée estimée. */
-export function DeliveryTracker({ status, shop, destination, driverPosition }: Props) {
+export function DeliveryTracker({ status, shop, destination, driverPosition, kind = 'shop' }: Props) {
   const now = useNow(15_000)
   const [route, setRoute] = useState<RouteResult | null>(null)
   const positionRef = useRef(driverPosition)
@@ -104,7 +105,7 @@ export function DeliveryTracker({ status, shop, destination, driverPosition }: P
           )}
           {route && fresh?.live && !approximate && (
             <span>
-              {status === 'assigned' ? 'Arrivée à la boutique' : 'Arrivée chez vous'} dans environ{' '}
+              {status === 'assigned' ? (kind === 'errand' ? 'Arrivée au départ' : 'Arrivée à la boutique') : kind === 'errand' ? 'Arrivée à destination' : 'Arrivée chez vous'} dans environ{' '}
               <strong>{formatDuration(route.durationSeconds)}</strong>
             </span>
           )}

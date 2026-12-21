@@ -33,7 +33,8 @@ export function DriverCourse({ course, driverId, vehicle, initialPosition }: Pro
   const [route, setRoute] = useState<RouteResult | null>(null)
   const screenOn = useWakeLock(active)
 
-  const shop: LatLng | null = course.shop ? { lat: course.shop.lat, lng: course.shop.lng } : null
+  const errand = course.kind === 'errand'
+  const shop: LatLng | null = course.pickup ? { lat: course.pickup.lat, lng: course.pickup.lng } : null
   const client: LatLng = { lat: course.delivery_lat, lng: course.delivery_lng }
   const target = course.status === 'assigned' && shop ? shop : client
 
@@ -77,7 +78,7 @@ export function DriverCourse({ course, driverId, vehicle, initialPosition }: Pro
 
   const markers = useMemo(() => {
     const list = [{ ...client, label: `Client : ${course.delivery_address}`, color: '#1d4ed8' }]
-    if (shop) list.push({ ...shop, label: `Boutique : ${course.shop?.name ?? ''}`, color: '#15803d' })
+    if (shop) list.push({ ...shop, label: errand ? `Départ : ${course.pickup?.address ?? ''}` : `Boutique : ${course.pickup?.name ?? ''}`, color: '#15803d' })
     if (position) {
       const label = isApproximate(position.accuracy) ? 'Vous (position approximative)' : 'Vous'
       list.push({ lat: position.lat, lng: position.lng, label, color: '#ea580c' })
@@ -90,10 +91,16 @@ export function DriverCourse({ course, driverId, vehicle, initialPosition }: Pro
     return (
       <section className="flex flex-col gap-3 card p-5">
         <h1 className="text-3xl font-bold">Course livrée</h1>
-        <p>
-          Remettez {formatDzd(course.shop_amount_dzd)} à {course.shop?.name ?? 'la boutique'}. Votre part :{' '}
-          <strong>{formatDzd(course.driver_amount_dzd)}</strong>.
-        </p>
+        {errand ? (
+          <p>
+            Vous gardez toute la somme encaissée : <strong>{formatDzd(course.driver_amount_dzd)}</strong>.
+          </p>
+        ) : (
+          <p>
+            Remettez {formatDzd(course.shop_amount_dzd)} à {course.shop?.name ?? 'la boutique'}. Votre part :{' '}
+            <strong>{formatDzd(course.driver_amount_dzd)}</strong>.
+          </p>
+        )}
         <Link href="/livreur/offers" className={`${primaryButton} min-h-12 text-center leading-8`}>
           Voir d’autres courses
         </Link>
@@ -133,11 +140,12 @@ export function DriverCourse({ course, driverId, vehicle, initialPosition }: Pro
       <section className="card flex flex-col gap-1 p-5 text-sm">
         {course.status === 'assigned' ? (
           <>
-            <p className="font-medium">{course.shop?.name}</p>
-            <p className="text-zinc-600 dark:text-zinc-400">{course.shop?.address}</p>
-            {course.shop?.phone && (
-              <a href={`tel:${course.shop.phone}`} className="text-link underline">
-                Appeler la boutique ({course.shop.phone})
+            <p className="font-medium">{errand ? 'Point de départ' : course.pickup?.name}</p>
+            <p className="text-zinc-600 dark:text-zinc-400">{course.pickup?.address}</p>
+            {errand && course.item_description && <p>À récupérer : {course.item_description}</p>}
+            {course.pickup?.phone && (
+              <a href={`tel:${course.pickup.phone}`} className="text-link underline">
+                {errand ? 'Appeler au départ' : 'Appeler la boutique'} ({course.pickup.phone})
               </a>
             )}
           </>
@@ -145,6 +153,11 @@ export function DriverCourse({ course, driverId, vehicle, initialPosition }: Pro
           <>
             <p className="font-medium">{course.delivery_address}</p>
             {course.notes && <p className="text-zinc-600 dark:text-zinc-400">Indications : {course.notes}</p>}
+            {course.recipient_phone && (
+              <a href={`tel:${course.recipient_phone}`} className="text-link underline">
+                Appeler le destinataire ({course.recipient_phone})
+              </a>
+            )}
           </>
         )}
         <a href={mapsLink(target)} target="_blank" rel="noopener noreferrer" className="mt-1 text-link underline">
@@ -155,8 +168,12 @@ export function DriverCourse({ course, driverId, vehicle, initialPosition }: Pro
       <dl className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1 rounded-xl bg-brand-soft p-4 text-sm">
         <dt>À encaisser auprès du client</dt>
         <dd className="text-right font-semibold tabular-nums">{formatDzd(course.total_dzd)}</dd>
-        <dt>À remettre à la boutique</dt>
-        <dd className="text-right tabular-nums">{formatDzd(course.shop_amount_dzd)}</dd>
+        {!errand && (
+          <>
+            <dt>À remettre à la boutique</dt>
+            <dd className="text-right tabular-nums">{formatDzd(course.shop_amount_dzd)}</dd>
+          </>
+        )}
         <dt>Votre part (livraison)</dt>
         <dd className="text-right font-semibold tabular-nums text-link">{formatDzd(course.driver_amount_dzd)}</dd>
       </dl>

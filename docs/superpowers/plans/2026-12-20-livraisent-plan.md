@@ -1268,6 +1268,8 @@ git commit -m "feat(livreur): app Android Capacitor avec GPS en arrière-plan"
 - **Position approximative** : la précision GPS est enregistrée (`accuracy_m`, migration 0013). Au-delà de 1 km (PC sans GPS, position par IP), la carte affiche « position approximative » sans heure d'arrivée, et le livreur est invité à utiliser son téléphone.
 - **Brave** : si l'abonnement push échoue sur Brave, l'app explique le réglage « Utiliser les services Google pour la messagerie push » (brave://settings/privacy).
 
+- **Livraisons libres** (demande de Momo, 21/12/2026) : page `/envoyer`. Le client donne une adresse de départ, une adresse d'arrivée, décrit le colis et propose un prix (négociable). La course est tout de suite proposée aux livreurs (statut `ready`), sans boutique (`orders.kind = 'errand'`, `shop_id` nul, migration 0016). Le livreur encaisse seulement la livraison et garde tout. Le client peut annuler tant qu'aucun livreur ne l'a prise. Transport seulement pour l'instant : pas d'achats avancés par le livreur.
+
 ## Auto-revue du plan
 
 - **Couverture de la spec** : espaces client (4, 5, 6, 7, 8, 14), boutique (9, 10), livreur (11, 12, 13), admin (16), GPS/carte (6, 13, 14), notifications (15), sécurité/RLS (2, 3), erreurs (6, 7, 12, 13, 14), tests (chaque tâche + 17), lots (mappés 1→18). Paiement espèces et partage boutique/livreur : tâches 7, 10, 13 + checklist 17. GPS en arrière-plan : tâche 18. Marché Algérie (DZD, Alger) : contraintes globales. Gratuit au lancement : aucune tâche de facturation.

@@ -9,10 +9,19 @@ const STEPS: { status: OrderStatus; label: string }[] = [
   { status: 'delivered', label: 'Livrée' },
 ]
 
-type Props = { status: OrderStatus; cancelReason?: string | null }
+// Livraison libre : pas d'étape boutique, la demande part tout de suite aux livreurs
+const ERRAND_STEPS: { status: OrderStatus; label: string }[] = [
+  { status: 'ready', label: 'Recherche d’un livreur' },
+  { status: 'assigned', label: 'Livreur en route vers le départ' },
+  { status: 'picked_up', label: 'Colis récupéré' },
+  { status: 'delivered', label: 'Livré' },
+]
+
+type Props = { status: OrderStatus; cancelReason?: string | null; kind?: 'shop' | 'errand' }
 
 /** Frise des étapes d'une commande, ou message final si annulée / échouée. */
-export function OrderTimeline({ status, cancelReason }: Props) {
+export function OrderTimeline({ status, cancelReason, kind = 'shop' }: Props) {
+  const steps = kind === 'errand' ? ERRAND_STEPS : STEPS
   if (status === 'cancelled' || status === 'failed') {
     const title = status === 'cancelled' ? 'Commande annulée' : 'Livraison impossible'
     return (
@@ -23,10 +32,10 @@ export function OrderTimeline({ status, cancelReason }: Props) {
     )
   }
 
-  const current = STEPS.findIndex((step) => step.status === status)
+  const current = steps.findIndex((step) => step.status === status)
   return (
     <ol className="flex flex-col gap-2" aria-label="Avancement de la commande">
-      {STEPS.map((step, index) => {
+      {steps.map((step, index) => {
         const done = index <= current
         return (
           <li
