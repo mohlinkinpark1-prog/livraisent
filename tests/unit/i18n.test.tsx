@@ -14,6 +14,10 @@ describe('traductions', () => {
   it('affiche le français si la traduction manque', () => {
     expect(translate('ar', 'Texte inconnu')).toBe('Texte inconnu')
   })
+  it('traduit les erreurs de la base qui contiennent une valeur', () => {
+    expect(translate('ar', 'Prix de livraison entre 100 et 3000 DA')).toBe('سعر التوصيل بين 100 و3000 دج')
+    expect(translate('fr', 'Prix de livraison entre 100 et 3000 DA')).toBe('Prix de livraison entre 100 et 3000 DA')
+  })
   it('insère les valeurs', () => {
     expect(translate('fr', 'Commande chez {shop}', { shop: 'Épicerie' })).toBe('Commande chez Épicerie')
     expect(translate('ar', 'Commande chez {shop}', { shop: 'Épicerie' })).toBe('طلب من Épicerie')

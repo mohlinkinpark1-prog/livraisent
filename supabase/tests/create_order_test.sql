@@ -100,16 +100,13 @@ select throws_ok(
   'P0001', 'Adresse de livraison obligatoire', 'Refuse une adresse vide'
 );
 
--- 3. Commission : lue dans platform_settings, figée sur la commande
-reset role;
-update platform_settings set value = '5' where key = 'platform_commission_pct';
-select pg_temp.login('00000000-0000-0000-0000-000000000201');
+-- 3. Plus de commission (0027) : la boutique reçoit tout le prix de ses produits
 select results_eq(
   $$ select shop_amount_dzd, driver_amount_dzd, platform_amount_dzd, total_dzd from create_order(
        '00000000-0000-0000-0000-0000000002a1',
        '[{"product_id": "00000000-0000-0000-0000-0000000002b1", "quantity": 1}]', 'Alger', 36.75, 3.05) $$,
-  $$ values (114, 200, 6, 320) $$,
-  'Commission de 5 % : part boutique 114, livreur 200, plateforme 6 (arrondi au dinar)'
+  $$ values (120, 200, 0, 320) $$,
+  'Sans commission : part boutique 120, livreur 200, plateforme 0'
 );
 
 -- 4. Pas d'accès anonyme, pas d'écriture directe

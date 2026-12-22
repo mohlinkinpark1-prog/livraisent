@@ -39,7 +39,7 @@ async function ProductsContent() {
       />
       <section aria-labelledby="liste" className="flex flex-col gap-2">
         <h2 id="liste" className="font-medium">
-          {products.length} produit{products.length > 1 ? 's' : ''}
+          {products.length > 1 ? t('{n} produits', { n: products.length }) : t('{n} produit', { n: products.length })}
         </h2>
         {products.length === 0 ? (
           <p className="text-sm text-zinc-500">{t('Aucun produit pour l’instant.')}</p>

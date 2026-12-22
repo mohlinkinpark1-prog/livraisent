@@ -37,7 +37,7 @@ export type AdminOrder = {
   code: { failed_attempts: number; locked_at: string | null } | null
 }
 
-export type Pricing = { suggestedDzd: number; minDzd: number; maxDzd: number; commissionPct: number }
+export type Pricing = { suggestedDzd: number; minDzd: number; maxDzd: number }
 
 const OPEN: OrderStatus[] = ['pending', 'accepted', 'ready', 'assigned', 'picked_up']
 
@@ -80,14 +80,13 @@ export async function getPricing(supabase: SupabaseClient): Promise<Pricing> {
   const { data, error } = await supabase
     .from('platform_settings')
     .select('key, value')
-    .in('key', ['delivery_fee_dzd', 'delivery_fee_min_dzd', 'delivery_fee_max_dzd', 'platform_commission_pct'])
+    .in('key', ['delivery_fee_dzd', 'delivery_fee_min_dzd', 'delivery_fee_max_dzd'])
   if (error) throw new Error(`Impossible de charger les réglages : ${error.message}`)
   const v = new Map((data as Array<{ key: string; value: string }>).map((r) => [r.key, Number(r.value)]))
   return {
     suggestedDzd: v.get('delivery_fee_dzd') ?? 200,
     minDzd: v.get('delivery_fee_min_dzd') ?? 100,
     maxDzd: v.get('delivery_fee_max_dzd') ?? 3000,
-    commissionPct: v.get('platform_commission_pct') ?? 0,
   }
 }
 
@@ -127,15 +126,17 @@ export async function getPendingDriverReviews(supabase: SupabaseClient): Promise
 /** Commandes et inscriptions des 30 derniers jours (RLS : admin). */
 export async function getAdminDashboard(supabase: SupabaseClient, now: Date): Promise<Dashboard> {
   const since = dashboardSince(now)
-  const [orders, users] = await Promise.all([
+  const [orders, users, recharges] = await Promise.all([
     supabase
       .from('orders')
-      .select('status, kind, created_at, total_dzd, platform_amount_dzd, shop_id, driver_id, shop:shops(name)')
+      .select('status, kind, created_at, total_dzd, shop_id, driver_id, shop:shops(name)')
       .gte('created_at', since)
       .limit(10000),
     supabase.from('profiles').select('id', { count: 'exact', head: true }).gte('created_at', since),
+    supabase.from('points_entries').select('amount_dzd').eq('kind', 'recharge').gte('created_at', since).limit(10000),
   ])
-  return summarizeDashboard((orders.data ?? []) as unknown as DashOrder[], users.count ?? 0, now)
+  const rechargesDzd = ((recharges.data ?? []) as { amount_dzd: number | null }[]).reduce((s, r) => s + (r.amount_dzd ?? 0), 0)
+  return summarizeDashboard((orders.data ?? []) as unknown as DashOrder[], users.count ?? 0, now, rechargesDzd)
 }
 
 export type AdminReport = {

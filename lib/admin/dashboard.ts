@@ -7,7 +7,6 @@ export type DashOrder = {
   kind: 'shop' | 'errand'
   created_at: string
   total_dzd: number
-  platform_amount_dzd: number
   shop_id: string | null
   driver_id: string | null
   shop: { name: string } | null
@@ -23,7 +22,8 @@ export type Dashboard = {
     delivered: number
     cancelled: number
     volumeDzd: number
-    platformDzd: number
+    /** Recharges de points encaissées */
+    rechargesDzd: number
     errandShare: number
     activeDrivers: number
     newUsers: number
@@ -37,8 +37,8 @@ export function dashboardSince(now: Date): string {
   return new Date(dayStartMs(now) - 29 * DAY_MS).toISOString()
 }
 
-/** Chiffres de la plateforme : commandes, volume livré, commission, boutiques, heures de pointe. */
-export function summarizeDashboard(orders: DashOrder[], newUsers: number, now: Date): Dashboard {
+/** Chiffres de la plateforme : commandes, volume livré, recharges, boutiques, heures de pointe. */
+export function summarizeDashboard(orders: DashOrder[], newUsers: number, now: Date, rechargesDzd = 0): Dashboard {
   const today = dayStartMs(now)
   const delivered = orders.filter((o) => o.status === 'delivered')
   const days = Array.from({ length: 14 }, (_, i) => {
@@ -76,7 +76,7 @@ export function summarizeDashboard(orders: DashOrder[], newUsers: number, now: D
       delivered: delivered.length,
       cancelled: orders.filter((o) => o.status === 'cancelled').length,
       volumeDzd: delivered.reduce((s, o) => s + o.total_dzd, 0),
-      platformDzd: delivered.reduce((s, o) => s + o.platform_amount_dzd, 0),
+      rechargesDzd,
       errandShare: orders.length ? orders.filter((o) => o.kind === 'errand').length / orders.length : 0,
       activeDrivers: new Set(delivered.map((o) => o.driver_id).filter(Boolean)).size,
       newUsers,

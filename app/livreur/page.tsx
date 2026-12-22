@@ -5,11 +5,13 @@ import { DriverDocumentsForm } from '@/components/driver/DriverDocumentsForm'
 import { DriverRegisterForm } from '@/components/driver/DriverRegisterForm'
 import { OnlineToggle } from '@/components/driver/OnlineToggle'
 import { EnableNotifications } from '@/components/notifications/EnableNotifications'
+import { PointsCard } from '@/components/points/PointsCard'
 import { requireRole } from '@/lib/auth/require-role'
 import { VEHICLE_LABELS } from '@/lib/driver/vehicles'
 import { formatDzd } from '@/lib/money'
 import { getCurrentCourse } from '@/lib/queries/courses'
 import { getDriverDayStats, getMyDocuments, getMyDriver } from '@/lib/queries/driver'
+import { getMyPoints } from '@/lib/queries/points'
 import { formatRating, getUserCards } from '@/lib/queries/user-cards'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { getT } from '@/lib/i18n/server'
@@ -39,11 +41,12 @@ async function LivreurHome() {
   }
 
   const supabase = await createServerSupabase() // appelle io() : l'heure ci-dessous est lue à la requête
-  const [driver, stats, current, cards] = await Promise.all([
+  const [driver, stats, current, cards, points] = await Promise.all([
     getMyDriver(supabase, profile.id),
     getDriverDayStats(supabase, profile.id, new Date()),
     getCurrentCourse(supabase, profile.id),
     getUserCards(supabase, [profile.id]),
+    getMyPoints(supabase),
   ])
   const me = cards[profile.id]
   if (!driver || !driver.is_active) {
@@ -90,6 +93,7 @@ async function LivreurHome() {
         <p className="text-sm text-zinc-500">{t('Véhicule :')} {t(VEHICLE_LABELS[driver.vehicle_type])}</p>
       </header>
       <OnlineToggle driverId={driver.id} isOnline={driver.is_online} />
+      {points && <PointsCard points={points} role="livreur" now={new Date()} t={t} />}
       <EnableNotifications reason={t('Soyez prévenu dès qu’une course est prête près de vous.')} />
       <section aria-label={t('Aujourd’hui')} className="grid grid-cols-3 gap-3">
         <Stat value={stats.delivered} label={t(stats.delivered > 1 ? 'livrées aujourd’hui' : 'livrée aujourd’hui')} />

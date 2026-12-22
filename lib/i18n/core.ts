@@ -1,4 +1,4 @@
-import { AR } from './ar'
+import { AR, AR_PATTERNS } from './ar'
 
 /** Langues de l'app : français (par défaut) et arabe (de droite à gauche). */
 export const LOCALES = ['fr', 'ar'] as const
@@ -18,12 +18,17 @@ export function dirOf(locale: Locale): 'ltr' | 'rtl' {
 export type Vars = Record<string, string | number>
 export type T = (fr: string, vars?: Vars) => string
 
+function fromPattern(fr: string): string {
+  const found = AR_PATTERNS.find(([re]) => re.test(fr))
+  return found ? fr.replace(found[0], found[1]) : fr
+}
+
 /**
  * Traduit un texte écrit en français. Le texte français sert de clé : s'il
  * manque une traduction, le français s'affiche. « {n} » est remplacé par vars.n.
  */
 export function translate(locale: Locale, fr: string, vars?: Vars): string {
-  const text = locale === 'ar' ? (AR[fr] ?? fr) : fr
+  const text = locale === 'ar' ? (AR[fr] ?? fromPattern(fr)) : fr
   if (!vars) return text
   return text.replace(/\{(\w+)\}/g, (m: string, k: string) => (k in vars ? String(vars[k]) : m))
 }

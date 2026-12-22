@@ -34,7 +34,7 @@ async function Dashboard() {
         <Tile value={m.delivered} label="livrées" />
         <Tile value={m.created ? pct(m.cancelled / m.created) : '0 %'} label="annulées" />
         <Tile value={formatDzd(m.volumeDzd)} label="volume livré" />
-        <Tile value={formatDzd(m.platformDzd)} label="commission Wassalli" />
+        <Tile value={formatDzd(m.rechargesDzd)} label="recharges encaissées" />
         <Tile value={m.activeDrivers} label="livreurs actifs" />
         <Tile value={m.newUsers} label="nouveaux inscrits" />
         <Tile value={pct(m.errandShare)} label="livraisons libres" />

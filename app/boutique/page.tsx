@@ -4,8 +4,10 @@ import { Suspense } from 'react'
 import { EnableNotifications } from '@/components/notifications/EnableNotifications'
 import { OpenToggle } from '@/components/shop/OpenToggle'
 import { ShopDetailsForm } from '@/components/shop/ShopDetailsForm'
+import { PointsCard } from '@/components/points/PointsCard'
 import { requireRole } from '@/lib/auth/require-role'
 import { countPendingOrders, getMyProducts, getMyShop } from '@/lib/queries/boutique'
+import { getMyPoints } from '@/lib/queries/points'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { getT } from '@/lib/i18n/server'
 
@@ -28,10 +30,14 @@ async function BoutiqueHome() {
     )
   }
 
-  const supabase = await createServerSupabase()
+  const supabase = await createServerSupabase() // appelle io() : l'heure ci-dessous est lue à la requête
   const shop = await getMyShop(supabase, profile.id)
   if (!shop) notFound()
-  const [products, pending] = await Promise.all([getMyProducts(supabase, shop.id), countPendingOrders(supabase, shop.id)])
+  const [products, pending, points] = await Promise.all([
+    getMyProducts(supabase, shop.id),
+    countPendingOrders(supabase, shop.id),
+    getMyPoints(supabase),
+  ])
   const onSale = products.filter((p) => p.is_available).length
 
   return (
@@ -45,6 +51,7 @@ async function BoutiqueHome() {
         </p>
       )}
       {shop.is_active && <OpenToggle isOpen={shop.is_open} />}
+      {points && <PointsCard points={points} role="boutique" now={new Date()} t={t} />}
       <EnableNotifications reason={t('Soyez prévenu à chaque nouvelle commande.')} />
       <section className="grid grid-cols-2 gap-3">
         <Link href="/boutique/orders" className="rounded-xl border border-zinc-200 p-4 hover:bg-brand-soft dark:border-zinc-800">

@@ -6,6 +6,7 @@ import { useState, useTransition } from 'react'
 import { acceptOrder, markOrderReady, rejectOrder } from '@/app/actions/shop-orders'
 import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge'
 import { formatDzd } from '@/lib/money'
+import { pointsCost } from '@/lib/points'
 import { canTransition } from '@/lib/orders/state-machine'
 import type { ShopOrder } from '@/lib/queries/shop-orders'
 import { errorBox, inputClass, primaryButton, secondaryButton } from './boutique-ui'
@@ -15,7 +16,7 @@ import { FR_DATE_LOCALE } from '@/lib/i18n/core'
 const REASONS = ['Produit en rupture', 'Boutique sur le point de fermer', 'Adresse trop loin']
 
 /** Une commande reçue, avec les actions permises par son statut. */
-export function ShopOrderCard({ order }: { order: ShopOrder }) {
+export function ShopOrderCard({ order, freeTrial = false }: { order: ShopOrder; freeTrial?: boolean }) {
   const t = useT()
   const [error, setError] = useState<string | null>(null)
   const [rejecting, setRejecting] = useState(false)
@@ -67,6 +68,8 @@ export function ShopOrderCard({ order }: { order: ShopOrder }) {
         <dd className="text-end tabular-nums">{formatDzd(order.total_dzd)}</dd>
         <dt className="font-semibold">{t('Votre part (remise par le livreur)')}</dt>
         <dd className="text-end font-semibold tabular-nums text-link">{formatDzd(order.shop_amount_dzd)}</dd>
+        <dt className="text-zinc-500">{freeTrial ? t('Points (gratuit pendant l’essai)') : t('Points, retirés à la livraison')}</dt>
+        <dd className="text-end tabular-nums text-zinc-500">{pointsCost(order.shop_amount_dzd)}</dd>
       </dl>
 
       <p className="text-sm">

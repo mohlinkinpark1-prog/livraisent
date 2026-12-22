@@ -59,3 +59,9 @@ insert into reports (reporter_id, order_id, category, message) values ('00000000
 update shops set category = 'epicerie' where name = 'Supérette El Baraka';
 update shops set category = 'boulangerie' where name = 'Boulangerie Ennour';
 update shops set category = 'telephonie' where name = 'Phone Store Blida';
+-- points : essai en cours, sauf Phone Store (essai fini, sans point)
+insert into points_accounts (user_id, balance, trial_ends_at) values
+ ('00000000-0000-4000-8000-00000000b001', 0, now() + interval '30 days'),
+ ('00000000-0000-4000-8000-00000000b002', 0, now() + interval '5 days'),
+ ('00000000-0000-4000-8000-00000000b003', 0, now() - interval '1 day'),
+ ('00000000-0000-4000-8000-00000000d001', 0, now() + interval '20 days');

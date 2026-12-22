@@ -2,13 +2,16 @@ import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import { RefreshButton } from '@/components/shop/RefreshButton'
 import { ShopOrderCard } from '@/components/shop/ShopOrderCard'
+import { PointsCard } from '@/components/points/PointsCard'
 import { requireRole } from '@/lib/auth/require-role'
+import { onTrial } from '@/lib/points'
 import { getMyShop } from '@/lib/queries/boutique'
+import { getMyPoints } from '@/lib/queries/points'
 import { getShopOrders, type ShopOrder } from '@/lib/queries/shop-orders'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { getT } from '@/lib/i18n/server'
 
-async function Group({ title, orders, empty }: { title: string; orders: ShopOrder[]; empty?: string }) {
+async function Group({ title, orders, empty, freeTrial }: { title: string; orders: ShopOrder[]; empty?: string; freeTrial: boolean }) {
   const t = await getT()
   if (orders.length === 0 && !empty) return null
   return (
@@ -19,7 +22,7 @@ async function Group({ title, orders, empty }: { title: string; orders: ShopOrde
       {orders.length === 0 ? (
         <p className="text-sm text-zinc-500">{t(empty ?? '')}</p>
       ) : (
-        orders.map((o) => <ShopOrderCard key={o.id} order={o} />)
+        orders.map((o) => <ShopOrderCard key={o.id} order={o} freeTrial={freeTrial} />)
       )}
     </section>
   )
@@ -31,7 +34,9 @@ async function OrdersContent() {
   const supabase = await createServerSupabase() // appelle io() : l'heure ci-dessous est lue à la requête
   const shop = await getMyShop(supabase, profile.id)
   if (!shop) notFound()
-  const groups = await getShopOrders(supabase, shop.id, new Date())
+  const now = new Date()
+  const [groups, points] = await Promise.all([getShopOrders(supabase, shop.id, now), getMyPoints(supabase)])
+  const freeTrial = points !== null && onTrial(points, now)
 
   return (
     <>
@@ -41,15 +46,16 @@ async function OrdersContent() {
           <RefreshButton />
         </div>
       </header>
+      {points && !points.canAccept && <PointsCard points={points} role="boutique" now={now} t={t} />}
       {!shop.is_open && (
         <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
           {t('Votre boutique est fermée : vous ne recevez pas de nouvelle commande.')}
         </p>
       )}
-      <Group title="À accepter" orders={groups.toAccept} empty="Aucune commande en attente." />
-      <Group title="En préparation" orders={groups.preparing} />
-      <Group title="Prêtes ou en livraison" orders={groups.withDriver} />
-      <Group title="Terminées aujourd’hui" orders={groups.done} />
+      <Group title="À accepter" freeTrial={freeTrial} orders={groups.toAccept} empty="Aucune commande en attente." />
+      <Group title="En préparation" freeTrial={freeTrial} orders={groups.preparing} />
+      <Group title="Prêtes ou en livraison" freeTrial={freeTrial} orders={groups.withDriver} />
+      <Group title="Terminées aujourd’hui" freeTrial={freeTrial} orders={groups.done} />
     </>
   )
 }

@@ -6,6 +6,8 @@ export const USERS = {
   boutique: '00000000-0000-4000-8000-00000000b001',
   /** Boulangerie Ennour : a une commande en attente (ORDERS.pending). */
   boulangerie: '00000000-0000-4000-8000-00000000b002',
+  /** Phone Store : essai terminé, aucun point. */
+  telephonie: '00000000-0000-4000-8000-00000000b003',
   livreur: '00000000-0000-4000-8000-00000000d001',
   admin: '00000000-0000-4000-8000-00000000a001',
 } as const

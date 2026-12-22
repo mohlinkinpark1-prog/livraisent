@@ -194,3 +194,47 @@ test.describe('boutique', () => {
     await expect(page.getByRole('button', { name: 'Accepter' })).toHaveCount(0)
   })
 })
+
+test.describe('points à recharger', () => {
+  test('la boutique sans point recharge, l’admin confirme, le solde suit', async ({ browser }) => {
+    const shopContext = await browser.newContext()
+    await loginAs(shopContext, 'telephonie')
+    const shop = await shopContext.newPage()
+    await shop.goto('/boutique')
+    await shop.getByRole('link', { name: /Vous n’avez plus assez de points/ }).click()
+    await shop.waitForURL(/\/boutique\/points/)
+    await shop.getByText('100 points', { exact: true }).click()
+    await shop.getByLabel('3. Référence du paiement BaridiMob').fill('TX-2026-1')
+    await shop.getByRole('button', { name: 'J’ai payé, envoyer ma demande' }).click()
+    await expect(shop.getByRole('heading', { name: 'Recharge en attente' })).toBeVisible()
+
+    const adminContext = await browser.newContext()
+    await loginAs(adminContext, 'admin')
+    const admin = await adminContext.newPage()
+    admin.on('dialog', (d) => d.accept())
+    await admin.goto('/admin/points')
+    await expect(admin.locator('main:visible')).toContainText('TX-2026-1')
+    await admin.getByRole('button', { name: 'Argent reçu, ajouter les points' }).click()
+    await expect(admin.getByText('Aucune demande en attente.')).toBeVisible()
+
+    await shop.reload()
+    await expect(shop.locator('main:visible')).toContainText('+100')
+    await shop.goto('/boutique')
+    // 6 points sont déjà mis de côté pour sa commande prête à 600 DA
+    await expect(shop.getByRole('link', { name: /94 points/ })).toBeVisible()
+    await expect(shop.getByText('Boutique ouverte : vous recevez des commandes')).toBeVisible()
+    await shopContext.close()
+    await adminContext.close()
+  })
+
+  test('la boutique enregistre ses horaires, sans déborder de l’écran', async ({ context, page }) => {
+    await loginAs(context, 'boutique')
+    await page.setViewportSize({ width: 360, height: 740 })
+    await page.goto('/boutique/settings')
+    await page.getByLabel('Fermer automatiquement en dehors des horaires').check()
+    const width = await page.evaluate(() => document.documentElement.scrollWidth)
+    expect(width).toBeLessThanOrEqual(360)
+    await page.getByRole('button', { name: 'Enregistrer les horaires' }).click()
+    await expect(page.getByText('Enregistré', { exact: true })).toBeVisible()
+  })
+})

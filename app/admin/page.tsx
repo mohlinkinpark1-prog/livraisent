@@ -220,7 +220,7 @@ async function AdminHome() {
         )}
       </Section>
 
-      <Section title="Prix et commission">
+      <Section title="Prix de livraison">
         <div className="card p-4">
           <PricingForm initial={pricing} />
         </div>
