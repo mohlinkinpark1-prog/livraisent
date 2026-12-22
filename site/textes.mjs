@@ -61,7 +61,7 @@ export const TEXTES = {
     },
     livreurs: {
       titre: 'Livreurs, le prix de la course est pour vous',
-      texte: 'Vous touchez 100 % du prix de la livraison, en espèces, à chaque course.',
+      texte: 'Vous gardez en main tout le prix de la livraison, en espèces. Le premier mois est gratuit, puis une course à 200 DA vous coûte 2 points, soit 20 DA.',
       liste: [
         'Vous vous connectez quand vous voulez.',
         'Vous voyez le trajet et le gain avant d’accepter.',
@@ -73,7 +73,7 @@ export const TEXTES = {
     },
     boutiques: {
       titre: 'Commerçants, vendez à tout le quartier',
-      texte: 'Vous préparez le sac. Un livreur vient le chercher et vous rapporte votre part en espèces.',
+      texte: 'Vous préparez le sac. Un livreur vient le chercher et vous rapporte le prix de vos produits en espèces.',
       liste: [
         'Votre catalogue s’importe depuis Excel ou votre logiciel de caisse.',
         'Vous acceptez ou refusez chaque commande.',
@@ -118,7 +118,7 @@ export const TEXTES = {
         ['Comment payer ?', 'En espèces, au livreur, à la réception. Aucune carte bancaire n’est demandée.'],
         ['Faut-il créer un compte ?', 'Non. Vous pouvez commander en invité avec votre nom et votre téléphone. Un compte garde votre historique.'],
         ['Faut-il installer une application ?', 'Non. Wassalli s’ouvre dans le navigateur de votre téléphone, en français ou en arabe. Sur Android, une application est aussi disponible.'],
-        ['Que paie une boutique ?', 'Une commission est prélevée sur les produits vendus. Votre part est affichée sur chaque commande avant que vous l’acceptiez.'],
+        ['Que paie une boutique ?', 'Le premier mois est gratuit. Ensuite, chaque commande livrée retire 1 point par tranche de 100 DA de produits. Un point coûte 10 DA et vous rechargez quand vous voulez. Aucune commission n’est prise sur vos ventes.'],
         ['Et si aucun livreur n’accepte ?', 'La commande est annulée après 30 minutes de recherche et vous ne payez rien.'],
       ],
     },
@@ -182,7 +182,7 @@ export const TEXTES = {
     },
     livreurs: {
       titre: 'أيها الموصّل، سعر التوصيل كله لك',
-      texte: 'تأخذ 100 % من سعر التوصيل، نقدًا، في كل توصيلة.',
+      texte: 'تقبض سعر التوصيل كاملًا نقدًا. الشهر الأول مجاني، وبعده تكلفك توصيلة بـ 200 دج نقطتين، أي 20 دج.',
       liste: [
         'تتصل متى تشاء.',
         'ترى المسار والربح قبل أن تقبل.',
@@ -194,7 +194,7 @@ export const TEXTES = {
     },
     boutiques: {
       titre: 'أيها التاجر، بِع لكل الحي',
-      texte: 'أنت تجهّز الطلب. يأتي الموصّل لاستلامه ثم يعيد لك حصتك نقدًا.',
+      texte: 'أنت تجهّز الطلب. يأتي الموصّل لاستلامه ثم يعيد لك ثمن منتجاتك نقدًا.',
       liste: [
         'تستورد منتجاتك من إكسل أو من برنامج الصندوق.',
         'تقبل كل طلب أو ترفضه.',
@@ -239,7 +239,7 @@ export const TEXTES = {
         ['كيف أدفع؟', 'نقدًا للموصّل عند الاستلام. لا نطلب أي بطاقة بنكية.'],
         ['هل يجب إنشاء حساب؟', 'لا. يمكنك الطلب كضيف باسمك ورقم هاتفك. الحساب يحفظ سجل طلباتك.'],
         ['هل يجب تثبيت تطبيق؟', 'لا. يفتح وصّلي في متصفح هاتفك، بالعربية أو بالفرنسية. ويوجد أيضًا تطبيق لأندرويد.'],
-        ['ماذا يدفع المتجر؟', 'تُقتطع عمولة من ثمن المنتجات المباعة. تظهر حصتك في كل طلب قبل أن تقبله.'],
+        ['ماذا يدفع المتجر؟', 'الشهر الأول مجاني. بعده، كل طلب مُسلَّم يخصم نقطة واحدة عن كل 100 دج من المنتجات. ثمن النقطة 10 دج وتعبّئ رصيدك متى تشاء. لا نأخذ أي عمولة من مبيعاتك.'],
         ['وإذا لم يقبل أي موصّل؟', 'يُلغى الطلب بعد 30 دقيقة من البحث ولا تدفع شيئًا.'],
       ],
     },

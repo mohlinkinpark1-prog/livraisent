@@ -40,7 +40,7 @@ select throws_ok($$ select admin_cancel_order('00000000-0000-0000-0000-000000000
   'P0001', 'Réservé aux administrateurs', 'Un client ne peut pas annuler via l''admin');
 select throws_ok($$ select admin_unlock_delivery_code('00000000-0000-0000-0000-0000000008c1') $$,
   'P0001', 'Réservé aux administrateurs', 'Un client ne peut pas débloquer un code');
-select throws_ok($$ select admin_update_pricing(200, 100, 3000, 0) $$,
+select throws_ok($$ select admin_update_pricing(200, 100, 3000) $$,
   'P0001', 'Réservé aux administrateurs', 'Un client ne peut pas changer les prix');
 
 -- L'admin voit tout
@@ -71,9 +71,9 @@ select results_eq($$ select status::text, cancel_reason, cancelled_by::text from
   $$ values ('cancelled', 'Boutique injoignable', 'admin') $$, 'L''admin annule avec un motif');
 
 -- Prix
-select throws_ok($$ select admin_update_pricing(50, 100, 3000, 0) $$,
+select throws_ok($$ select admin_update_pricing(50, 100, 3000) $$,
   'P0001', 'Prix invalides : il faut minimum ≤ conseillé ≤ maximum', 'Prix conseillé sous le minimum refusé');
-select lives_ok($$ select admin_update_pricing(250, 150, 2000, 5) $$, 'Nouveaux prix enregistrés');
+select lives_ok($$ select admin_update_pricing(250, 150, 2000) $$, 'Nouveaux prix enregistrés');
 
 select * from finish();
 rollback;

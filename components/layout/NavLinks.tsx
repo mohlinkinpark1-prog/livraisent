@@ -3,6 +3,7 @@
 import {
   BarChart3,
   Bike,
+  Coins,
   History,
   Trophy,
   ListOrdered,
@@ -41,6 +42,7 @@ const ICONS: Record<string, LucideIcon> = {
   '/orders': ListOrdered,
   '/livreur/offers': MapPinned,
   '/admin': Shield,
+  '/admin/points': Coins,
   '/admin/stats': BarChart3,
 }
 

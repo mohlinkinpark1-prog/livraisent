@@ -46,7 +46,7 @@ describe('statistiques boutique', () => {
 
 describe('tableau de bord admin', () => {
   const o = (status: string, created_at: string, extra: Partial<DashOrder> = {}): DashOrder => ({
-    status, kind: 'shop', created_at, total_dzd: 1000, platform_amount_dzd: 50, shop_id: 's1', driver_id: 'd1', shop: { name: 'Épicerie' }, ...extra,
+    status, kind: 'shop', created_at, total_dzd: 1000, shop_id: 's1', driver_id: 'd1', shop: { name: 'Épicerie' }, ...extra,
   })
   it('résume la plateforme', () => {
     const d = summarizeDashboard(
@@ -58,8 +58,9 @@ describe('tableau de bord admin', () => {
       ],
       3,
       now,
+      1500,
     )
-    expect(d.month).toMatchObject({ created: 4, delivered: 2, cancelled: 1, volumeDzd: 2000, platformDzd: 100, activeDrivers: 2, newUsers: 3, errandShare: 0.25 })
+    expect(d.month).toMatchObject({ created: 4, delivered: 2, cancelled: 1, volumeDzd: 2000, rechargesDzd: 1500, activeDrivers: 2, newUsers: 3, errandShare: 0.25 })
     expect(d.days).toHaveLength(14)
     expect(d.days[13]).toMatchObject({ created: 3, delivered: 1, cancelled: 1 })
     expect(d.byHour[8]).toBe(2)

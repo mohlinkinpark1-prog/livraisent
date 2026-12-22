@@ -93,6 +93,7 @@ export const ROLE_THEME: Record<Role | 'visitor', RoleTheme> = {
     label: 'Administration',
     links: [
       { href: '/admin', label: 'Tableau de bord', short: 'Accueil' },
+      { href: '/admin/points', label: 'Points' },
       { href: '/admin/stats', label: 'Statistiques' },
     ],
   },

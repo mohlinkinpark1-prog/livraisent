@@ -58,8 +58,8 @@ export function OpeningHoursForm({ initial }: { initial: OpeningHours | null }) 
             {WEEK_ORDER.map((d) => {
               const day = days[d]
               return (
-                <li key={d} className="grid grid-cols-[6.5rem_auto_1fr] items-center gap-2 text-sm">
-                  <span className="font-medium">{t(DAY_NAMES[d])}</span>
+                <li key={d} className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+                  <span className="w-20 font-medium">{t(DAY_NAMES[d])}</span>
                   <label className="flex items-center gap-1.5">
                     <input type="checkbox" checked={day !== null} onChange={(e) => update(d, e.target.checked ? DEFAULT_DAY : null)} />
                     {t('Ouvert')}
@@ -71,7 +71,7 @@ export function OpeningHoursForm({ initial }: { initial: OpeningHours | null }) 
                         aria-label={t('Ouverture')}
                         value={day.open}
                         onChange={(e) => update(d, { ...day, open: e.target.value })}
-                        className={`${inputClass} w-auto px-2 py-1`}
+                        className={`${inputClass} w-auto min-w-0 px-2 py-1`}
                       />
                       –
                       <input
@@ -79,7 +79,7 @@ export function OpeningHoursForm({ initial }: { initial: OpeningHours | null }) 
                         aria-label={t('Fermeture')}
                         value={day.close}
                         onChange={(e) => update(d, { ...day, close: e.target.value })}
-                        className={`${inputClass} w-auto px-2 py-1`}
+                        className={`${inputClass} w-auto min-w-0 px-2 py-1`}
                       />
                     </span>
                   ) : (

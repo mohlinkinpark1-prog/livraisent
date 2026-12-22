@@ -98,7 +98,7 @@ export function CancelOrderForm({ orderId }: { orderId: string }) {
   )
 }
 
-/** Prix de livraison (conseillé, minimum, maximum) et commission. */
+/** Prix de livraison : conseillé, minimum, maximum. */
 export function PricingForm({ initial }: { initial: Pricing }) {
   const { error, pending, run } = useAction()
   const [saved, setSaved] = useState(false)
@@ -106,15 +106,14 @@ export function PricingForm({ initial }: { initial: Pricing }) {
     suggestedDzd: String(initial.suggestedDzd),
     minDzd: String(initial.minDzd),
     maxDzd: String(initial.maxDzd),
-    commissionPct: String(initial.commissionPct),
   })
-  const field = (key: keyof typeof values, label: string, step = 10) => (
+  const field = (key: keyof typeof values, label: string) => (
     <label className="flex flex-col gap-1 text-sm">
       {label}
       <input
         type="number"
         inputMode="numeric"
-        step={step}
+        step={10}
         min={0}
         value={values[key]}
         onChange={(e) => {
@@ -136,20 +135,18 @@ export function PricingForm({ initial }: { initial: Pricing }) {
               suggestedDzd: Number(values.suggestedDzd),
               minDzd: Number(values.minDzd),
               maxDzd: Number(values.maxDzd),
-              commissionPct: Number(values.commissionPct),
             }),
           () => setSaved(true),
         )
       }}
     >
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-3">
         {field('suggestedDzd', 'Livraison conseillée (DA)')}
         {field('minDzd', 'Minimum (DA)')}
         {field('maxDzd', 'Maximum (DA)')}
-        {field('commissionPct', 'Commission (%)', 0.5)}
       </div>
       <p className="text-sm text-zinc-500">
-        Le client propose un prix entre le minimum et le maximum ; la commission est prise sur les produits, jamais sur la livraison.
+        Le client propose un prix entre le minimum et le maximum.
       </p>
       <div className="flex items-center gap-3">
         <button type="submit" disabled={pending} className={primaryButton}>

@@ -8,6 +8,7 @@ import { PersonCard } from '@/components/profile/PersonCard'
 import { errorBox, inputClass, primaryButton } from '@/components/shop/boutique-ui'
 import { formatKm } from '@/lib/geo/distance'
 import { formatDzd } from '@/lib/money'
+import { pointsCost } from '@/lib/points'
 import type { CounterOffer } from '@/lib/queries/counter-offers'
 import type { CourseOffer } from '@/lib/queries/courses'
 import type { UserCard } from '@/lib/queries/user-cards'
@@ -21,12 +22,15 @@ export function CourseOfferCard({
   disabled,
   myCounter = null,
   customer,
+  freeTrial = false,
 }: {
   offer: CourseOffer
   disabled?: boolean
   myCounter?: CounterOffer | null
   /** Fiche du client : prénom, note, commandes reçues. */
   customer?: UserCard
+  /** Essai gratuit : le coût en points est montré mais pas retiré. */
+  freeTrial?: boolean
 }) {
   const t = useT()
   const locale = useLocale()
@@ -107,6 +111,10 @@ export function CourseOfferCard({
         {offer.kind === 'errand'
           ? t('Livraison libre : encaisser {total}, tout est pour vous', { total: formatDzd(offer.total_dzd) })
           : t('Encaisser {total} auprès du client · remettre {shop} à la boutique', { total: formatDzd(offer.total_dzd), shop: formatDzd(offer.shop_amount_dzd) })}
+      </p>
+
+      <p className="text-sm text-zinc-500">
+        {t(freeTrial ? 'Coût : {n} points, gratuit pendant l’essai' : 'Coût : {n} points à la livraison', { n: pointsCost(offer.driver_amount_dzd) })}
       </p>
 
       {waiting && (

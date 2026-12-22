@@ -4,6 +4,8 @@ vi.mock('server-only', () => ({}))
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 const notifyLater = vi.fn()
 vi.mock('@/lib/notifications/later', () => ({ notifyLater }))
+const notifyRechargeReviewed = vi.fn()
+vi.mock('@/lib/notifications/points', () => ({ notifyRechargeReviewed }))
 const rpc = vi.fn()
 let claims: { sub: string } | null = { sub: 'admin1' }
 let profile: { role: string; is_active: boolean } | null = { role: 'admin', is_active: true }
@@ -15,7 +17,7 @@ vi.mock('@/lib/supabase/server', () => ({
   }),
 }))
 
-const { adminCancelOrder, adminUnlockDeliveryCode, setAccountActive, updatePricing } = await import('@/app/actions/admin')
+const { adminCancelOrder, adminUnlockDeliveryCode, reviewRecharge, setAccountActive, updatePricing } = await import('@/app/actions/admin')
 
 const ORDER = '00000000-0000-4000-8000-0000000008c1'
 const USER = '00000000-0000-4000-8000-000000000802'
@@ -68,16 +70,26 @@ describe('actions admin', () => {
   })
 
   it('vérifie les prix avant de les envoyer', async () => {
-    expect(await updatePricing({ suggestedDzd: 50, minDzd: 100, maxDzd: 3000, commissionPct: 0 })).toEqual({
+    expect(await updatePricing({ suggestedDzd: 50, minDzd: 100, maxDzd: 3000 })).toEqual({
       error: 'Il faut minimum ≤ conseillé ≤ maximum',
     })
     expect(rpc).not.toHaveBeenCalled()
-    expect(await updatePricing({ suggestedDzd: 250, minDzd: 150, maxDzd: 2000, commissionPct: 5 })).toEqual({})
+    expect(await updatePricing({ suggestedDzd: 250, minDzd: 150, maxDzd: 2000 })).toEqual({})
     expect(rpc).toHaveBeenCalledWith('admin_update_pricing', {
       p_suggested_fee_dzd: 250,
       p_min_fee_dzd: 150,
       p_max_fee_dzd: 2000,
-      p_commission_pct: 5,
     })
+  })
+
+  it('confirme une recharge et prévient la personne ; un refus demande un motif', async () => {
+    const row = { user_id: USER, points: 100, status: 'approved', note: null }
+    rpc.mockResolvedValue({ data: row, error: null })
+    expect(await reviewRecharge(ORDER, true, '')).toEqual({})
+    expect(rpc).toHaveBeenCalledWith('admin_review_recharge', { p_request_id: ORDER, p_approve: true, p_note: null })
+    expect(notifyRechargeReviewed).toHaveBeenCalledWith(row)
+    rpc.mockClear()
+    expect(await reviewRecharge(ORDER, false, ' ')).toEqual({ error: 'Indiquez le motif du refus' })
+    expect(rpc).not.toHaveBeenCalled()
   })
 })
