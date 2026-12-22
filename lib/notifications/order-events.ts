@@ -21,6 +21,7 @@ export type OrderEvent =
   | 'released'
   | 'failed'
   | 'client_cancelled'
+  | 'client_confirmed'
 
 /** Livreurs prévenus d'une course prête : en ligne, vus il y a moins de 10 min, à moins de 15 km. */
 const DRIVER_RADIUS_KM = 15
@@ -93,6 +94,13 @@ export function messagesFor(event: OrderEvent, o: OrderInfo, driverIds: string[]
       ]
     case 'client_cancelled':
       return [{ to: owner, payload: { title: 'Commande annulée par le client', body: `${formatDzd(o.total_dzd)} : ne la préparez pas`, url: '/boutique/orders' } }]
+    case 'client_confirmed':
+      return [
+        {
+          to: o.driver_id ? [o.driver_id] : [],
+          payload: { title: 'Client confirmé', body: 'Vous pouvez continuer la course.', url: `/livreur/course/${o.id}` },
+        },
+      ]
     case 'assigned':
       return [
         { to: client, payload: { title: 'Un livreur a pris votre commande', body: errand ? 'Il va chercher le colis au point de départ' : `Il va la chercher chez ${shopName}`, url: clientUrl } },

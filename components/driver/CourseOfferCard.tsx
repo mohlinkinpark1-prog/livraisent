@@ -4,6 +4,7 @@ import { Check, HandCoins } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { acceptCourse, counterOffer } from '@/app/actions/driver'
+import { UnconfirmedBadge } from '@/components/orders/ConfirmClient'
 import { PersonCard } from '@/components/profile/PersonCard'
 import { errorBox, inputClass, primaryButton } from '@/components/shop/boutique-ui'
 import { formatKm } from '@/lib/geo/distance'
@@ -71,6 +72,7 @@ export function CourseOfferCard({
       </header>
 
       <PersonCard card={customer} fallback={t('Client')} compact />
+      {offer.needs_confirmation && <UnconfirmedBadge />}
 
       <ol className="flex flex-col gap-2 text-sm">
         <li>

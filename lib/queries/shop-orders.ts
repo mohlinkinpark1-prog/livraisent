@@ -11,6 +11,8 @@ export type ShopOrder = {
   notes: string | null
   cancel_reason: string | null
   created_at: string
+  /** Client sans compte pas encore confirmé par WhatsApp (0028). */
+  needs_confirmation?: boolean
   items: Array<{ product_name: string; quantity: number; line_total_dzd: number }>
 }
 
@@ -22,7 +24,7 @@ export type ShopOrderGroups = {
 }
 
 const COLUMNS =
-  'id, status, total_dzd, shop_amount_dzd, delivery_address, notes, cancel_reason, created_at, items:order_items(product_name, quantity, line_total_dzd)'
+  'id, status, total_dzd, shop_amount_dzd, delivery_address, notes, cancel_reason, created_at, needs_confirmation, items:order_items(product_name, quantity, line_total_dzd)'
 const OPEN: OrderStatus[] = ['pending', 'accepted', 'ready', 'assigned', 'picked_up']
 
 /** Minuit à Alger (UTC+1, sans heure d'été), en ISO, pour « les commandes du jour ». */
