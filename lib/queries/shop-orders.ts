@@ -11,7 +11,7 @@ export type ShopOrder = {
   notes: string | null
   cancel_reason: string | null
   created_at: string
-  /** Client sans compte pas encore confirmé par WhatsApp (0028). */
+  /** Client sans compte pas encore confirmé par WhatsApp (0029). */
   needs_confirmation?: boolean
   items: Array<{ product_name: string; quantity: number; line_total_dzd: number }>
 }

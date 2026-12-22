@@ -1,4 +1,4 @@
--- Tests pgTAP : confirmation des clients sans compte (0028).
+-- Tests pgTAP : confirmation des clients sans compte (0029).
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
@@ -12,7 +12,7 @@ begin
 end;
 $$;
 create function pg_temp.errand() returns uuid language sql as $$
-  select id from public.create_errand('Marché', 35.09, -1.86, 'Maison', 35.08, -1.80, '2 kg de tomates', 300, null, null, null, 1500);
+  select id from public.create_errand('Marché', 35.09, -1.86, 'Maison', 35.08, -1.80, 'Un sac', 300);
 $$;
 
 insert into auth.users (id, email, is_anonymous, raw_user_meta_data) values
@@ -41,16 +41,15 @@ select throws_ok($$ select * from client_confirmations $$, '42501', null, 'Table
 select pg_temp.login('00000000-0000-0000-0000-000000000e03');
 select throws_ok($$ select confirm_client((select id from t_o where n = 1)) $$, 'P0001', 'Commande introuvable', 'Un livreur sans la course ne confirme pas');
 select lives_ok($$ select driver_accept_order((select id from t_o where n = 1)) $$, 'La course peut être prise avant la confirmation');
-insert into storage.objects (bucket_id, name, owner) values ('errand-receipts', (select id from t_o where n = 1)::text || '/ticket', auth.uid());
-select throws_ok($$ select record_errand_purchase((select id from t_o where n = 1), 900) $$, 'P0001',
-  'Client pas encore confirmé : attendez sa réponse avant d''acheter ou de récupérer', 'Pas d''achat avant la confirmation');
-reset role;
-select throws_ok($$ update orders set status = 'picked_up' where id = (select id from t_o where n = 1) $$, 'P0001',
+select throws_ok($$ select mark_picked_up((select id from t_o where n = 1)) $$, 'P0001',
   'Client pas encore confirmé : attendez sa réponse avant d''acheter ou de récupérer', 'Pas de récupération avant la confirmation');
+reset role;
+select throws_ok($$ update orders set purchase_amount_dzd = 900 where id = (select id from t_o where n = 1) $$, 'P0001',
+  'Client pas encore confirmé : attendez sa réponse avant d''acheter ou de récupérer', 'Pas d''achat avant la confirmation');
 
 select pg_temp.login('00000000-0000-0000-0000-000000000e03');
 select is((select count(*)::int from confirm_client((select id from t_o where n = 1))), 2, 'Le livreur de la course confirme : toutes les commandes du client sont débloquées');
-select lives_ok($$ select record_errand_purchase((select id from t_o where n = 1), 900) $$, 'Achat possible après la confirmation');
+select lives_ok($$ select mark_picked_up((select id from t_o where n = 1)) $$, 'Récupération possible après la confirmation');
 
 select pg_temp.login('00000000-0000-0000-0000-000000000e01');
 insert into t_o select 3, pg_temp.errand();

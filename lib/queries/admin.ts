@@ -32,7 +32,7 @@ export type AdminOrder = {
   delivery_address: string
   created_at: string
   customer_id: string
-  /** Client sans compte pas encore confirmé par WhatsApp (0028). */
+  /** Client sans compte pas encore confirmé par WhatsApp (0029). */
   needs_confirmation?: boolean
   shop: { name: string } | null
   customer: { full_name: string; phone: string | null } | null
