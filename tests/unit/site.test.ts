@@ -23,8 +23,10 @@ describe('site de présentation', () => {
     const html = page(langue, adresses)
     expect(html).toContain(`<html lang="${langue}" dir="${langue === 'ar' ? 'rtl' : 'ltr'}">`)
     expect(html).not.toContain('undefined')
-    const fichiers = [...html.matchAll(/(?:src|poster)="\/decouvrir\/([^"]+)"|url\(\/decouvrir\/([^)]+)\)/g)].map((m) => m[1] ?? m[2])
-    expect(fichiers.length).toBeGreaterThan(20)
+    const fichiers = [...html.matchAll(/(?:src|poster|href)="\/decouvrir\/([^"]+)"|url\(\/decouvrir\/([^)]+)\)/g)]
+      .map((m) => m[1] ?? m[2])
+      .filter((x) => x.includes('.'))
+    expect(fichiers).toContain('wassalli.apk')
     for (const f of fichiers) expect(existsSync(join(process.cwd(), 'public/decouvrir', f)), f).toBe(true)
   })
 

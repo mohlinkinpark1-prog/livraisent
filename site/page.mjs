@@ -69,6 +69,8 @@ a{color:inherit}:focus-visible{outline:3px solid currentColor;outline-offset:3px
 .oui svg{width:26px;height:26px;margin-top:2px}
 .pro{overflow:hidden}.pro .tel{width:min(320px,84%);height:560px;margin-inline:auto}
 
+.appli{background:var(--jaune)}.qr{display:none;align-items:center;gap:18px;margin-top:24px;font-weight:650}.qr img{border-radius:14px}
+
 .films{display:grid;grid-auto-flow:column;grid-auto-columns:min(236px,64vw);gap:18px;overflow-x:auto;scroll-snap-type:x proximity;margin-top:36px;padding-bottom:18px;padding-inline:max(20px,(100% - 1200px)/2)}
 .films li{scroll-snap-align:center}
 .film{position:relative;border-radius:24px;overflow:hidden;background:var(--encre);aspect-ratio:9/16}
@@ -95,10 +97,12 @@ details p{padding-bottom:20px;max-width:40em}
 @media(max-width:560px){.hero .actions .btn{flex:1 1 100%}}
 @media(min-width:760px){.pas{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}.points{grid-template-columns:1fr 1fr}.duo{grid-template-columns:repeat(2,minmax(0,1fr))}
 .inverse>:first-child{order:2}.pro .tel{height:640px;align-self:end;margin-bottom:calc(-60px - clamp(56px,8vw,112px))}
+.appli .tel{width:min(400px,92%);height:820px}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:min(700px,calc(100vh - 68px))}
 .hero .mots{width:auto;margin:0;align-self:center;padding-inline-start:max(20px,(100vw - 1200px)/2);padding-inline-end:clamp(24px,4vw,64px)}
 .hero .cadre{position:relative}.hero img{position:absolute;inset:0;height:100%}}
-@media(min-width:1080px){.tete nav{display:flex}}
+@media(min-width:1080px){.tete nav{display:flex}.tete nav a,.langue{padding-inline:9px}}
+@media(min-width:900px) and (hover:hover){.qr{display:flex}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
 `
 
@@ -154,7 +158,7 @@ ${metas}
 <main id="contenu">
 <section class="hero"><div class="mots dans"><h1>${esc(t.hero.titre)}</h1><p class="chapeau">${esc(t.hero.texte)}</p>
 <div class="actions"><a class="btn noir" href="${lien('/')}">${esc(t.hero.principal)}</a><a class="btn trait" href="${lien('/envoyer')}">${esc(t.hero.second)}</a></div>
-<p class="note">${esc(t.hero.note)}</p></div>
+<p class="note">${esc(t.hero.note)} <a href="#application">${esc(t.hero.application)}</a></p></div>
 <div class="cadre"><img src="${f}img/hero.webp" width="1500" height="1333" fetchpriority="high" alt="${esc(t.hero.image)}"></div></section>
 
 <section class="bande" id="fonctionnement"><div class="dans"><h2>${esc(t.etapes.titre)}</h2>
@@ -172,6 +176,14 @@ ${metas}
 <ul class="points">${t.confiance.liste.map(([h, p]) => `<li><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join('')}</ul></div></div></section>
 ${pro('livreurs', 'vert', 'course', '/signup?as=livreur', '')}
 ${pro('boutiques', 'bleu', 'stats', '/signup?as=boutique', 'inverse')}
+
+<section class="bande pro appli" id="application"><div class="dans duo">
+<div><h2>${esc(t.application.titre)}</h2><p class="chapeau">${esc(t.application.texte)}</p>
+<div class="actions"><a class="btn noir" href="${f}wassalli.apk" download="wassalli.apk" type="application/vnd.android.package-archive">${esc(t.application.bouton)}</a></div><p class="note">${esc(t.application.fiche)}</p>
+<ol class="lignes">${t.application.etapes.map(([h, p]) => `<li><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join('')}</ol>
+<p class="note">${esc(t.application.iphone)}</p>
+<div class="qr"><img src="${f}img/qr-${langue}.svg" width="116" height="116" loading="lazy" alt=""><p>${esc(t.application.qr)}</p></div></div>
+${tel('accueil')}</div></section>
 
 <section class="bande" id="videos"><div class="dans"><h2>${esc(t.videos.titre)}</h2><p class="chapeau">${esc(t.videos.texte)}</p></div>
 <ul class="films">${t.videos.liste

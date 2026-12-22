@@ -6,6 +6,13 @@ espace : client, boutique ou livreur. Les changements du site apparaissent
 donc dans l'app sans la réinstaller. Un nouvel APK n'est nécessaire que si
 `mobile/` change.
 
+## Publier sur le site
+
+Le bouton « Télécharger l'application » de `/decouvrir` sert
+`public/decouvrir/wassalli.apk`. Pour une nouvelle version : remplacer ce fichier
+par l'APK **signé**, puis mettre à jour la version dans `site/textes.mjs`
+(`application.fiche`, en français et en arabe).
+
 ## Installer
 
 1. Copier l'APK sur le téléphone (Android 8 ou plus récent) et l'ouvrir.
