@@ -903,12 +903,17 @@ export const AR: Record<string, string> = {
   'Demande invalide': 'طلب غير صالح',
   'Boutique désactivée': 'المتجر معطّل',
   'Catégorie inconnue': 'صنف غير معروف',
+  'Créez un compte pour demander des achats': 'أنشئ حسابًا لطلب الشراء',
+  'Vous avez déjà une demande d\'achats en cours': 'لديك طلب شراء جارٍ',
+  'Le livreur avance l’argent de vos achats : il faut un compte pour ce service. Pour transporter un colis, le compte n’est pas nécessaire.': 'يدفع الموصّل ثمن مشترياتك مسبقًا، لذلك تحتاج إلى حساب لهذه الخدمة. لإرسال طرد لا تحتاج إلى حساب.',
+  'Ce plafond augmente à chaque commande livrée.': 'يرتفع هذا الحد مع كل طلب يتم تسليمه.',
 }
 
 /** Erreurs de la base qui contiennent une valeur : [texte français, traduction avec $1, $2]. */
 export const AR_PATTERNS: Array<[RegExp, string]> = [
   [/^Prix de livraison entre (\d+) et (\d+) DA$/, 'سعر التوصيل بين $1 و$2 دج'],
   [/^Budget d'achat entre 1 et (\d+) DA$/, 'ميزانية الشراء بين 1 و$1 دج'],
+  [/^Votre budget d'achat est limité à (\d+) DA pour le moment$/, 'ميزانية الشراء محدودة حاليًا بـ $1 دج'],
   [/^Le montant dépasse le budget du client \((\d+) DA\)$/, 'المبلغ يتجاوز ميزانية الزبون ($1 دج)'],
   [/^Produit indisponible : (.+)$/, 'منتج غير متوفر: $1'],
 ]
