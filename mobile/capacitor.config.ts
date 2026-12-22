@@ -5,7 +5,7 @@ import type { CapacitorConfig } from '@capacitor/cli'
  * envoie chacun dans son espace après la connexion (client, boutique, livreur).
  * WASSALLI_APP_URL sert aux tests sur émulateur (serveur local).
  */
-const url = process.env.WASSALLI_APP_URL || 'https://livraisent.vercel.app'
+const url = process.env.WASSALLI_APP_URL || 'https://wassalli-dz.vercel.app'
 
 const config: CapacitorConfig = {
   appId: 'dz.wassalli.app',
