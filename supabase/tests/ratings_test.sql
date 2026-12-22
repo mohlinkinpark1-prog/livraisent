@@ -65,7 +65,7 @@ select results_eq(
   $$ select rater_role, ratee_id, stars::int, comment from rate_order((select id from t_o), 5, '') $$,
   $$ values ('livreur', '00000000-0000-0000-0000-000000000a01'::uuid, 5, null::text) $$,
   'Le livreur note le client');
-select is((select count(*)::int from ratings), 2, 'Le livreur voit les deux notes de sa course');
+select is((select count(*)::int from ratings), 1, 'Le livreur ne lit que la note qu''il a donnée (avis reçus : get_my_reviews)');
 
 -- Une autre personne ne peut ni noter ni lire
 select pg_temp.login('00000000-0000-0000-0000-000000000a03');

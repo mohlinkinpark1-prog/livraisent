@@ -1,3 +1,4 @@
+import { ChevronRight, MapPinned, MessageSquareText, Navigation } from 'lucide-react'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { DriverDocumentsForm } from '@/components/driver/DriverDocumentsForm'
@@ -9,6 +10,7 @@ import { VEHICLE_LABELS } from '@/lib/driver/vehicles'
 import { formatDzd } from '@/lib/money'
 import { getCurrentCourse } from '@/lib/queries/courses'
 import { getDriverDayStats, getMyDocuments, getMyDriver } from '@/lib/queries/driver'
+import { formatRating, getUserCards } from '@/lib/queries/user-cards'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { getT } from '@/lib/i18n/server'
 
@@ -29,7 +31,7 @@ async function LivreurHome() {
       <>
         <h1 className="text-3xl font-bold">{t('Devenir livreur')}</h1>
         <p className="text-zinc-600 dark:text-zinc-400">
-          {t('Livrez les commandes des boutiques de votre quartier, quand vous voulez.')}
+          {t('Choisissez votre véhicule, puis envoyez vos documents.')}
         </p>
         <DriverRegisterForm />
       </>
@@ -37,11 +39,13 @@ async function LivreurHome() {
   }
 
   const supabase = await createServerSupabase() // appelle io() : l'heure ci-dessous est lue à la requête
-  const [driver, stats, current] = await Promise.all([
+  const [driver, stats, current, cards] = await Promise.all([
     getMyDriver(supabase, profile.id),
     getDriverDayStats(supabase, profile.id, new Date()),
     getCurrentCourse(supabase, profile.id),
+    getUserCards(supabase, [profile.id]),
   ])
+  const me = cards[profile.id]
   if (!driver || !driver.is_active) {
     return (
       <>
@@ -63,7 +67,7 @@ async function LivreurHome() {
           <section className="card flex flex-col gap-1 p-4">
             <h2 className="font-medium">{t('Documents en cours de vérification')}</h2>
             <p className="text-sm text-zinc-600 dark:text-zinc-400">
-              {t('L’équipe Wassalli vérifie vos documents. Revenez ici : dès qu’ils sont validés, vous pourrez passer en ligne et recevoir des courses.')}
+              {t('Vous pourrez prendre des courses dès qu’ils seront validés.')}
             </p>
           </section>
         ) : (
@@ -94,14 +98,24 @@ async function LivreurHome() {
       </section>
       {current && (
         <Link href={`/livreur/course/${current.id}`} className="btn-primary min-h-14 text-lg">
+          <Navigation aria-hidden className="h-5 w-5" />
           {t('Reprendre ma course en cours')}
         </Link>
       )}
       {driver.is_online && !current && (
-        <Link href="/livreur/offers" className="flex min-h-12 items-center justify-center rounded-xl border-2 border-link font-semibold text-link hover:bg-brand-soft">
+        <Link href="/livreur/offers" className="flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-link font-semibold text-link hover:bg-brand-soft">
+          <MapPinned aria-hidden className="h-5 w-5" />
           {t('Voir les courses disponibles')}
         </Link>
       )}
+      <Link href="/livreur/avis" className="card flex items-center gap-4 p-4 hover:bg-brand-soft/50">
+        <MessageSquareText aria-hidden className="h-6 w-6 shrink-0 text-link" />
+        <span className="flex-1">
+          <span className="block font-semibold">{t('Mes avis')}</span>
+          <span className="block text-sm text-zinc-500">{me ? formatRating(me, t) : t('Notes et commentaires des clients')}</span>
+        </span>
+        <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-zinc-500 rtl:rotate-180" />
+      </Link>
     </>
   )
 }

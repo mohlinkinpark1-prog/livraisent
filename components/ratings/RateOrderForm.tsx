@@ -1,8 +1,10 @@
 'use client'
 
+import { Star } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { rateOrder } from '@/app/actions/ratings'
+import { Stars } from '@/components/ratings/Stars'
 import { errorBox, inputClass, primaryButton } from '@/components/shop/boutique-ui'
 import type { MyRating } from '@/lib/queries/user-cards'
 import { useT } from '@/components/i18n/LocaleProvider'
@@ -29,11 +31,11 @@ export function RateOrderForm({ orderId, who, existing }: Props) {
   if (done) {
     return (
       <section className="card flex flex-col gap-1 p-4 text-sm" aria-label={t('Votre note')}>
-        <p>
-          {t('Vous avez noté {who} :', { who })} <strong aria-label={t('{n} sur 5', { n: done.stars })}>{'★'.repeat(done.stars)}{'☆'.repeat(5 - done.stars)}</strong>
+        <p className="flex flex-wrap items-center gap-2">
+          {t('Vous avez noté {who} :', { who })} <Stars value={done.stars} label={t('{n} sur 5', { n: done.stars })} />
         </p>
         {done.comment && <p className="text-zinc-600 dark:text-zinc-400">« {done.comment} »</p>}
-        <p className="text-zinc-500">{t('Merci, votre avis aide les autres utilisateurs.')}</p>
+        <p className="text-zinc-500">{t('Merci pour votre avis.')}</p>
       </section>
     )
   }
@@ -69,9 +71,9 @@ export function RateOrderForm({ orderId, who, existing }: Props) {
               aria-checked={stars === value}
               aria-label={`${t(value > 1 ? '{n} étoiles' : '{n} étoile', { n: value })} : ${t(label)}`}
               onClick={() => setStars(value)}
-              className={`min-h-11 min-w-11 text-3xl leading-none ${value <= stars ? 'text-amber-500' : 'text-zinc-300 dark:text-zinc-600'}`}
+              className="grid min-h-11 min-w-11 place-items-center"
             >
-              ★
+              <Star aria-hidden className={`h-8 w-8 ${value <= stars ? 'fill-amber-500 text-amber-500' : 'text-zinc-400 dark:text-zinc-600'}`} />
             </button>
           )
         })}

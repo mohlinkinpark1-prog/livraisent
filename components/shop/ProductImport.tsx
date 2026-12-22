@@ -141,7 +141,7 @@ export function ProductImport({ shopName, products }: { shopName: string; produc
         {t('Importer ou sauvegarder mes produits')}
       </h2>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        {t('Presque toutes les sauvegardes sont acceptées, même anciennes : Excel (.xls, .xlsx), LibreOffice, CSV, JSON, XML, SQL, Access, dBase, SQLite, et même dans un .zip. Les colonnes sont reconnues automatiquement et vous voyez l’aperçu avant d’importer. Les produits déjà présents sont reconnus par leur nom : rien n’est créé en double.')}
+        {t('Excel, CSV, JSON, XML, SQL, Access, dBase, SQLite ou .zip. Un produit du même nom n’est pas créé en double.')}
       </p>
 
       <div className="flex flex-wrap gap-2">

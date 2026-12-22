@@ -83,7 +83,7 @@ export function OnlineToggle({ driverId, isOnline }: { driverId: string; isOnlin
       )}
       {!native && isOnline && gpsDenied && (
         <p role="alert" className={errorBox}>
-          {t('Autorisez la localisation dans votre navigateur : sans elle, les boutiques et les clients ne vous voient pas sur la carte.')}
+          {t('Autorisez la localisation dans votre navigateur pour apparaître sur la carte.')}
         </p>
       )}
       {error && (

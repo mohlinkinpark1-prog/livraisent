@@ -20,7 +20,7 @@ async function BoutiqueHome() {
         <header>
           <h1 className="text-3xl font-bold">{t('Ouvrir ma boutique')}</h1>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            {t('Vendez vos produits aux clients du quartier : ils commandent, un livreur vient chercher la commande et vous remet l’argent en espèces.')}
+            {t('Un livreur vient chercher chaque commande et vous remet l’argent en espèces.')}
           </p>
         </header>
         <ShopDetailsForm />
@@ -45,7 +45,7 @@ async function BoutiqueHome() {
         </p>
       )}
       {shop.is_active && <OpenToggle isOpen={shop.is_open} />}
-      <EnableNotifications reason={t('Soyez prévenu à chaque nouvelle commande, même quand l’app est fermée.')} />
+      <EnableNotifications reason={t('Soyez prévenu à chaque nouvelle commande.')} />
       <section className="grid grid-cols-2 gap-3">
         <Link href="/boutique/orders" className="rounded-xl border border-zinc-200 p-4 hover:bg-brand-soft dark:border-zinc-800">
           <p className="text-3xl font-semibold">{pending}</p>

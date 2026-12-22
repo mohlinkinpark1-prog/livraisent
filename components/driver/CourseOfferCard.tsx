@@ -1,5 +1,6 @@
 'use client'
 
+import { Check, HandCoins } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { acceptCourse, counterOffer } from '@/app/actions/driver'
@@ -138,6 +139,7 @@ export function CourseOfferCard({
         }}
         className={`${primaryButton} min-h-12 text-lg`}
       >
+        <Check aria-hidden className="h-5 w-5" />
         {pending ? t('Envoi…') : t('Accepter à {fee}', { fee: formatDzd(offer.driver_amount_dzd) })}
       </button>
 
@@ -170,6 +172,7 @@ export function CourseOfferCard({
           onClick={() => setCounterOpen(true)}
           className="btn-ghost min-h-12"
         >
+          <HandCoins aria-hidden className="h-5 w-5" />
           {waiting ? t('Changer mon prix') : t('Proposer un autre prix')}
         </button>
       )}

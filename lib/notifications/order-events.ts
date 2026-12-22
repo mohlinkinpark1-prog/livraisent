@@ -18,6 +18,9 @@ export type OrderEvent =
   | 'admin_cancelled'
   | 'reminder'
   | 'expired'
+  | 'released'
+  | 'failed'
+  | 'client_cancelled'
 
 /** Livreurs prévenus d'une course prête : en ligne, vus il y a moins de 10 min, à moins de 15 km. */
 const DRIVER_RADIUS_KM = 15
@@ -78,6 +81,18 @@ export function messagesFor(event: OrderEvent, o: OrderInfo, driverIds: string[]
           payload: { title: 'Commande annulée', body: 'Aucun livreur n’a pris la course à temps. Vous pouvez la repasser.', url: clientUrl },
         },
       ]
+    case 'released':
+      return [
+        { to: client, payload: { title: 'Votre livreur ne peut plus venir', body: 'On cherche un autre livreur.', url: clientUrl } },
+        { to: owner, payload: { title: 'Le livreur a rendu la course', body: 'On cherche un autre livreur. Gardez la commande prête.', url: '/boutique/orders' } },
+      ]
+    case 'failed':
+      return [
+        { to: client, payload: { title: 'Livraison impossible', body: o.cancel_reason ? `Motif : ${o.cancel_reason}` : 'Le livreur n’a pas pu livrer', url: clientUrl } },
+        { to: owner, payload: { title: 'Livraison impossible', body: o.cancel_reason ? `Motif : ${o.cancel_reason}` : 'Le livreur n’a pas pu livrer', url: '/boutique/orders' } },
+      ]
+    case 'client_cancelled':
+      return [{ to: owner, payload: { title: 'Commande annulée par le client', body: `${formatDzd(o.total_dzd)} : ne la préparez pas`, url: '/boutique/orders' } }]
     case 'assigned':
       return [
         { to: client, payload: { title: 'Un livreur a pris votre commande', body: errand ? 'Il va chercher le colis au point de départ' : `Il va la chercher chez ${shopName}`, url: clientUrl } },
@@ -103,7 +118,7 @@ export function messagesFor(event: OrderEvent, o: OrderInfo, driverIds: string[]
       ]
     case 'delivered':
       return [
-        { to: client, payload: { title: 'Commande livrée', body: 'Merci et bon appétit !', url: clientUrl } },
+        { to: client, payload: { title: 'Commande livrée', body: 'Merci d’avoir commandé avec Wassalli', url: clientUrl } },
         { to: owner, payload: { title: 'Commande livrée', body: `Le livreur vous remet ${formatDzd(o.shop_amount_dzd)}`, url: '/boutique/orders' } },
       ]
   }

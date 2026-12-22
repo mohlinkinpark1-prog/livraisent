@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
+import { BackLink } from '@/components/layout/BackLink'
 import { PrintButton } from '@/components/shop/PrintButton'
 import { requireRole } from '@/lib/auth/require-role'
 import { dateLocale } from '@/lib/i18n/core'
@@ -51,9 +51,7 @@ async function Ticket({ params }: Props) {
   return (
     <>
       <div className="flex items-center justify-between gap-2 print:hidden">
-        <Link href="/boutique/orders" className="text-sm text-link underline">
-          {t('← Commandes')}
-        </Link>
+        <BackLink href="/boutique/orders" label={t('Commandes')} />
         <PrintButton />
       </div>
       {/* Largeur d'un ticket de caisse (80 mm) ; à l'impression, noir sur blanc sans marges */}

@@ -16,7 +16,7 @@ export function GuestForm({ next }: { next: string }) {
     <form action={action} className="card flex w-full max-w-md flex-col gap-4 p-5 sm:p-6">
       <div>
         <h2 className="text-lg font-semibold">{t('Commander sans compte')}</h2>
-        <p className="text-sm text-zinc-500">{t('Juste votre nom et votre numéro, pour que le livreur puisse vous joindre.')}</p>
+        <p className="text-sm text-zinc-500">{t('Le livreur vous appellera à ce numéro.')}</p>
       </div>
       <input type="hidden" name="next" value={next} />
       <label className="flex flex-col gap-1 text-sm">

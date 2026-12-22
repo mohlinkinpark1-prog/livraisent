@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { isNativeApp } from '@/lib/native/app'
+import { onResumeOrEvery } from '@/lib/live/catch-up'
 import { createBrowserClient } from '@/lib/supabase/client'
 import { authRealtime } from '@/lib/supabase/realtime'
 import { notifyInBackground, prepareNotifications } from '@/lib/native/notifications'
@@ -22,6 +23,10 @@ export function alertFor(role: Role, event: 'INSERT' | 'UPDATE' | 'DELETE', row:
   }
   return null
 }
+
+/** Rechargement de secours : rapproché tant que le direct est coupé. */
+const REFRESH_LIVE_MS = 60_000
+const REFRESH_OFFLINE_MS = 20_000
 
 function beep() {
   try {
@@ -54,6 +59,7 @@ export function RoleLive({ role }: { role: Role }) {
     const supabase = createBrowserClient()
     let channel: RealtimeChannel | null = null
     let cancelled = false
+    let joined = false
     const refresh = () => {
       if (timer.current) clearTimeout(timer.current)
       timer.current = setTimeout(() => router.refresh(), 800)
@@ -75,7 +81,13 @@ export function RoleLive({ role }: { role: Role }) {
           }
           refresh()
         })
-        .subscribe((status) => setConnected(status === 'SUBSCRIBED'))
+        .subscribe((status) => {
+          setConnected(status === 'SUBSCRIBED')
+          if (status !== 'SUBSCRIBED') return
+          // Reconnexion : des changements ont pu passer pendant la coupure
+          if (joined) refresh()
+          joined = true
+        })
     })
 
     return () => {
@@ -85,6 +97,11 @@ export function RoleLive({ role }: { role: Role }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- t ne sert qu'au texte de la notification
   }, [role, router])
+
+  useEffect(
+    () => onResumeOrEvery(() => router.refresh(), connected ? REFRESH_LIVE_MS : REFRESH_OFFLINE_MS),
+    [router, connected],
+  )
 
   // App Android : alertes du téléphone pour ceux qui attendent des commandes
   useEffect(() => {
@@ -109,7 +126,7 @@ export function RoleLive({ role }: { role: Role }) {
         <span className="sr-only sm:not-sr-only">{connected ? t('En direct') : t('Connexion…')}</span>
       </span>
       {toast && (
-        <div className="fixed inset-x-4 bottom-24 z-50 mx-auto max-w-md sm:bottom-6" aria-live="assertive">
+        <div className="fixed inset-x-4 bottom-24 z-50 mx-auto max-w-md lg:bottom-6" aria-live="assertive">
           <div className="flex items-center justify-between gap-3 rounded-2xl bg-zinc-900 px-4 py-3 text-white shadow-2xl ring-1 ring-white/10">
             <span className="font-medium">{t(toast.title)}</span>
             <div className="flex items-center gap-2">

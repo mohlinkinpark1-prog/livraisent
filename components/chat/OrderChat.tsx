@@ -28,6 +28,12 @@ export function OrderChat({ orderId, userId, role, initialMessages }: Props) {
   const t = useT()
   const locale = useLocale()
   const [messages, setMessages] = useState(initialMessages)
+  // Messages arrivés pendant une coupure du direct : la page rechargée les apporte
+  const [seen, setSeen] = useState(initialMessages.length)
+  if (initialMessages.length !== seen) {
+    setSeen(initialMessages.length)
+    setMessages((prev) => initialMessages.reduce(mergeMessage, prev))
+  }
   const [draft, setDraft] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()

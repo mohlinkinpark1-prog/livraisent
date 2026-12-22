@@ -15,6 +15,10 @@ export const ORDERS = {
   pending: '22222222-0000-4000-8000-000000000002',
   delivered: '22222222-0000-4000-8000-000000000003',
   accepted: '22222222-0000-4000-8000-000000000004',
+  /** En attente, annulée par le client pendant les tests. */
+  cancellable: '22222222-0000-4000-8000-000000000005',
+  /** Prête, sans livreur. */
+  ready: '22222222-0000-4000-8000-000000000006',
 } as const
 
 export const SHOP = '11111111-0000-4000-8000-000000000001'
