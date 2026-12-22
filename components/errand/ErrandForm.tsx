@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { AddressPicker, type AddressValue } from '@/components/map/AddressPicker'
@@ -13,7 +14,12 @@ const fieldClass = 'border bg-surface px-4 py-3 text-base'
 const PHONE_RE = /^0[5-7][0-9]{8}$/
 
 /** Livraison libre : un colis d'une adresse à une autre, sans boutique. */
-export function ErrandForm({ feeRange, myPhone = '' }: { feeRange: DeliveryFeeRange; myPhone?: string }) {
+export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd }: {
+  feeRange: DeliveryFeeRange
+  myPhone?: string
+  /** Plafond d'achats de ce client ; 0 = invité, il lui faut un compte. Absent = maximum général. */
+  purchaseLimitDzd?: number
+}) {
   const t = useT()
   const router = useRouter()
   const [pickup, setPickup] = useState<AddressValue | null>(null)
@@ -24,6 +30,7 @@ export function ErrandForm({ feeRange, myPhone = '' }: { feeRange: DeliveryFeeRa
   const [notes, setNotes] = useState('')
   const [feeInput, setFeeInput] = useState(String(feeRange.suggestedDzd))
   const [withPurchase, setWithPurchase] = useState(false)
+  const [whatsappPhone, setWhatsappPhone] = useState('')
   const [budgetInput, setBudgetInput] = useState('')
   const [scheduled, setScheduled] = useState(false)
   const [whenInput, setWhenInput] = useState('')
@@ -33,16 +40,20 @@ export function ErrandForm({ feeRange, myPhone = '' }: { feeRange: DeliveryFeeRa
 
   const fee = Number(feeInput)
   const feeValid = feeInput.trim() !== '' && Number.isInteger(fee) && fee >= feeRange.minDzd && fee <= feeRange.maxDzd
-  const purchaseMax = feeRange.purchaseMaxDzd ?? 10_000
+  const generalMax = feeRange.purchaseMaxDzd ?? 10_000
+  const purchaseMax = purchaseLimitDzd ?? generalMax
+  const needsAccount = withPurchase && purchaseMax === 0
   const budget = Number(budgetInput)
   const budgetValid = !withPurchase || (budgetInput.trim() !== '' && Number.isInteger(budget) && budget >= 1 && budget <= purchaseMax)
 
   function submit() {
+    if (needsAccount) return setError(t('Créez un compte pour demander des achats'))
     if (!pickup) return setError(t('Choisissez l’adresse de départ'))
     if (!dropoff) return setError(t('Choisissez l’adresse de livraison'))
     if (!PHONE_RE.test(pickupPhone.trim())) return setError(t('Téléphone au départ obligatoire (ex. 0555123456)'))
     if (!PHONE_RE.test(recipientPhone.trim())) return setError(t('Téléphone du destinataire obligatoire (ex. 0555123456)'))
     if (!description.trim()) return setError(t('Décrivez ce qu’il faut livrer'))
+    if (withPurchase && !myPhone && !PHONE_RE.test(whatsappPhone.trim())) return setError(t('Votre numéro WhatsApp est obligatoire (ex. 0555123456)'))
     if (!budgetValid) return setError(t('Budget d’achat entre 1 et {max}', { max: formatDzd(purchaseMax) }))
     if (!feeValid) return setError(t('Prix de livraison entre {min} et {max}', { min: formatDzd(feeRange.minDzd), max: formatDzd(feeRange.maxDzd) }))
     const when = scheduled ? new Date(whenInput) : null
@@ -59,6 +70,7 @@ export function ErrandForm({ feeRange, myPhone = '' }: { feeRange: DeliveryFeeRa
         recipientPhone: recipientPhone.trim(),
         notes: notes.trim() || undefined,
         purchaseBudgetDzd: withPurchase ? budget : undefined,
+        whatsappPhone: withPurchase && !myPhone ? whatsappPhone.trim() : undefined,
         scheduledFor: when ? when.toISOString() : undefined,
       })
       if ('error' in result) setError(result.error)
@@ -121,7 +133,13 @@ export function ErrandForm({ feeRange, myPhone = '' }: { feeRange: DeliveryFeeRa
             className={fieldClass}
           />
         </label>
-        {withPurchase && (
+        {needsAccount && (
+          <div className="card flex flex-col gap-3 p-4 text-sm">
+            <p>{t('Le livreur avance l’argent de vos achats : il faut un compte pour ce service. Pour transporter un colis, le compte n’est pas nécessaire.')}</p>
+            <Link href="/signup?next=/envoyer" className="btn-primary">{t('Créer un compte')}</Link>
+          </div>
+        )}
+        {withPurchase && !needsAccount && (
           <>
             <label className="flex flex-col gap-1 text-sm">
               {t('Budget maximum des achats (DA)')}
@@ -139,6 +157,16 @@ export function ErrandForm({ feeRange, myPhone = '' }: { feeRange: DeliveryFeeRa
             </label>
             <p className="text-sm text-zinc-500">
               {t('Le livreur avance l’argent, jusqu’à {max}. Vous lui payez le ticket et la livraison à l’arrivée.', { max: formatDzd(purchaseMax) })}
+              {purchaseMax < generalMax && ` ${t('Ce plafond augmente à chaque commande livrée.')}`}
+            </p>
+            {!myPhone && (
+              <label className="flex flex-col gap-1 text-sm">
+                {t('Votre numéro WhatsApp')}
+                <input type="tel" inputMode="tel" autoComplete="tel" required value={whatsappPhone} onChange={(e) => setWhatsappPhone(e.target.value)} placeholder="0555123456" className={fieldClass} />
+              </label>
+            )}
+            <p className="text-sm text-zinc-500">
+              {t('La première fois, vous confirmez votre numéro par WhatsApp après l’envoi. Le livreur n’achète rien avant.')}
             </p>
           </>
         )}

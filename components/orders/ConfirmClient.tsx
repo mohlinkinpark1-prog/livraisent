@@ -13,7 +13,7 @@ const notice = 'rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg
 /** Rappel court sur une carte de course ou de commande. */
 export function UnconfirmedBadge() {
   const t = useT()
-  return <p className={notice}>{t('Client sans compte, pas encore confirmé par WhatsApp.')}</p>
+  return <p className={notice}>{t('Client pas encore confirmé par WhatsApp.')}</p>
 }
 
 /** Côté client : envoyer à Wassalli le message WhatsApp qui prouve que le numéro est le sien. */

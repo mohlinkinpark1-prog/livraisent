@@ -32,7 +32,7 @@ export type AdminOrder = {
   delivery_address: string
   created_at: string
   customer_id: string
-  /** Client sans compte pas encore confirmé par WhatsApp (0029). */
+  /** Client pas encore confirmé par WhatsApp (0029, 0030). */
   needs_confirmation?: boolean
   shop: { name: string } | null
   customer: { full_name: string; phone: string | null } | null
@@ -78,7 +78,7 @@ export async function getAdminOpenOrders(supabase: SupabaseClient): Promise<Admi
   return (data ?? []) as unknown as AdminOrder[]
 }
 
-/** Clients sans compte à confirmer : un par client, avec toutes ses commandes en cours. */
+/** Clients à confirmer : un par client, avec toutes ses commandes en cours. */
 export function unconfirmedClients(orders: AdminOrder[]): AdminOrder[][] {
   const by = new Map<string, AdminOrder[]>()
   for (const o of orders) {

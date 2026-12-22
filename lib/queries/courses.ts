@@ -27,7 +27,7 @@ export type Course = {
   purchase_budget_dzd?: number | null
   purchase_amount_dzd?: number | null
   receipt_path?: string | null
-  /** Client sans compte pas encore confirmé par WhatsApp (0029). */
+  /** Client pas encore confirmé par WhatsApp (0029, 0030). */
   needs_confirmation?: boolean
   shop: { name: string; address: string; lat: number; lng: number; phone: string | null } | null
   /** Lieu de retrait : la boutique, ou l'adresse de départ d'une livraison libre. */

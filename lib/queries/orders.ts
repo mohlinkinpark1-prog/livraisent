@@ -28,7 +28,7 @@ export type OrderDetail = {
   created_at: string
   ready_at?: string | null
   scheduled_for?: string | null
-  /** Client sans compte pas encore confirmé par WhatsApp (0029). */
+  /** Client pas encore confirmé par WhatsApp (0029, 0030). */
   needs_confirmation?: boolean
 }
 export type OrderItem = {

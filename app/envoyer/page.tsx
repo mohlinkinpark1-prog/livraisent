@@ -15,11 +15,18 @@ async function myPhone(): Promise<string> {
   return profile?.phone ?? ''
 }
 
+/** Plafond d'achats du client (0 pour un invité) ; en cas d'erreur, la base tranche à l'envoi. */
+async function myPurchaseLimit(): Promise<number | undefined> {
+  const supabase = await createServerSupabase()
+  const { data, error } = await supabase.rpc('my_purchase_limit')
+  return error || typeof data !== 'number' ? undefined : data
+}
+
 export const metadata: Metadata = { title: 'Envoyer un colis · Wassalli' }
 
 async function Errand() {
-  const [range, phone] = await Promise.all([getDeliveryFeeRange(), myPhone()])
-  return <ErrandForm feeRange={range} myPhone={phone} />
+  const [range, phone, purchaseLimit] = await Promise.all([getDeliveryFeeRange(), myPhone(), myPurchaseLimit()])
+  return <ErrandForm feeRange={range} myPhone={phone} purchaseLimitDzd={purchaseLimit} />
 }
 
 export default async function EnvoyerPage() {

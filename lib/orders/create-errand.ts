@@ -14,6 +14,8 @@ export type CreateErrandInput = {
   notes?: string
   /** Budget maximum pour des achats que le livreur avance (facultatif). */
   purchaseBudgetDzd?: number
+  /** Numéro du client s'il n'en a pas encore dans son profil : confirmé ensuite par WhatsApp. */
+  whatsappPhone?: string
   /** Heure choisie (ISO) pour une course programmée ; absente = tout de suite. */
   scheduledFor?: string
 }
@@ -40,6 +42,7 @@ const schema = z.object({
   recipientPhone: phone('du destinataire'),
   notes: z.string().trim().max(500, { error: 'Indications trop longues (500 caractères maximum)' }).optional(),
   purchaseBudgetDzd: z.int({ error: 'Budget d’achat invalide' }).min(1, { error: 'Budget d’achat invalide' }).optional(),
+  whatsappPhone: z.string().trim().regex(/^0[5-7][0-9]{8}$/, { error: 'Votre numéro WhatsApp est obligatoire (ex. 0555123456)' }).optional(),
   scheduledFor: z.iso.datetime({ offset: true, error: 'Choisissez la date et l’heure' }).optional(),
 })
 
@@ -55,6 +58,12 @@ export async function createErrand(input: CreateErrandInput): Promise<{ orderId:
   const supabase = await createServerSupabase()
   const { data: auth } = await supabase.auth.getClaims()
   if (!auth?.claims?.sub) return { error: 'Connectez-vous pour envoyer un colis' }
+
+  if (d.whatsappPhone) {
+    // Seulement s'il manque : un numéro déjà enregistré n'est jamais remplacé ici
+    const { error: phoneError } = await supabase.from('profiles').update({ phone: d.whatsappPhone }).eq('id', auth.claims.sub).is('phone', null)
+    if (phoneError) return { error: 'La demande n’a pas pu être envoyée, réessayez' }
+  }
 
   const { data, error } = await supabase.rpc('create_errand', {
     p_pickup_address: d.pickup.address,
