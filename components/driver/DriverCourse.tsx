@@ -8,6 +8,7 @@ import { confirmDelivery, markPickedUp } from "@/app/actions/driver";
 import { StopCourse } from "@/components/driver/StopCourse";
 import { PurchaseForm } from "@/components/errand/PurchaseForm";
 import { MapView } from "@/components/map/MapView";
+import { DriverConfirmClient } from "@/components/orders/ConfirmClient";
 import { PersonCard } from "@/components/profile/PersonCard";
 import { RateOrderForm } from "@/components/ratings/RateOrderForm";
 import {
@@ -371,7 +372,9 @@ export function DriverCourse({
         </dd>
       </dl>
 
-      {course.status === "assigned" && needsPurchase(course) ? (
+      {course.status === "assigned" && course.needs_confirmation ? (
+        <DriverConfirmClient orderId={course.id} phone={course.customer_phone ?? null} />
+      ) : course.status === "assigned" && needsPurchase(course) ? (
         <PurchaseForm
           orderId={course.id}
           budgetDzd={course.purchase_budget_dzd ?? 0}

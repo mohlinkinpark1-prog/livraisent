@@ -904,6 +904,21 @@ export const AR: Record<string, string> = {
   'Demande invalide': 'طلب غير صالح',
   'Boutique désactivée': 'المتجر معطّل',
   'Catégorie inconnue': 'صنف غير معروف',
+  'Client sans compte, pas encore confirmé par WhatsApp.': 'زبون بدون حساب، لم يؤكّد بعد عبر واتساب.',
+  'Bonjour Wassalli, je confirme ma commande n° {ref}. Mon numéro : {phone}': 'السلام عليكم وصّلي، أؤكّد طلبي رقم {ref}. رقمي: {phone}',
+  'Confirmez votre commande sur WhatsApp': 'أكّد طلبك عبر واتساب',
+  'Le message est déjà écrit : envoyez-le depuis votre numéro': 'الرسالة جاهزة، أرسلها من رقمك',
+  'Le livreur n’achète et ne récupère rien avant votre confirmation.': 'لن يشتري الموصّل ولن يستلم شيئًا قبل تأكيدك.',
+  'Confirmer sur WhatsApp': 'أكّد عبر واتساب',
+  'Message envoyé ? Cette page se met à jour dès que nous l’avons vu. Le livreur peut aussi vous écrire ou vous appeler.': 'أرسلت الرسالة؟ تتحدّث هذه الصفحة بمجرد أن نراها. وقد يراسلك الموصّل أو يتصل بك أيضًا.',
+  'Bonjour, je suis votre livreur Wassalli. Confirmez-vous votre commande n° {ref} ? Répondez OUI et je m’en occupe.': 'السلام عليكم، أنا موصّل وصّلي. هل تؤكّد طلبك رقم {ref}؟ أجب بنعم وسأتكفّل به.',
+  'Client pas encore confirmé': 'الزبون لم يؤكّد بعد',
+  'N’achetez rien et ne récupérez rien avant sa réponse. S’il ne répond pas, rendez la course.': 'لا تشترِ ولا تستلم شيئًا قبل ردّه. إذا لم يرد، تخلَّ عن التوصيلة.',
+  'Écrire au client sur WhatsApp': 'راسل الزبون على واتساب',
+  'Le client m’a répondu, il confirme': 'ردّ عليّ الزبون وأكّد',
+  'Le client vous a bien répondu et confirme sa commande ?': 'هل ردّ عليك الزبون فعلًا وأكّد طلبه؟',
+  "Client pas encore confirmé : attendez sa réponse avant d'acheter ou de récupérer": 'الزبون لم يؤكّد بعد: انتظر ردّه قبل الشراء أو الاستلام',
+  "Ce client n'a pas de numéro de téléphone": 'هذا الزبون ليس لديه رقم هاتف',
 }
 
 /** Erreurs de la base qui contiennent une valeur : [texte français, traduction avec $1, $2]. */

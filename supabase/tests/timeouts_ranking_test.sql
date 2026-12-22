@@ -17,6 +17,7 @@ insert into auth.users (id, email, is_anonymous) values
   ('00000000-0000-0000-0000-000000000c02', 'karim@test.dz', false),
   ('00000000-0000-0000-0000-000000000c03', 'samir@test.dz', false),
   ('00000000-0000-0000-0000-000000000c04', 'client@test.dz', false);
+update profiles set phone = '0555123456' where id = '00000000-0000-0000-0000-000000000c01';
 update profiles set role = 'livreur', full_name = 'Karim H' where id = '00000000-0000-0000-0000-000000000c02';
 update profiles set role = 'livreur', full_name = 'Samir B' where id = '00000000-0000-0000-0000-000000000c03';
 insert into driver_profiles (id, vehicle_type, is_online, verification_status) values
@@ -29,6 +30,7 @@ create temp table t_o as select id from create_errand('A', 35.09, -1.86, 'B', 35
 grant select, update on t_o to authenticated;
 select pg_temp.login('00000000-0000-0000-0000-000000000c02');
 select driver_accept_order((select id from t_o));
+select confirm_client((select id from t_o));
 select mark_picked_up((select id from t_o));
 reset role;
 create temp table t_code as select code from delivery_codes where order_id = (select id from t_o);

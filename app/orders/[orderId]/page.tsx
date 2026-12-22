@@ -7,6 +7,7 @@ import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge'
 import { EnableNotifications } from '@/components/notifications/EnableNotifications'
 import { CancelOrderButton } from '@/components/orders/CancelOrderButton'
 import { OrderChat } from '@/components/chat/OrderChat'
+import { ConfirmByWhatsApp } from '@/components/orders/ConfirmClient'
 import { CounterOffers } from '@/components/orders/CounterOffers'
 import { ReorderButton } from '@/components/orders/ReorderButton'
 import { LiveOrderTracking } from '@/components/orders/LiveOrderTracking'
@@ -46,9 +47,11 @@ async function OrderContent({ params }: Props) {
   const delivered = order.status === 'delivered'
   const finished = isTerminal(order.status)
   const isCustomer = order.customer_id === userId
-  const [cards, myRating] = await Promise.all([
+  const toConfirm = isCustomer && !!order.needs_confirmation && !finished && order.status !== 'picked_up'
+  const [cards, myRating, me] = await Promise.all([
     getUserCards(supabase, [order.driver_id, ...counterOffers.map((o) => o.driver_id)]),
     delivered && isCustomer && order.driver_id ? getMyRating(supabase, order.id, userId) : Promise.resolve(null),
+    toConfirm ? supabase.from('profiles').select('phone').eq('id', userId).maybeSingle<{ phone: string | null }>() : Promise.resolve(null),
   ])
   // Photo du ticket de caisse (lien temporaire, espace privé)
   const receiptUrl = order.receipt_path
@@ -73,6 +76,8 @@ async function OrderContent({ params }: Props) {
         </div>
         <OrderStatusBadge status={order.status} kind={order.kind} />
       </header>
+
+      {toConfirm && <ConfirmByWhatsApp orderId={order.id} phone={me?.data?.phone ?? null} />}
 
       {deliveryCode && (
         <section className="rounded-2xl border-2 border-link p-4 text-center">
