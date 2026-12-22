@@ -1,4 +1,5 @@
 // Gabarit du site de présentation : une page HTML sans framework, la même pour les deux langues.
+import CONTACT from '../lib/contact.json' with { type: 'json' }
 import { TEXTES } from './textes.mjs'
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
@@ -119,6 +120,7 @@ export function page(langue, { fichiers: f, app, pages, site = '' }) {
   const t = TEXTES[langue]
   const autre = langue === 'fr' ? 'ar' : 'fr'
   const sens = langue === 'ar' ? 'rtl' : 'ltr'
+  const whatsapp = `https://wa.me/${CONTACT.whatsapp}`
   const lien = (chemin) => `${app}${chemin}`
   const tel = (nom) =>
     `<div class="tel"><img src="${f}img/${nom}-${langue}.webp" width="560" height="1177" loading="lazy" alt=""></div>`
@@ -193,13 +195,14 @@ ${tel('accueil')}</div></section>
     )
     .join('')}</ul></section>
 
-<section class="bande faq" id="questions"><div class="dans duo"><h2>${esc(t.questions.titre)}</h2>
+<section class="bande faq" id="questions"><div class="dans duo"><div><h2>${esc(t.questions.titre)}</h2><p class="chapeau">${esc(t.contact.texte)}</p>
+<div class="actions"><a class="btn noir" id="contact" href="${whatsapp}" target="_blank" rel="noopener">${esc(t.contact.bouton)}</a></div><p class="note"><bdi dir="ltr">${CONTACT.affichage}</bdi></p></div>
 <div>${t.questions.liste.map(([q, r], i) => `<details${i ? '' : ' open'}><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join('')}</div></div></section>
 
 <section class="bande fin"><div class="dans"><h2>${esc(t.fin.titre)}</h2><a class="btn noir" href="${lien('/')}">${esc(t.fin.bouton)}</a></div></section>
 </main>
 <footer class="pied"><div class="dans"><a class="logo" href="#haut">${LOGO('#ff5a1f', '#fff')}<bdi>Wassalli</bdi></a><p>${esc(t.pied.texte)}</p>
-<a href="${pages[autre]}" lang="${autre}">${t.autreLangue}</a><a href="${lien('/login')}">${esc(t.pied.connexion)}</a><a href="#haut">${esc(t.pied.haut)}</a></div></footer>
+<a href="${pages[autre]}" lang="${autre}">${t.autreLangue}</a><a href="${whatsapp}" target="_blank" rel="noopener">WhatsApp :&nbsp;<bdi dir="ltr">${CONTACT.affichage}</bdi></a><a href="${lien('/login')}">${esc(t.pied.connexion)}</a><a href="#haut">${esc(t.pied.haut)}</a></div></footer>
 <script>
 // L'application s'ouvre dans la langue de cette page (même cookie que lib/i18n/core.ts)
 for (const a of document.querySelectorAll('.btn, .pied a'))

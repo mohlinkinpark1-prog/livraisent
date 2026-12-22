@@ -846,6 +846,7 @@ export const AR: Record<string, string> = {
   'Fleurs et cadeaux': 'ورود وهدايا',
   'Pièces auto et moto': 'قطع غيار السيارات والدراجات',
   'Animalerie': 'مستلزمات الحيوانات',
+  'Une question ? WhatsApp :': 'سؤال؟ واتساب:',
   'Mes points': 'نقاطي',
   'Points disponibles': 'النقاط المتاحة',
   '{n} points': '{n} نقطة',

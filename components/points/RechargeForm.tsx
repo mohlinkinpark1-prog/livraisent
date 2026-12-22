@@ -4,9 +4,19 @@ import { useState, useTransition } from 'react'
 import { cancelRecharge, requestRecharge } from '@/app/actions/points'
 import { useT } from '@/components/i18n/LocaleProvider'
 import { errorBox, inputClass, primaryButton, secondaryButton } from '@/components/shop/boutique-ui'
+import CONTACT from '@/lib/contact.json'
 import { formatDzd } from '@/lib/money'
 import type { PointsPack } from '@/lib/points'
 import type { RechargeRequest } from '@/lib/queries/points'
+
+function WhatsAppLink() {
+  const t = useT()
+  return (
+    <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center self-start text-sm text-link underline">
+      {t('Une question ? WhatsApp :')}&nbsp;<bdi dir="ltr">{CONTACT.affichage}</bdi>
+    </a>
+  )
+}
 
 /** Choisir une recharge et dire comment on l'a payée ; l'admin confirme ensuite. */
 export function RechargeForm({ packs, paymentInfo, last }: { packs: PointsPack[]; paymentInfo: string; last: RechargeRequest | null }) {
@@ -44,6 +54,7 @@ export function RechargeForm({ packs, paymentInfo, last }: { packs: PointsPack[]
         <button type="button" disabled={pending} onClick={() => run(cancelRecharge)} className={`${secondaryButton} min-h-11 self-start`}>
           {t('Annuler ma demande')}
         </button>
+        <WhatsAppLink />
         {alert}
       </section>
     )
@@ -89,6 +100,7 @@ export function RechargeForm({ packs, paymentInfo, last }: { packs: PointsPack[]
         <p className="whitespace-pre-wrap rounded-lg bg-brand-soft px-3 py-2">
           {paymentInfo ? <bdi>{paymentInfo}</bdi> : t('Contactez l’équipe Wassalli pour savoir où payer.')}
         </p>
+        <WhatsAppLink />
         <div className="flex flex-wrap gap-4">
           <label className="flex min-h-11 items-center gap-2">
             <input type="radio" name="method" checked={method === 'baridimob'} onChange={() => setMethod('baridimob')} />
