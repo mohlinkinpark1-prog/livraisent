@@ -31,6 +31,9 @@ export type AdminOrder = {
   delivery_fee_dzd: number
   delivery_address: string
   created_at: string
+  customer_id: string
+  /** Client pas encore confirmé par WhatsApp (0029, 0030). */
+  needs_confirmation?: boolean
   shop: { name: string } | null
   customer: { full_name: string; phone: string | null } | null
   driver: { full_name: string; phone: string | null } | null
@@ -66,13 +69,23 @@ export async function getAdminOpenOrders(supabase: SupabaseClient): Promise<Admi
   const { data, error } = await supabase
     .from('orders')
     .select(
-      'id, status, total_dzd, delivery_fee_dzd, delivery_address, created_at, shop:shops(name), customer:profiles!orders_customer_id_fkey(full_name, phone), driver:profiles!orders_driver_id_fkey(full_name, phone), code:delivery_codes(failed_attempts, locked_at)',
+      'id, status, total_dzd, delivery_fee_dzd, delivery_address, created_at, customer_id, needs_confirmation, shop:shops(name), customer:profiles!orders_customer_id_fkey(full_name, phone), driver:profiles!orders_driver_id_fkey(full_name, phone), code:delivery_codes(failed_attempts, locked_at)',
     )
     .in('status', OPEN)
     .order('created_at', { ascending: true })
     .limit(200)
   if (error) throw new Error(`Impossible de charger les commandes : ${error.message}`)
   return (data ?? []) as unknown as AdminOrder[]
+}
+
+/** Clients à confirmer : un par client, avec toutes ses commandes en cours. */
+export function unconfirmedClients(orders: AdminOrder[]): AdminOrder[][] {
+  const by = new Map<string, AdminOrder[]>()
+  for (const o of orders) {
+    if (!o.needs_confirmation || o.status === 'picked_up') continue
+    by.set(o.customer_id, [...(by.get(o.customer_id) ?? []), o])
+  }
+  return [...by.values()]
 }
 
 /** Réglages de prix (lecture publique de platform_settings). */

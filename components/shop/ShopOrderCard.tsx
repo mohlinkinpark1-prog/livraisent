@@ -4,10 +4,11 @@ import { Check, PackageCheck, Printer, X } from 'lucide-react'
 import Link from 'next/link'
 import { useState, useTransition } from 'react'
 import { acceptOrder, markOrderReady, rejectOrder } from '@/app/actions/shop-orders'
+import { UnconfirmedBadge } from '@/components/orders/ConfirmClient'
 import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge'
 import { formatDzd } from '@/lib/money'
 import { pointsCost } from '@/lib/points'
-import { canTransition } from '@/lib/orders/state-machine'
+import { canTransition, isTerminal } from '@/lib/orders/state-machine'
 import type { ShopOrder } from '@/lib/queries/shop-orders'
 import { errorBox, inputClass, primaryButton, secondaryButton } from './boutique-ui'
 import { useT } from '@/components/i18n/LocaleProvider'
@@ -51,6 +52,8 @@ export function ShopOrderCard({ order, freeTrial = false }: { order: ShopOrder; 
         </div>
         <OrderStatusBadge status={order.status} />
       </header>
+
+      {order.needs_confirmation && !isTerminal(order.status) && <UnconfirmedBadge />}
 
       <ul className="text-sm">
         {order.items.map((item, i) => (

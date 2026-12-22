@@ -1,4 +1,4 @@
--- Données de test des parcours (e2e) : 6 comptes, 3 boutiques, 12 produits, 6 commandes.
+-- Données de test des parcours (e2e) : 8 comptes, 3 boutiques, 12 produits, 7 commandes.
 insert into auth.users (id, email, raw_user_meta_data) values
  ('00000000-0000-4000-8000-00000000c001','client@test.dz','{"full_name":"Amine Belkacem","phone":"0550112233","role":"client"}'),
  ('00000000-0000-4000-8000-00000000b001','boutique@test.dz','{"full_name":"Yacine Haddad","phone":"0661223344","role":"boutique"}'),
@@ -6,6 +6,10 @@ insert into auth.users (id, email, raw_user_meta_data) values
  ('00000000-0000-4000-8000-00000000b003','boutique3@test.dz','{"full_name":"Sofiane Ait","phone":"0663445566","role":"boutique"}'),
  ('00000000-0000-4000-8000-00000000d001','livreur@test.dz','{"full_name":"Karim Mansouri","phone":"0770556677","role":"livreur"}'),
  ('00000000-0000-4000-8000-00000000a001','admin@test.dz','{"full_name":"Admin Wassalli","phone":"0550000000","role":"admin"}');
+
+insert into auth.users (id, email, is_anonymous, raw_user_meta_data) values
+ ('00000000-0000-4000-8000-00000000c002',null,true,'{"full_name":"Lina","phone":"0555667788"}'),
+ ('00000000-0000-4000-8000-00000000d002','livreur2@test.dz',false,'{"full_name":"Samir Ziani","phone":"0771889900","role":"livreur"}');
 
 set session_replication_role = replica;
 update profiles set role='boutique' where id::text like '%b00%';
@@ -55,6 +59,12 @@ insert into order_messages (order_id, sender_id, body, created_at) values
  ('22222222-0000-4000-8000-000000000001','00000000-0000-4000-8000-00000000c001','Merci, je descends',now()-interval '4 minutes');
 insert into ratings (order_id, rater_id, ratee_id, rater_role, stars, comment) values ('22222222-0000-4000-8000-000000000003','00000000-0000-4000-8000-00000000c001','00000000-0000-4000-8000-00000000d001','client',5,'Très rapide');
 insert into reports (reporter_id, order_id, category, message) values ('00000000-0000-4000-8000-00000000c001','22222222-0000-4000-8000-000000000003','autre','Le chargeur ne charge pas en rapide');
+-- invité, pas encore confirmé par WhatsApp : une course avec achats, prise par le 2e livreur
+update profiles set role='livreur' where id::text like '%d002';
+insert into driver_profiles (id, vehicle_type, is_active, is_online, current_lat, current_lng, last_seen_at, verification_status) values
+ ('00000000-0000-4000-8000-00000000d002','moto',true,true,36.473,2.83,now(),'approved');
+insert into orders (id, customer_id, driver_id, status, kind, subtotal_dzd, delivery_fee_dzd, total_dzd, shop_amount_dzd, driver_amount_dzd, platform_amount_dzd, pickup_address, pickup_lat, pickup_lng, delivery_address, delivery_lat, delivery_lng, item_description, purchase_budget_dzd, needs_confirmation, created_at, ready_at, assigned_at) values
+ ('22222222-0000-4000-8000-000000000007','00000000-0000-4000-8000-00000000c002','00000000-0000-4000-8000-00000000d002','assigned','errand',0,300,300,0,300,0,'Marché couvert, Blida',36.47,2.83,'Cité Ben Boulaid, Blida',36.471,2.826,'2 kg de tomates, 1 kg d''oignons',1500,true,now()-interval '5 minutes',now()-interval '5 minutes',now()-interval '3 minutes');
 -- types de boutiques (pastilles de l'accueil)
 update shops set category = 'epicerie' where name = 'Supérette El Baraka';
 update shops set category = 'boulangerie' where name = 'Boulangerie Ennour';

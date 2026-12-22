@@ -27,6 +27,8 @@ export type Course = {
   purchase_budget_dzd?: number | null
   purchase_amount_dzd?: number | null
   receipt_path?: string | null
+  /** Client pas encore confirmé par WhatsApp (0029, 0030). */
+  needs_confirmation?: boolean
   shop: { name: string; address: string; lat: number; lng: number; phone: string | null } | null
   /** Lieu de retrait : la boutique, ou l'adresse de départ d'une livraison libre. */
   pickup: Pickup | null
@@ -59,7 +61,7 @@ export type CourseOffer = Course & {
 }
 
 const COLUMNS =
-  'id, customer_id, status, kind, total_dzd, shop_amount_dzd, driver_amount_dzd, delivery_address, delivery_lat, delivery_lng, notes, ready_at, picked_up_at, cancel_reason, scheduled_for, item_description, recipient_phone, purchase_budget_dzd, purchase_amount_dzd, receipt_path, pickup_address, pickup_lat, pickup_lng, pickup_phone, shop:shops(name, address, lat, lng, phone)'
+  'id, customer_id, status, kind, total_dzd, shop_amount_dzd, driver_amount_dzd, delivery_address, delivery_lat, delivery_lng, notes, ready_at, picked_up_at, cancel_reason, scheduled_for, item_description, recipient_phone, purchase_budget_dzd, purchase_amount_dzd, receipt_path, needs_confirmation, pickup_address, pickup_lat, pickup_lng, pickup_phone, shop:shops(name, address, lat, lng, phone)'
 
 /** Ajoute les distances et trie : boutiques les plus proches d'abord, puis les plus anciennes. */
 export function rankOffers(courses: Course[], driver: Point | null): CourseOffer[] {

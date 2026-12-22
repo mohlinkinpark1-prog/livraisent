@@ -3,7 +3,9 @@
 --   2. budget plafonné à 2 000 DA au départ, + 1 000 DA par commande déjà livrée,
 --      jusqu'au maximum général (errand_purchase_max_dzd) ;
 --   3. une seule demande d'achats en cours par client, sinon il suffirait d'en
---      envoyer plusieurs pour dépasser le plafond.
+--      envoyer plusieurs pour dépasser le plafond ;
+--   4. numéro confirmé par WhatsApp, comme pour les invités (0029), sans SMS :
+--      tant qu'il ne l'est pas, le livreur ne peut rien acheter.
 
 insert into public.platform_settings (key, value) values
   ('errand_purchase_first_dzd', '2000'),
@@ -41,6 +43,9 @@ begin
   if v_limit = 0 then
     raise exception 'Créez un compte pour demander des achats';
   end if;
+  if not exists (select 1 from public.profiles where id = new.customer_id and phone is not null) then
+    raise exception 'Ajoutez votre numéro WhatsApp pour demander des achats';
+  end if;
   if new.purchase_budget_dzd > v_limit then
     raise exception 'Votre budget d''achat est limité à % DA pour le moment', v_limit;
   end if;
@@ -60,3 +65,17 @@ create trigger orders_guard_purchase
   before insert on public.orders
   for each row when (new.purchase_budget_dzd is not null)
   execute function private.guard_purchase();
+
+-- Confirmation WhatsApp (0029) : toutes les commandes d'un invité, et les achats
+-- d'un client avec compte. Une seule fois, tant que le numéro ne change pas.
+create or replace function private.set_needs_confirmation() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  new.needs_confirmation := (new.purchase_budget_dzd is not null or private.is_guest(new.customer_id)) and not exists (
+    select 1 from public.client_confirmations c
+    join public.profiles p on p.id = c.user_id and p.phone = c.phone
+    where c.user_id = new.customer_id
+  );
+  return new;
+end;
+$$;

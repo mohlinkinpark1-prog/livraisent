@@ -42,7 +42,7 @@ export const TEXTES = {
       texte: 'La livraison libre marche sans boutique, d’une adresse à une autre.',
       liste: [
         ['Transporter', 'Vous indiquez où prendre le colis et où le déposer.'],
-        ['Acheter pour vous', 'Avec un compte, le livreur fait vos courses et avance jusqu’à 2 000 DA, puis plus au fil de vos commandes. Vous le remboursez avec le ticket.'],
+        ['Acheter pour vous', 'Avec un compte et un numéro confirmé par WhatsApp, le livreur fait vos courses et avance jusqu’à 2 000 DA, puis plus au fil de vos commandes. Vous le remboursez avec le ticket.'],
         ['Programmer', 'Tout de suite, ou à l’heure qui vous arrange.'],
       ],
       bouton: 'Envoyer un colis',
@@ -122,6 +122,7 @@ export const TEXTES = {
         ['Et si aucun livreur n’accepte ?', 'La commande est annulée après 30 minutes de recherche et vous ne payez rien.'],
       ],
     },
+    contact: { texte: 'Une autre question ? Écrivez-nous sur WhatsApp.', bouton: 'Écrire sur WhatsApp' },
     fin: { titre: 'On vous livre quoi aujourd’hui ?', bouton: 'Ouvrir Wassalli' },
     pied: { texte: 'Livraison locale en Algérie, payée en espèces.', connexion: 'Connexion', haut: 'Haut de page' },
   },
@@ -163,7 +164,7 @@ export const TEXTES = {
       texte: 'التوصيل الحر يعمل بدون متجر، من عنوان إلى عنوان.',
       liste: [
         ['نقل طرد', 'تحدد مكان استلام الطرد ومكان تسليمه.'],
-        ['الشراء لك', 'إذا كان لديك حساب، يشتري الموصّل ما تحتاجه ويدفع مسبقًا حتى 2000 دج، ويرتفع الحد مع طلباتك. ثم تعوّضه حسب الوصل.'],
+        ['الشراء لك', 'إذا كان لديك حساب ورقم مؤكّد عبر واتساب، يشتري الموصّل ما تحتاجه ويدفع مسبقًا حتى 2000 دج، ويرتفع الحد مع طلباتك. ثم تعوّضه حسب الوصل.'],
         ['تحديد الموعد', 'الآن، أو في الوقت الذي يناسبك.'],
       ],
       bouton: 'أرسل طردًا',
@@ -243,6 +244,7 @@ export const TEXTES = {
         ['وإذا لم يقبل أي موصّل؟', 'يُلغى الطلب بعد 30 دقيقة من البحث ولا تدفع شيئًا.'],
       ],
     },
+    contact: { texte: 'عندك سؤال آخر؟ راسلنا على واتساب.', bouton: 'راسلنا على واتساب' },
     fin: { titre: 'ماذا نوصّل لك اليوم؟', bouton: 'افتح وصّلي' },
     pied: { texte: 'توصيل محلي في الجزائر، الدفع نقدًا.', connexion: 'تسجيل الدخول', haut: 'أعلى الصفحة' },
   },

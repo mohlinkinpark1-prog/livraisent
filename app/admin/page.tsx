@@ -3,10 +3,12 @@ import Link from 'next/link'
 import { AccountToggle, CancelOrderForm, DriverReviewActions, PricingForm, ResolveReportForm, UnlockCodeButton } from '@/components/admin/AdminActions'
 import { REPORT_LABELS, type ReportCategory } from '@/lib/reports/categories'
 import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge'
+import { ConfirmClientButton } from '@/components/orders/ConfirmClient'
 import { RefreshButton } from '@/components/shop/RefreshButton'
 import { requireRole } from '@/lib/auth/require-role'
-import { getAdminDrivers, getAdminOpenOrders, getAdminShops, getOpenReports, getPendingDriverReviews, getPricing } from '@/lib/queries/admin'
+import { getAdminDrivers, getAdminOpenOrders, getAdminShops, getOpenReports, getPendingDriverReviews, getPricing, unconfirmedClients } from '@/lib/queries/admin'
 import { DOCUMENT_LABELS } from '@/lib/driver/documents'
+import { orderRef } from '@/lib/whatsapp'
 import { formatDzd } from '@/lib/money'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { FR_DATE_LOCALE } from '@/lib/i18n/core'
@@ -49,6 +51,7 @@ async function AdminHome() {
     getPendingDriverReviews(supabase),
     getOpenReports(supabase),
   ])
+  const toConfirm = unconfirmedClients(orders)
   const onlineDrivers = drivers.filter((d) => d.is_online && d.is_active).length
   const openShops = shops.filter((s) => s.is_open && s.is_active).length
 
@@ -73,6 +76,36 @@ async function AdminHome() {
           <dd className="text-3xl font-bold tabular-nums">{onlineDrivers}</dd>
         </div>
       </dl>
+
+      {toConfirm.length > 0 && (
+        <Section title="Clients à confirmer" count={toConfirm.length}>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            Confirmez seulement si le message WhatsApp reçu vient du même numéro que celui affiché ici.
+          </p>
+          <ul className="flex flex-col gap-3">
+            {toConfirm.map((list) => (
+              <li key={list[0].customer_id} className="card flex flex-col gap-2 p-4 text-sm">
+                <p>
+                  <bdi className="font-medium">{list[0].customer?.full_name || 'Invité'}</bdi> ·{' '}
+                  <bdi dir="ltr" className="text-lg font-semibold tabular-nums">{list[0].customer?.phone ?? 'sans téléphone'}</bdi>
+                </p>
+                <ul className="text-zinc-600 dark:text-zinc-400">
+                  {list.map((o) => (
+                    <li key={o.id}>
+                      Commande n° {orderRef(o.id)} · {formatDzd(o.total_dzd)} · {when(o.created_at)}
+                    </li>
+                  ))}
+                </ul>
+                <ConfirmClientButton
+                  orderId={list[0].id}
+                  label="Message reçu de ce numéro, confirmer"
+                  question={`Le message WhatsApp vient bien du ${list[0].customer?.phone ?? 'numéro affiché'} ?`}
+                />
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
 
       {reports.length > 0 && (
         <Section title="Signalements à traiter" count={reports.length}>

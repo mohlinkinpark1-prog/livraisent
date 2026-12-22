@@ -8,6 +8,9 @@ export const USERS = {
   boulangerie: '00000000-0000-4000-8000-00000000b002',
   /** Phone Store : essai terminé, aucun point. */
   telephonie: '00000000-0000-4000-8000-00000000b003',
+  /** Lina, sans compte, pas encore confirmée par WhatsApp. */
+  invite: '00000000-0000-4000-8000-00000000c002',
+  livreur2: '00000000-0000-4000-8000-00000000d002',
   livreur: '00000000-0000-4000-8000-00000000d001',
   admin: '00000000-0000-4000-8000-00000000a001',
 } as const
@@ -21,6 +24,8 @@ export const ORDERS = {
   cancellable: '22222222-0000-4000-8000-000000000005',
   /** Prête, sans livreur. */
   ready: '22222222-0000-4000-8000-000000000006',
+  /** Course avec achats de l'invité, prise par livreur2. */
+  unconfirmed: '22222222-0000-4000-8000-000000000007',
 } as const
 
 export const SHOP = '11111111-0000-4000-8000-000000000001'

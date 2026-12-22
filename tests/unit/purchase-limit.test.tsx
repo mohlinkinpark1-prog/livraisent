@@ -31,11 +31,22 @@ describe('plafond des achats', () => {
     expect(screen.getByText(/Ce plafond augmente/)).toBeInTheDocument()
   })
 
+  it('demande le numéro WhatsApp seulement s’il manque au compte', () => {
+    const { unmount } = render(<ErrandForm feeRange={range} purchaseLimitDzd={2000} myPhone="0555123456" />)
+    choosePurchase()
+    expect(screen.queryByLabelText('Votre numéro WhatsApp')).toBeNull()
+    unmount()
+    render(<ErrandForm feeRange={range} purchaseLimitDzd={2000} />)
+    choosePurchase()
+    expect(screen.getByLabelText('Votre numéro WhatsApp')).toBeInTheDocument()
+  })
+
   it('erreurs de la base traduites en arabe', () => {
     for (const fr of [
       "Votre budget d'achat est limité à 2000 DA pour le moment",
       "Vous avez déjà une demande d'achats en cours",
       'Créez un compte pour demander des achats',
+      'Ajoutez votre numéro WhatsApp pour demander des achats',
     ]) expect(translate('ar', fr)).not.toBe(fr)
   })
 })

@@ -30,6 +30,7 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd }: {
   const [notes, setNotes] = useState('')
   const [feeInput, setFeeInput] = useState(String(feeRange.suggestedDzd))
   const [withPurchase, setWithPurchase] = useState(false)
+  const [whatsappPhone, setWhatsappPhone] = useState('')
   const [budgetInput, setBudgetInput] = useState('')
   const [scheduled, setScheduled] = useState(false)
   const [whenInput, setWhenInput] = useState('')
@@ -52,6 +53,7 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd }: {
     if (!PHONE_RE.test(pickupPhone.trim())) return setError(t('Téléphone au départ obligatoire (ex. 0555123456)'))
     if (!PHONE_RE.test(recipientPhone.trim())) return setError(t('Téléphone du destinataire obligatoire (ex. 0555123456)'))
     if (!description.trim()) return setError(t('Décrivez ce qu’il faut livrer'))
+    if (withPurchase && !myPhone && !PHONE_RE.test(whatsappPhone.trim())) return setError(t('Votre numéro WhatsApp est obligatoire (ex. 0555123456)'))
     if (!budgetValid) return setError(t('Budget d’achat entre 1 et {max}', { max: formatDzd(purchaseMax) }))
     if (!feeValid) return setError(t('Prix de livraison entre {min} et {max}', { min: formatDzd(feeRange.minDzd), max: formatDzd(feeRange.maxDzd) }))
     const when = scheduled ? new Date(whenInput) : null
@@ -68,6 +70,7 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd }: {
         recipientPhone: recipientPhone.trim(),
         notes: notes.trim() || undefined,
         purchaseBudgetDzd: withPurchase ? budget : undefined,
+        whatsappPhone: withPurchase && !myPhone ? whatsappPhone.trim() : undefined,
         scheduledFor: when ? when.toISOString() : undefined,
       })
       if ('error' in result) setError(result.error)
@@ -155,6 +158,15 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd }: {
             <p className="text-sm text-zinc-500">
               {t('Le livreur avance l’argent, jusqu’à {max}. Vous lui payez le ticket et la livraison à l’arrivée.', { max: formatDzd(purchaseMax) })}
               {purchaseMax < generalMax && ` ${t('Ce plafond augmente à chaque commande livrée.')}`}
+            </p>
+            {!myPhone && (
+              <label className="flex flex-col gap-1 text-sm">
+                {t('Votre numéro WhatsApp')}
+                <input type="tel" inputMode="tel" autoComplete="tel" required value={whatsappPhone} onChange={(e) => setWhatsappPhone(e.target.value)} placeholder="0555123456" className={fieldClass} />
+              </label>
+            )}
+            <p className="text-sm text-zinc-500">
+              {t('La première fois, vous confirmez votre numéro par WhatsApp après l’envoi. Le livreur n’achète rien avant.')}
             </p>
           </>
         )}

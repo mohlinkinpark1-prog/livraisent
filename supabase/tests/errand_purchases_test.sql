@@ -15,6 +15,8 @@ $$;
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-000000000d01', 'client-achat@test.dz'),
   ('00000000-0000-0000-0000-000000000d02', 'livreur-achat@test.dz');
+update profiles set phone = '0555000021' where id = '00000000-0000-0000-0000-000000000d01';
+insert into client_confirmations (user_id, phone) values ('00000000-0000-0000-0000-000000000d01', '0555000021');
 update profiles set role = 'livreur', full_name = 'Nadir K' where id = '00000000-0000-0000-0000-000000000d02';
 insert into driver_profiles (id, vehicle_type, is_online, verification_status) values
   ('00000000-0000-0000-0000-000000000d02', 'moto', true, 'approved');

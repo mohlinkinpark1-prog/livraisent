@@ -238,3 +238,39 @@ test.describe('points à recharger', () => {
     await expect(page.getByText('Enregistré', { exact: true })).toBeVisible()
   })
 })
+
+test.describe('client sans compte', () => {
+  test('confirme par WhatsApp avant que le livreur achète', async ({ browser }) => {
+    const open = async (role: 'invite' | 'livreur2' | 'admin') => {
+      const context = await browser.newContext()
+      await loginAs(context, role)
+      const page = await context.newPage()
+      page.on('dialog', (d) => d.accept())
+      return page
+    }
+    const guest = await open('invite')
+    await guest.goto(`/orders/${ORDERS.unconfirmed}`)
+    const link = guest.getByRole('link', { name: 'Confirmer sur WhatsApp' })
+    await expect(link).toHaveAttribute('href', /^https:\/\/wa\.me\/213\d{9}\?text=.*22222222.*0555667788/)
+
+    const driver = await open('livreur2')
+    await driver.goto(`/livreur/course/${ORDERS.unconfirmed}`)
+    await expect(driver.getByRole('heading', { name: 'Client pas encore confirmé' })).toBeVisible()
+    await expect(driver.getByRole('link', { name: 'Écrire au client sur WhatsApp' })).toHaveAttribute('href', /wa\.me\/213555667788/)
+    await expect(driver.getByLabel(/Montant/)).toHaveCount(0)
+
+    const admin = await open('admin')
+    await admin.goto('/admin')
+    await expect(admin.locator('main:visible')).toContainText('0555667788')
+    await admin.getByRole('button', { name: 'Message reçu de ce numéro, confirmer' }).click()
+    await expect(admin.getByRole('heading', { name: /Clients à confirmer/ })).toHaveCount(0)
+
+    await driver.reload()
+    await expect(driver.getByLabel(/Montant/)).toBeVisible()
+    await expect(driver.getByRole('heading', { name: 'Client pas encore confirmé' })).toHaveCount(0)
+    await guest.reload()
+    await expect(guest.getByRole('heading', { name: 'Livraison libre' })).toBeVisible()
+    await expect(link).toHaveCount(0)
+    await Promise.all([guest, driver, admin].map((p) => p.context().close()))
+  })
+})
