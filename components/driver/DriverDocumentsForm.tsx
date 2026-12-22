@@ -78,7 +78,7 @@ export function DriverDocumentsForm({ driverId, vehicle, uploaded, plateNumber, 
       <div>
         <h2 className="font-medium">{t('Vérification de votre compte')}</h2>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          {t('Avant votre première course, l’équipe Wassalli vérifie vos documents. Ils restent privés : seuls vous et l’équipe les voyez.')}
+          {t('Nous vérifions vos documents avant votre première course. Personne d’autre ne les voit.')}
         </p>
       </div>
       {rejectionNote && (

@@ -1,4 +1,4 @@
--- Données de test des parcours (e2e) : 6 comptes, 3 boutiques, 12 produits, 4 commandes.
+-- Données de test des parcours (e2e) : 6 comptes, 3 boutiques, 12 produits, 6 commandes.
 insert into auth.users (id, email, raw_user_meta_data) values
  ('00000000-0000-4000-8000-00000000c001','client@test.dz','{"full_name":"Amine Belkacem","phone":"0550112233","role":"client"}'),
  ('00000000-0000-4000-8000-00000000b001','boutique@test.dz','{"full_name":"Yacine Haddad","phone":"0661223344","role":"boutique"}'),
@@ -34,7 +34,9 @@ insert into orders (id, customer_id, shop_id, driver_id, status, subtotal_dzd, d
  ('22222222-0000-4000-8000-000000000001','00000000-0000-4000-8000-00000000c001','11111111-0000-4000-8000-000000000001','00000000-0000-4000-8000-00000000d001','picked_up',1370,200,1570,1370,180,20,'Résidence Les Oliviers, bât. B, Blida',36.469,2.828,'Sonner 2 fois',now()-interval '25 minutes',now()-interval '22 minutes',now()-interval '15 minutes',now()-interval '14 minutes',now()-interval '6 minutes',null,'shop'),
  ('22222222-0000-4000-8000-000000000002','00000000-0000-4000-8000-00000000c001','11111111-0000-4000-8000-000000000002',null,'pending',355,150,505,355,135,15,'Cité Ben Boulaid, Blida',36.471,2.826,null,now()-interval '2 minutes',null,null,null,null,null,'shop'),
  ('22222222-0000-4000-8000-000000000003','00000000-0000-4000-8000-00000000c001','11111111-0000-4000-8000-000000000003','00000000-0000-4000-8000-00000000d001','delivered',2400,200,2600,2400,180,20,'Résidence Les Oliviers, bât. B, Blida',36.469,2.828,null,now()-interval '1 day',now()-interval '1 day',now()-interval '1 day',now()-interval '1 day',now()-interval '1 day',now()-interval '23 hours','shop'),
- ('22222222-0000-4000-8000-000000000004','00000000-0000-4000-8000-00000000c001','11111111-0000-4000-8000-000000000001',null,'accepted',520,150,670,520,135,15,'Rue des Martyrs, Blida',36.473,2.829,null,now()-interval '8 minutes',now()-interval '6 minutes',null,null,null,null,'shop');
+ ('22222222-0000-4000-8000-000000000004','00000000-0000-4000-8000-00000000c001','11111111-0000-4000-8000-000000000001',null,'accepted',520,150,670,520,135,15,'Rue des Martyrs, Blida',36.473,2.829,null,now()-interval '8 minutes',now()-interval '6 minutes',null,null,null,null,'shop'),
+ ('22222222-0000-4000-8000-000000000005','00000000-0000-4000-8000-00000000c001','11111111-0000-4000-8000-000000000003',null,'pending',600,150,750,600,135,15,'Rue des Martyrs, Blida',36.473,2.829,null,now()-interval '1 minute',null,null,null,null,null,'shop'),
+ ('22222222-0000-4000-8000-000000000006','00000000-0000-4000-8000-00000000c001','11111111-0000-4000-8000-000000000003',null,'ready',600,150,750,600,135,15,'Rue des Martyrs, Blida',36.473,2.829,null,now()-interval '9 minutes',now()-interval '8 minutes',now()-interval '1 minute',null,null,null,'shop');
 insert into order_items (order_id, product_id, product_name, unit_price_dzd, quantity)
  select '22222222-0000-4000-8000-000000000001', id, name, coalesce(promo_price_dzd, price_dzd), 1 from products where name in ('Huile Elio 5 L','Lait Candia 1 L','Café Bonal 250 g');
 insert into order_items (order_id, product_id, product_name, unit_price_dzd, quantity)
@@ -45,6 +47,8 @@ insert into order_items (order_id, product_id, product_name, unit_price_dzd, qua
  select '22222222-0000-4000-8000-000000000003', id, name, price_dzd, 1 from products where name in ('Câble USB-C 1 m','Chargeur rapide 20 W');
 insert into order_items (order_id, product_id, product_name, unit_price_dzd, quantity)
  select '22222222-0000-4000-8000-000000000004', id, name, price_dzd, 4 from products where name in ('Semoule Mama 1 kg');
+insert into order_items (order_id, product_id, product_name, unit_price_dzd, quantity)
+ select o, id, name, price_dzd, 1 from products, unnest(array['22222222-0000-4000-8000-000000000005','22222222-0000-4000-8000-000000000006']::uuid[]) o where name = 'Câble USB-C 1 m';
 insert into order_tracking (order_id, driver_id, lat, lng, accuracy_m) values ('22222222-0000-4000-8000-000000000001','00000000-0000-4000-8000-00000000d001',36.4705,2.8295,12);
 insert into order_messages (order_id, sender_id, body, created_at) values
  ('22222222-0000-4000-8000-000000000001','00000000-0000-4000-8000-00000000d001','Je suis en route, j''arrive dans 5 minutes',now()-interval '5 minutes'),

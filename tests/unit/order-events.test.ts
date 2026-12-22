@@ -33,6 +33,14 @@ describe('qui est prévenu à chaque étape', () => {
     expect(m.payload.body).toBe('Motif : Rupture de lait')
   })
 
+  it('course rendue, impossible ou annulée par le client → les bonnes personnes', () => {
+    expect(messagesFor('released', order).map((m) => m.to)).toEqual([['client'], ['owner']])
+    const failed = messagesFor('failed', { ...order, cancel_reason: 'Client absent' })
+    expect(failed.map((m) => m.to)).toEqual([['client'], ['owner']])
+    expect(failed[0].payload.body).toBe('Motif : Client absent')
+    expect(messagesFor('client_cancelled', order).map((m) => m.to)).toEqual([['owner']])
+  })
+
   it('prête → les livreurs en ligne proches', () => {
     const [m] = messagesFor('ready', order, ['d1', 'd2'])
     expect(m.to).toEqual(['d1', 'd2'])

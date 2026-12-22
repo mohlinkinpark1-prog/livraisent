@@ -1,5 +1,6 @@
 import { act, render, renderHook, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { OrderStatus } from '@/lib/types'
 
 type Handler = (payload: { new: Record<string, unknown> }) => void
 const handlers: Array<{ table: string; filter: string; cb: Handler }> = []
@@ -9,10 +10,17 @@ const channel = {
     handlers.push({ table: opts.table, filter: opts.filter, cb })
     return channel
   }),
-  subscribe: vi.fn(() => channel),
+  subscribe: vi.fn((cb?: (status: string) => void) => {
+    onStatus = cb
+    return channel
+  }),
 }
+let onStatus: ((status: string) => void) | undefined
+/** Ligne renvoyée par la base quand l'écran relit la commande. */
+const maybeSingle = vi.fn()
+const query = { select: () => query, eq: () => query, maybeSingle }
 vi.mock('@/lib/supabase/client', () => ({
-  createBrowserClient: () => ({ channel: vi.fn(() => channel), removeChannel }),
+  createBrowserClient: () => ({ channel: vi.fn(() => channel), removeChannel, from: () => query }),
 }))
 // abonnement immédiat dans les tests (le vrai attend la session)
 vi.mock('@/lib/supabase/realtime', () => ({ authRealtime: () => ({ then: (cb: () => void) => cb() }) }))
@@ -32,6 +40,7 @@ describe('useOrderLive', () => {
   beforeEach(() => {
     handlers.length = 0
     removeChannel.mockClear()
+    maybeSingle.mockReset().mockResolvedValue({ data: null })
   })
 
   it('s’abonne à la commande et à la position du livreur', () => {
@@ -52,6 +61,39 @@ describe('useOrderLive', () => {
     const { result } = renderHook(() => useOrderLive('o1', initial))
     emit('order_tracking', { order_id: 'o1', lat: 36.7, lng: 3.1, updated_at: '2026-12-20T12:00:00Z' })
     expect(result.current.driverPosition).toEqual({ lat: 36.7, lng: 3.1, updatedAt: '2026-12-20T12:00:00Z', accuracyM: null })
+  })
+
+  // Statuts bloqués : le direct peut rater un changement (téléphone en veille,
+  // réseau coupé). L'écran doit alors suivre la page rechargée et la base.
+  it('suit la page serveur rechargée', () => {
+    const { result, rerender } = renderHook(({ o }) => useOrderLive('o1', o), { initialProps: { o: { ...initial, status: 'pending' as OrderStatus } } })
+    rerender({ o: { ...initial, status: 'ready' } })
+    expect(result.current.order.status).toBe('ready')
+  })
+
+  it('une page rechargée identique n’efface pas un changement reçu en direct', () => {
+    const { result, rerender } = renderHook(({ o }) => useOrderLive('o1', o), { initialProps: { o: { ...initial } } })
+    emit('orders', { id: 'o1', status: 'accepted' })
+    rerender({ o: { ...initial } })
+    expect(result.current.order.status).toBe('accepted')
+  })
+
+  it.each([
+    ['à la connexion du direct', () => onStatus?.('SUBSCRIBED')],
+    ['au retour du réseau', () => window.dispatchEvent(new Event('online'))],
+    ['au retour sur l’app', () => document.dispatchEvent(new Event('visibilitychange'))],
+  ])('relit la commande %s', async (_name, trigger) => {
+    const { result } = renderHook(() => useOrderLive('o1', initial))
+    maybeSingle.mockResolvedValue({ data: { id: 'o1', status: 'picked_up', driver_id: 'd1', cancel_reason: null } })
+    await act(async () => trigger())
+    expect(result.current.order.status).toBe('picked_up')
+  })
+
+  it('oublie la position quand le livreur change', () => {
+    const { result } = renderHook(() => useOrderLive('o1', { ...initial, driver_id: 'd1' as string | null }))
+    emit('order_tracking', { order_id: 'o1', lat: 36.7, lng: 3.1, updated_at: '2026-12-20T12:00:00Z' })
+    emit('orders', { id: 'o1', status: 'ready', driver_id: null })
+    expect(result.current.driverPosition).toBeNull()
   })
 
   it('se désabonne au démontage', () => {

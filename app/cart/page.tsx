@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Suspense } from 'react'
+import { BackLink } from '@/components/layout/BackLink'
 import { CartLineRow } from '@/components/cart/CartLineRow'
 import { useCart } from '@/hooks/useCart'
 import { cartGroups, cartTotal, saveCart, setQuantity } from '@/lib/cart'
@@ -38,9 +39,7 @@ export default function CartPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
-      <Link href="/" className="text-sm text-link underline">
-        {t('← Toutes les boutiques')}
-      </Link>
+      <BackLink href="/" label={t('Toutes les boutiques')} />
       <h1 className="text-3xl font-bold">{t('Panier')}</h1>
       <Suspense fallback={null}>
         <MissingNotice />
@@ -62,7 +61,7 @@ export default function CartPage() {
         </section>
       ))}
       {cartGroups(cart).length > 1 && (
-        <p className="text-sm text-zinc-500">{t('Une commande et une livraison par boutique, envoyées en une fois.')}</p>
+        <p className="text-sm text-zinc-500">{t('Une livraison par boutique.')}</p>
       )}
 
       <div className="flex items-center justify-between border-t border-zinc-200 pt-4 text-lg dark:border-zinc-800">
@@ -70,7 +69,7 @@ export default function CartPage() {
         <span className="font-semibold tabular-nums">{formatDzd(cartTotal(cart))}</span>
       </div>
       <p className="text-sm text-zinc-500">
-        {t('Frais de livraison ajoutés à l’étape suivante. Paiement en espèces au livreur.')}
+        {t('La livraison s’ajoute à l’étape suivante. Paiement en espèces.')}
       </p>
 
       <div className="flex flex-col gap-2 sm:flex-row-reverse">

@@ -79,14 +79,3 @@ export async function createErrand(input: CreateErrandInput): Promise<{ orderId:
   if (!d.scheduledFor) notifyLater('ready', orderId)
   return { orderId }
 }
-
-/** Le client annule sa livraison libre avant qu'un livreur ne la prenne. */
-export async function cancelErrand(orderId: string): Promise<{ error?: string }> {
-  if (!z.uuid().safeParse(orderId).success) return { error: 'Livraison introuvable' }
-  const supabase = await createServerSupabase()
-  const { data: auth } = await supabase.auth.getClaims()
-  if (!auth?.claims?.sub) return { error: 'Connectez-vous' }
-  const { error } = await supabase.rpc('customer_cancel_errand', { p_order_id: orderId })
-  if (error) return { error: error.code === BUSINESS_ERROR ? error.message : 'Annulation impossible pour le moment, réessayez' }
-  return {}
-}

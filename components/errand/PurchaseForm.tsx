@@ -56,7 +56,7 @@ export function PurchaseForm({ orderId, budgetDzd, list }: { orderId: string; bu
       <h2 id="achats" className="font-semibold">{t('Achats à faire · budget {budget}', { budget: formatDzd(budgetDzd) })}</h2>
       {list && <p className="text-sm">{list}</p>}
       <p className="text-sm text-zinc-500">
-        {t('Payez les achats, photographiez le ticket et saisissez le montant. Le client vous rembourse à la livraison.')}
+        {t('Prenez le ticket en photo et notez le montant. Le client vous rembourse à la livraison.')}
       </p>
       <label className="btn-ghost w-full">
         {photoDone ? <Check aria-hidden className="h-5 w-5" /> : <Camera aria-hidden className="h-5 w-5" />}

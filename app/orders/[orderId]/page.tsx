@@ -1,9 +1,11 @@
+import { Send } from 'lucide-react'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { Suspense } from 'react'
+import { BackLink } from '@/components/layout/BackLink'
 import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge'
 import { EnableNotifications } from '@/components/notifications/EnableNotifications'
-import { CancelErrandButton } from '@/components/errand/CancelErrandButton'
+import { CancelOrderButton } from '@/components/orders/CancelOrderButton'
 import { OrderChat } from '@/components/chat/OrderChat'
 import { CounterOffers } from '@/components/orders/CounterOffers'
 import { ReorderButton } from '@/components/orders/ReorderButton'
@@ -13,6 +15,7 @@ import { RateOrderForm } from '@/components/ratings/RateOrderForm'
 import { ReportForm } from '@/components/reports/ReportForm'
 import { RECEIPTS_BUCKET } from '@/lib/errand/purchase'
 import { formatSchedule, isUpcoming } from '@/lib/errand/schedule'
+import { isTerminal } from '@/lib/orders/state-machine'
 import { formatDzd } from '@/lib/money'
 import { getPendingCounterOffers } from '@/lib/queries/counter-offers'
 import { dateLocale } from '@/lib/i18n/core'
@@ -41,6 +44,7 @@ async function OrderContent({ params }: Props) {
   const counterOffers = negotiable ? await getPendingCounterOffers(supabase, order.id) : []
   const errand = order.kind === 'errand'
   const delivered = order.status === 'delivered'
+  const finished = isTerminal(order.status)
   const isCustomer = order.customer_id === userId
   const [cards, myRating] = await Promise.all([
     getUserCards(supabase, [order.driver_id, ...counterOffers.map((o) => o.driver_id)]),
@@ -89,12 +93,12 @@ async function OrderContent({ params }: Props) {
           <h2 className="font-medium">{t('Course programmée pour {when}', { when: formatSchedule(order.scheduled_for, dateLocale(locale)) })}</h2>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             {isUpcoming(order, new Date())
-              ? t('Les livreurs la verront 30 minutes avant. Vous serez prévenu dès que l’un d’eux la prend.')
+              ? t('Les livreurs la verront 30 minutes avant.')
               : t('Elle est maintenant proposée aux livreurs.')}
           </p>
         </section>
       )}
-      {!['delivered', 'cancelled', 'failed'].includes(order.status) && (
+      {!finished && (
         <EnableNotifications
           reason={errand ? t('Soyez prévenu quand un livreur prend la course et quand le colis est livré.') : t('Soyez prévenu quand la boutique accepte et quand le livreur arrive.')}
         />
@@ -115,7 +119,7 @@ async function OrderContent({ params }: Props) {
         initialPosition={tracking}
         kind={order.kind}
       />
-      {errand && negotiable && order.status === 'ready' && <CancelErrandButton orderId={order.id} />}
+      {isCustomer && negotiable && order.status === (errand ? 'ready' : 'pending') && <CancelOrderButton orderId={order.id} kind={order.kind} />}
       {showDriver && (
         <section aria-labelledby="livreur" className="card flex flex-col gap-2 p-4">
           <h2 id="livreur" className="text-sm font-medium text-zinc-500">
@@ -125,7 +129,13 @@ async function OrderContent({ params }: Props) {
         </section>
       )}
       {chat && <OrderChat orderId={order.id} userId={userId} role="customer" initialMessages={chat} />}
-      {isCustomer && !errand && ['delivered', 'cancelled', 'failed'].includes(order.status) && <ReorderButton orderId={order.id} />}
+      {isCustomer && !errand && finished && <ReorderButton orderId={order.id} />}
+      {isCustomer && errand && finished && (
+        <Link href="/envoyer" className="btn-primary">
+          <Send aria-hidden className="h-5 w-5" />
+          {t('Envoyer un autre colis')}
+        </Link>
+      )}
       {isCustomer && <ReportForm orderId={order.id} />}
       {delivered && isCustomer && order.driver_id && <RateOrderForm orderId={order.id} who={t('le livreur')} existing={myRating} />}
 
@@ -199,9 +209,7 @@ export default async function OrderPage({ params }: Props) {
   const t = await getT()
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
-      <Link href="/" className="text-sm text-link underline">
-        {t('← Retour aux boutiques')}
-      </Link>
+      <BackLink href="/" label={t('Retour aux boutiques')} />
       <Suspense fallback={<p className="text-zinc-500">{t('Chargement de la commande…')}</p>}>
         <OrderContent params={params} />
       </Suspense>

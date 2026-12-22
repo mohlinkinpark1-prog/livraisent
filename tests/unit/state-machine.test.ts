@@ -23,6 +23,8 @@ describe('machine à états des commandes', () => {
     expect(canTransition('assigned', 'picked_up', 'livreur')).toBe(true)
     expect(canTransition('picked_up', 'delivered', 'livreur')).toBe(true)
     expect(canTransition('assigned', 'delivered', 'livreur')).toBe(false)
+    expect(canTransition('assigned', 'ready', 'livreur')).toBe(true) // course rendue
+    expect(canTransition('picked_up', 'ready', 'livreur')).toBe(false)
   })
 
   it('le client ne peut annuler qu’avant l’acceptation', () => {

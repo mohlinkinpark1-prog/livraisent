@@ -1,9 +1,11 @@
 "use client";
 
+import { Navigation, PackageCheck, Phone } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { confirmDelivery, markPickedUp } from "@/app/actions/driver";
+import { StopCourse } from "@/components/driver/StopCourse";
 import { PurchaseForm } from "@/components/errand/PurchaseForm";
 import { MapView } from "@/components/map/MapView";
 import { PersonCard } from "@/components/profile/PersonCard";
@@ -178,7 +180,7 @@ export function DriverCourse({
           )}
           <Link
             href="/livreur/offers"
-            className={`${primaryButton} min-h-12 text-center leading-8`}
+            className="btn-primary"
           >
             {t("Voir d’autres courses")}
           </Link>
@@ -199,6 +201,28 @@ export function DriverCourse({
           />
         )}
       </>
+    );
+  }
+
+  // Annulée par le support ou livraison impossible : plus rien à livrer
+  if (!active) {
+    return (
+      <section className="flex flex-col gap-3 card p-4">
+        <h1 className="text-3xl font-bold">
+          {course.status === "failed" ? t("Livraison impossible") : t("Course annulée")}
+        </h1>
+        {course.cancel_reason && (
+          <p>
+            {t("Motif :")} {t(course.cancel_reason)}
+          </p>
+        )}
+        {course.picked_up_at && !errand && (
+          <p>{t("Rapportez la commande à {shop}.", { shop: course.shop?.name ?? t("la boutique") })}</p>
+        )}
+        <Link href="/livreur/offers" className="btn-primary">
+          {t("Voir d’autres courses")}
+        </Link>
+      </section>
     );
   }
 
@@ -224,7 +248,7 @@ export function DriverCourse({
 
       {active && !screenOn && !native && (
         <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
-          {t("Gardez l’écran allumé et cette page ouverte : sinon votre position n’est plus envoyée.")}
+          {t("Gardez cette page ouverte pour que le client voie votre position.")}
         </p>
       )}
       {position && isApproximate(position.accuracy) && (
@@ -232,7 +256,7 @@ export function DriverCourse({
           role="note"
           className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200"
         >
-          {t("Position approximative ({accuracy}) : cet appareil n’a pas de GPS et se situe par sa connexion internet. Faites la course avec votre téléphone, GPS activé, pour que le client vous voie au bon endroit.", { accuracy: formatAccuracy(position.accuracy!) })}
+          {t("Position approximative ({accuracy}). Activez le GPS de votre téléphone.", { accuracy: formatAccuracy(position.accuracy!) })}
         </p>
       )}
       {gpsError && (
@@ -265,8 +289,9 @@ export function DriverCourse({
             {course.pickup?.phone && (
               <a
                 href={`tel:${course.pickup.phone}`}
-                className="text-link underline"
+                className="btn-ghost mt-2"
               >
+                <Phone aria-hidden className="h-5 w-5" />
                 {errand ? t("Appeler au départ") : t("Appeler la boutique")} (
                 {course.pickup.phone})
               </a>
@@ -283,16 +308,18 @@ export function DriverCourse({
             {course.recipient_phone && (
               <a
                 href={`tel:${course.recipient_phone}`}
-                className="text-link underline"
+                className="btn-ghost mt-2"
               >
+                <Phone aria-hidden className="h-5 w-5" />
                 {t("Appeler le destinataire")} ({course.recipient_phone})
               </a>
             )}
             {!course.recipient_phone && course.customer_phone && (
               <a
                 href={`tel:${course.customer_phone}`}
-                className="text-link underline"
+                className="btn-ghost mt-2"
               >
+                <Phone aria-hidden className="h-5 w-5" />
                 {t("Appeler le client")} ({course.customer_phone})
               </a>
             )}
@@ -302,9 +329,10 @@ export function DriverCourse({
           href={mapsLink(target)}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-1 text-link underline"
+          className="btn-ghost mt-2"
         >
-          {t("Ouvrir le trajet dans Google Maps")}
+          <Navigation aria-hidden className="h-5 w-5" />
+          {t("Ouvrir dans Google Maps")}
         </a>
       </section>
 
@@ -358,6 +386,10 @@ export function DriverCourse({
           onDone={() => router.refresh()}
         />
       )}
+      <StopCourse
+        orderId={course.id}
+        canRelease={course.status === "assigned" && course.purchase_amount_dzd == null}
+      />
     </>
   );
 }
@@ -392,6 +424,7 @@ function PickupButton({
         }
         className={`${primaryButton} min-h-14 text-lg`}
       >
+        <PackageCheck aria-hidden className="h-6 w-6" />
         {pending ? t("Enregistrement…") : t("J’ai récupéré la commande")}
       </button>
     </div>
@@ -475,7 +508,7 @@ function DeliveryForm({
         {pending ? t("Vérification…") : t("Confirmer la livraison")}
       </button>
       <p className="text-xs text-zinc-500">
-        {t("Après 5 mauvais codes, la livraison est bloquée et le support doit intervenir.")}
+        {t("5 essais maximum.")}
       </p>
     </form>
   );

@@ -1,5 +1,6 @@
 'use client'
 
+import { Check, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState, useTransition } from 'react'
 import type { RealtimeChannel } from '@supabase/supabase-js'
@@ -37,9 +38,18 @@ export function CounterOffers({ orderId, subtotalDzd, proposedFeeDzd, initialOff
   const t = useT()
   const router = useRouter()
   const [offers, setOffers] = useState(initialOffers)
-  const [cards, setCards] = useState(initialCards)
+  const [loadedCards, setLoadedCards] = useState<Record<string, UserCard>>({})
+  const cards = { ...initialCards, ...loadedCards }
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
+
+  // Page rechargée avec d'autres offres (arrivées pendant une coupure du direct)
+  const serverKey = initialOffers.map((o) => `${o.id}:${o.fee_dzd}`).join(',')
+  const [seenKey, setSeenKey] = useState(serverKey)
+  if (serverKey !== seenKey) {
+    setSeenKey(serverKey)
+    setOffers(initialOffers)
+  }
 
   useEffect(() => {
     const supabase = createBrowserClient()
@@ -72,7 +82,7 @@ export function CounterOffers({ orderId, subtotalDzd, proposedFeeDzd, initialOff
     if (!missingKey) return
     let cancelled = false
     void loadUserCards(missingKey.split(',')).then((loaded) => {
-      if (!cancelled) setCards((c) => ({ ...c, ...loaded }))
+      if (!cancelled) setLoadedCards((c) => ({ ...c, ...loaded }))
     })
     return () => {
       cancelled = true
@@ -82,7 +92,7 @@ export function CounterOffers({ orderId, subtotalDzd, proposedFeeDzd, initialOff
   if (offers.length === 0) {
     return (
       <p className="text-sm text-zinc-500">
-        {t('Vous proposez {fee} pour la livraison. Si un livreur propose un autre prix, il s’affichera ici.', { fee: formatDzd(proposedFeeDzd) })}
+        {t('Vous proposez {fee} pour la livraison.', { fee: formatDzd(proposedFeeDzd) })}
       </p>
     )
   }
@@ -119,9 +129,11 @@ export function CounterOffers({ orderId, subtotalDzd, proposedFeeDzd, initialOff
             </span>
             <span className="flex gap-2">
               <button type="button" disabled={pending} onClick={() => act(acceptCounterOffer, o.id)} className="btn-primary min-h-11">
+                <Check aria-hidden className="h-4 w-4" />
                 {t('Accepter')}
               </button>
               <button type="button" disabled={pending} onClick={() => act(declineCounterOffer, o.id)} className="btn-ghost min-h-11">
+                <X aria-hidden className="h-4 w-4" />
                 {t('Refuser')}
               </button>
             </span>

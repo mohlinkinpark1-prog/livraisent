@@ -19,6 +19,7 @@ const TRANSITIONS: Record<TransitionActor, Array<[OrderStatus, OrderStatus]>> = 
   livreur: [
     ['ready', 'assigned'],
     ['assigned', 'picked_up'],
+    ['assigned', 'ready'], // course rendue aux autres livreurs
     ['picked_up', 'delivered'],
     ['picked_up', 'failed'],
   ],

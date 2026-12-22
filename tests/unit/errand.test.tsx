@@ -13,7 +13,9 @@ vi.mock('@/lib/supabase/server', () => ({
   }),
 }))
 
-const { createErrand, cancelErrand } = await import('@/lib/orders/create-errand')
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
+const { createErrand } = await import('@/lib/orders/create-errand')
+const { cancelOrder } = await import('@/app/actions/cancel-order')
 const { OrderTimeline } = await import('@/components/orders/OrderTimeline')
 
 const valid = {
@@ -79,8 +81,14 @@ describe('createErrand', () => {
   })
 
   it('annule via la base', async () => {
-    expect(await cancelErrand('00000000-0000-4000-8000-000000000001')).toEqual({})
-    expect(rpc).toHaveBeenCalledWith('customer_cancel_errand', { p_order_id: '00000000-0000-4000-8000-000000000001' })
+    const id = '00000000-0000-4000-8000-000000000001'
+    expect(await cancelOrder(id, 'errand')).toEqual({})
+    expect(rpc).toHaveBeenCalledWith('customer_cancel_errand', { p_order_id: id })
+    expect(notifyLater).not.toHaveBeenCalledWith('client_cancelled', id)
+    expect(await cancelOrder(id, 'shop')).toEqual({})
+    expect(rpc).toHaveBeenLastCalledWith('customer_cancel_order', { p_order_id: id })
+    expect(notifyLater).toHaveBeenCalledWith('client_cancelled', id)
+    expect(await cancelOrder('pas-un-id', 'shop')).toEqual({ error: 'Commande introuvable' })
   })
 })
 

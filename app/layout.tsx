@@ -46,7 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: setDir }} />
       </head>
-      <body className="min-h-full flex flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:pb-0 print:pb-0">
+      <body className="min-h-full flex flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0 print:pb-0">
         <Suspense fallback={<AppHeaderFallback />}>
           <LocaleRoot>
             <Suspense fallback={<AppHeaderFallback />}>

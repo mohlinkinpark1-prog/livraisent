@@ -38,12 +38,7 @@ export default async function OrdersPage() {
   const t = await getT()
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-3xl font-bold">{t('Mes commandes')}</h1>
-        <Link href="/classement" className="text-sm text-link underline">
-          {t('Classement des livreurs')}
-        </Link>
-      </header>
+      <h1 className="text-3xl font-bold">{t('Mes commandes')}</h1>
       <Suspense fallback={<p className="text-zinc-500">{t('Chargement…')}</p>}>
         <OrdersContent />
       </Suspense>

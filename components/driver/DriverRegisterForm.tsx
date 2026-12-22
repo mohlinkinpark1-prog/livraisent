@@ -42,7 +42,7 @@ export function DriverRegisterForm() {
         </div>
       </fieldset>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        {t('Vous encaissez le client en espèces à la livraison, remettez sa part à la boutique et gardez la vôtre.')}
+        {t('Le client vous paie en espèces. Vous remettez sa part à la boutique.')}
       </p>
       {error && (
         <p role="alert" className={errorBox}>

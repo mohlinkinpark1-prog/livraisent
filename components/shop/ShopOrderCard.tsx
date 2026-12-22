@@ -1,5 +1,6 @@
 'use client'
 
+import { Check, PackageCheck, Printer, X } from 'lucide-react'
 import Link from 'next/link'
 import { useState, useTransition } from 'react'
 import { acceptOrder, markOrderReady, rejectOrder } from '@/app/actions/shop-orders'
@@ -44,10 +45,7 @@ export function ShopOrderCard({ order }: { order: ShopOrder }) {
         <div>
           <p className="font-semibold">{t('Commande de {time}', { time })}</p>
           <p className="text-sm text-zinc-500">
-            {t('N°')} {order.id.slice(0, 8)} ·{' '}
-            <Link href={`/boutique/orders/${order.id}/ticket`} className="text-link underline">
-              {t('Bon à imprimer')}
-            </Link>
+            {t('N°')} {order.id.slice(0, 8)}
           </p>
         </div>
         <OrderStatusBadge status={order.status} />
@@ -81,7 +79,7 @@ export function ShopOrderCard({ order }: { order: ShopOrder }) {
           {order.notes}
         </p>
       )}
-      {order.status === 'cancelled' && order.cancel_reason && (
+      {(order.status === 'cancelled' || order.status === 'failed') && order.cancel_reason && (
         <p className="text-sm text-zinc-600 dark:text-zinc-400">{t('Motif :')} {t(order.cancel_reason)}</p>
       )}
 
@@ -117,16 +115,23 @@ export function ShopOrderCard({ order }: { order: ShopOrder }) {
         <div className="flex flex-wrap gap-2">
           {order.status === 'pending' && (
             <button type="button" disabled={pending} onClick={() => run(() => acceptOrder(order.id))} className={`${primaryButton} min-h-11`}>
+              <Check aria-hidden className="h-5 w-5" />
               {t('Accepter')}
             </button>
           )}
           {order.status === 'accepted' && (
             <button type="button" disabled={pending} onClick={() => run(() => markOrderReady(order.id))} className={`${primaryButton} min-h-11`}>
+              <PackageCheck aria-hidden className="h-5 w-5" />
               {t('Commande prête')}
             </button>
           )}
+          <Link href={`/boutique/orders/${order.id}/ticket`} className={`${secondaryButton} min-h-11`}>
+            <Printer aria-hidden className="h-5 w-5" />
+            {t('Bon à imprimer')}
+          </Link>
           {canCancel && (
             <button type="button" disabled={pending} onClick={() => setRejecting(true)} className={`${secondaryButton} min-h-11`}>
+              <X aria-hidden className="h-5 w-5" />
               {order.status === 'pending' ? t('Refuser') : t('Annuler')}
             </button>
           )}

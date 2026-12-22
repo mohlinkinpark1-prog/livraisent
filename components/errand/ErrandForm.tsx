@@ -138,7 +138,7 @@ export function ErrandForm({ feeRange, myPhone = '' }: { feeRange: DeliveryFeeRa
               />
             </label>
             <p className="text-sm text-zinc-500">
-              {t('Le livreur avance l’argent (jusqu’à {max}), photographie le ticket de caisse et vous le rembourse à la livraison : vous payez le montant du ticket plus la livraison.', { max: formatDzd(purchaseMax) })}
+              {t('Le livreur avance l’argent, jusqu’à {max}. Vous lui payez le ticket et la livraison à l’arrivée.', { max: formatDzd(purchaseMax) })}
             </p>
           </>
         )}
@@ -161,7 +161,7 @@ export function ErrandForm({ feeRange, myPhone = '' }: { feeRange: DeliveryFeeRa
           />
         </label>
         <p className="text-sm text-zinc-500">
-          {t('Prix conseillé : {suggested} (entre {min} et {max}). Un livreur accepte votre prix ou vous propose le sien. Vous payez le livreur en espèces ; le destinataire lui donne le code de livraison que vous recevrez.', {
+          {t('Prix conseillé : {suggested} (entre {min} et {max}). Vous payez le livreur en espèces et vous recevez un code à donner au destinataire.', {
             suggested: formatDzd(feeRange.suggestedDzd),
             min: formatDzd(feeRange.minDzd),
             max: formatDzd(feeRange.maxDzd),
@@ -213,7 +213,7 @@ export function ErrandForm({ feeRange, myPhone = '' }: { feeRange: DeliveryFeeRa
               />
             </label>
             <p className="text-sm text-zinc-500">
-              {t('Les livreurs voient la course 30 minutes avant l’heure choisie. Si personne ne la prend d’ici là, elle est annulée et vous êtes prévenu.')}
+              {t('Les livreurs voient la course 30 minutes avant l’heure choisie.')}
             </p>
           </>
         )}

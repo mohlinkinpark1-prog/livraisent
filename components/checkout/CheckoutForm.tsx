@@ -87,7 +87,7 @@ export function CheckoutForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
         <h2 className="font-medium">{t('Votre commande')}</h2>
         {groups.length > 1 && (
           <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
-            {t('{n} boutiques : chacune reçoit sa commande et un livreur s’en charge. Vous payez une livraison par boutique.', { n: groups.length })}
+            {t('{n} boutiques : vous payez une livraison par boutique.', { n: groups.length })}
           </p>
         )}
         {groups.map((g) => (
@@ -142,7 +142,7 @@ export function CheckoutForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
           />
         </label>
         <p className="text-sm text-zinc-500">
-          {t('Prix conseillé : {suggested} (entre {min} et {max}). Un livreur accepte votre prix ou vous propose le sien, que vous êtes libre d’accepter.', {
+          {t('Prix conseillé : {suggested} (entre {min} et {max}). Un livreur peut vous proposer un autre prix.', {
             suggested: formatDzd(feeRange.suggestedDzd),
             min: formatDzd(feeRange.minDzd),
             max: formatDzd(feeRange.maxDzd),
@@ -163,7 +163,7 @@ export function CheckoutForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
           <span>{t('Total à payer au livreur')}</span>
           <span className="tabular-nums">{formatDzd(subtotal + deliveryFeeDzd)}</span>
         </div>
-        <p className="text-sm text-zinc-500">{t('Paiement en espèces à la livraison. Les prix sont vérifiés au moment de la commande.')}</p>
+        <p className="text-sm text-zinc-500">{t('Paiement en espèces à la livraison.')}</p>
       </section>
 
       {error && (

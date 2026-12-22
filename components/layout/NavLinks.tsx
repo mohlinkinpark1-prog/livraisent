@@ -68,7 +68,7 @@ export function NavLinks({ links }: { links: NavLink[] }) {
   const t = useT()
 
   return (
-    <nav aria-label={t('Menu principal')} className="hidden items-center gap-1 rounded-full neu-inset p-1.5 text-sm sm:flex">
+    <nav aria-label={t('Menu principal')} className="hidden items-center gap-1 rounded-full neu-inset p-1.5 text-sm lg:flex">
       {links.map((l) => {
         const on = l.href === active
         return (
@@ -99,7 +99,7 @@ export function BottomTabs({ links }: { links: NavLink[] }) {
   return (
     <nav
       aria-label={t('Menu')}
-      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex print:hidden justify-around rounded-[1.75rem] bg-surface/95 p-1.5 shadow-lift backdrop-blur-xl sm:hidden"
+      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex print:hidden justify-around rounded-[1.75rem] bg-surface/95 p-1.5 shadow-lift backdrop-blur-xl mx-auto max-w-xl lg:hidden"
     >
       {links.map((l) => {
         const on = l.href === active

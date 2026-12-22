@@ -76,6 +76,24 @@ test.describe('client', () => {
     await expect(page.getByText(/\b(AM|PM)\b/)).toHaveCount(0) // heures en 24 h
   })
 
+  test('voit le classement des livreurs depuis l’accueil', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByRole('heading', { name: 'Classement des livreurs' })).toBeVisible()
+    await page.getByRole('link', { name: 'Livreurs', exact: true }).click()
+    await expect(page).toHaveURL(/\/classement/)
+    await expect(page.locator('main:visible')).toContainText('Karim')
+  })
+
+  test('annule une commande pas encore acceptée', async ({ page }) => {
+    page.on('dialog', (d) => d.accept())
+    await page.goto(`/orders/${ORDERS.cancellable}`)
+    await page.getByRole('button', { name: 'Annuler la commande' }).click()
+    await expect(page.getByText('Commande annulée')).toBeVisible()
+    await page.goto(`/orders/${ORDERS.accepted}`)
+    await expect(page.getByRole('heading', { name: /Commande chez/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Annuler la commande' })).toHaveCount(0)
+  })
+
   test('voit ses commandes', async ({ page }) => {
     await page.goto('/orders')
     await expect(page.getByText('Supérette El Baraka').first()).toBeVisible()
@@ -96,11 +114,51 @@ test.describe('livreur', () => {
     await expect(page.getByRole('link', { name: /Appeler le client/ })).toHaveAttribute('href', 'tel:0550112233')
   })
 
+  test('lit ses avis sans savoir qui les a laissés', async ({ page }) => {
+    await page.goto('/livreur')
+    await page.getByRole('link', { name: /Mes avis/ }).click()
+    await expect(page.getByText('Très rapide')).toBeVisible()
+    await expect(page.locator('main:visible')).not.toContainText('Amine')
+  })
+
   test('voit son espace et ses gains', async ({ page }) => {
     await page.goto('/livreur')
     await expect(page.getByRole('switch')).toBeVisible()
     await page.goto('/livreur/gains')
     await expect(page.locator('main')).toContainText('DA')
+  })
+})
+
+// Une commande bloquée ne doit plus empêcher le livreur de travailler, et l'écran
+// du client doit suivre même sans direct (le faux Supabase n'a pas de Realtime).
+test.describe('course bloquée', () => {
+  test('le livreur la déclare impossible, le client le voit sans recharger, puis il rend la suivante', async ({ browser }) => {
+    const clientContext = await browser.newContext()
+    await loginAs(clientContext, 'client')
+    const client = await clientContext.newPage()
+    await client.goto(`/orders/${ORDERS.picked_up}`)
+    await expect(client.locator('li[aria-current="step"]')).toContainText('Récupérée')
+
+    const driverContext = await browser.newContext()
+    await loginAs(driverContext, 'livreur')
+    const driver = await driverContext.newPage()
+    driver.on('dialog', (d) => d.accept())
+    await driver.goto(`/livreur/course/${ORDERS.picked_up}`)
+    await driver.getByRole('button', { name: 'Livraison impossible' }).click()
+    await driver.getByRole('button', { name: 'Client absent' }).click()
+    await driver.getByRole('button', { name: 'Arrêter la course' }).click()
+    await expect(driver.getByRole('heading', { name: 'Livraison impossible' })).toBeVisible()
+
+    await expect(client.getByText('Motif : Client absent')).toBeVisible({ timeout: 25_000 })
+
+    await driver.goto('/livreur/offers')
+    await driver.getByRole('button', { name: /^Accepter à/ }).first().click()
+    await driver.waitForURL(/\/livreur\/course\//)
+    await driver.getByRole('button', { name: 'Rendre la course' }).click()
+    await driver.waitForURL(/\/livreur\/offers/)
+    await expect(driver.getByRole('button', { name: /^Accepter à/ }).first()).toBeEnabled()
+    await clientContext.close()
+    await driverContext.close()
   })
 })
 

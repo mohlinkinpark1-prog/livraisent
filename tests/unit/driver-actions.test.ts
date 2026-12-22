@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('server-only', () => ({}))
 const notifyLater = vi.fn()
 vi.mock('@/lib/notifications/later', () => ({ notifyLater }))
+const redirect = vi.fn()
+vi.mock('next/navigation', () => ({ redirect }))
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 const rpc = vi.fn()
 const select = vi.fn()
@@ -17,7 +19,7 @@ vi.mock('@/lib/supabase/server', () => ({
   }),
 }))
 
-const { acceptCourse, confirmDelivery, markPickedUp, registerDriver, setOnline } = await import('@/app/actions/driver')
+const { acceptCourse, confirmDelivery, failCourse, releaseCourse, markPickedUp, registerDriver, setOnline } = await import('@/app/actions/driver')
 
 describe('actions livreur', () => {
   beforeEach(() => {
@@ -75,6 +77,24 @@ describe('actions livreur', () => {
     const id = '00000000-0000-4000-8000-0000000006c1'
     await expect(markPickedUp(id)).resolves.toEqual({})
     expect(rpc).toHaveBeenCalledWith('mark_picked_up', { p_order_id: id })
+  })
+
+  it('rend une course : cherche un autre livreur et revient aux courses', async () => {
+    const id = '00000000-0000-4000-8000-0000000006c1'
+    await releaseCourse(id)
+    expect(rpc).toHaveBeenCalledWith('driver_release_order', { p_order_id: id })
+    expect(notifyLater).toHaveBeenCalledWith('released', id)
+    expect(notifyLater).toHaveBeenCalledWith('ready', id)
+    expect(redirect).toHaveBeenCalledWith('/livreur/offers')
+  })
+
+  it('livraison impossible : motif obligatoire', async () => {
+    const id = '00000000-0000-4000-8000-0000000006c1'
+    await expect(failCourse(id, '  ')).resolves.toEqual({ error: "Indiquez ce qui s'est passé" })
+    expect(rpc).not.toHaveBeenCalled()
+    await expect(failCourse(id, ' Client absent ')).resolves.toEqual({})
+    expect(rpc).toHaveBeenCalledWith('driver_fail_order', { p_order_id: id, p_reason: 'Client absent' })
+    expect(notifyLater).toHaveBeenCalledWith('failed', id)
   })
 
   it('livraison : vérifie la saisie puis relaie la réponse de la base', async () => {

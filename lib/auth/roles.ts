@@ -65,6 +65,7 @@ export const ROLE_THEME: Record<Role | 'visitor', RoleTheme> = {
       { href: '/', label: 'Boutiques' },
       { href: '/envoyer', label: 'Envoyer un colis', short: 'Colis' },
       { href: '/orders', label: 'Mes commandes', short: 'Commandes' },
+      { href: '/classement', label: 'Livreurs' },
       { href: '/cart', label: 'Panier' },
     ],
   },

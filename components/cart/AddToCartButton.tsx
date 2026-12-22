@@ -1,5 +1,6 @@
 'use client'
 
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { addToCart, loadCart, saveCart } from '@/lib/cart'
 import type { Product } from '@/lib/queries/shops'
@@ -41,6 +42,7 @@ export function AddToCartButton({
         aria-label={t('Ajouter {name} au panier', { name: product.name })}
         className="btn-primary min-h-10 px-4 text-sm disabled:cursor-not-allowed"
       >
+        <Plus aria-hidden className="h-4 w-4" />
         {t('Ajouter')}
       </button>
       {message && (

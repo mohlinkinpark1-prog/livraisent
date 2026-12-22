@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { VEHICLE_TYPES } from '@/lib/driver/vehicles'
 import { notifyLater } from '@/lib/notifications/later'
@@ -82,6 +83,39 @@ export async function recordPurchase(orderId: string, amountDzd: number): Promis
   if (error) return { error: error.code === BUSINESS_ERROR ? error.message : 'Action impossible pour le moment, réessayez' }
   revalidatePath(`/livreur/course/${orderId}`)
   revalidatePath(`/orders/${orderId}`)
+  return {}
+}
+
+/** Avant la récupération : le livreur rend la course, un autre peut la prendre. */
+export async function releaseCourse(orderId: string): Promise<Result> {
+  if (!courseId.safeParse(orderId).success) return { error: 'Course introuvable' }
+  const { supabase, userId } = await currentUser()
+  if (!userId) return { error: 'Connectez-vous' }
+  const { error } = await supabase.rpc('driver_release_order', { p_order_id: orderId })
+  if (error) return { error: error.code === BUSINESS_ERROR ? error.message : 'Action impossible pour le moment, réessayez' }
+  revalidatePath('/livreur', 'layout')
+  revalidatePath(`/orders/${orderId}`)
+  revalidatePath('/boutique/orders')
+  notifyLater('released', orderId)
+  notifyLater('ready', orderId)
+  // Cette page de course n'est plus la sienne : on ne la recharge pas, on change d'écran
+  redirect('/livreur/offers')
+}
+
+/** Après la récupération : la livraison ne peut pas se faire, avec le motif vu par le client. */
+export async function failCourse(orderId: string, reason: string): Promise<Result> {
+  if (!courseId.safeParse(orderId).success) return { error: 'Course introuvable' }
+  const text = typeof reason === 'string' ? reason.trim() : ''
+  if (!text) return { error: 'Indiquez ce qui s\'est passé' }
+  if (text.length > 300) return { error: 'Motif trop long (300 caractères maximum)' }
+  const { supabase, userId } = await currentUser()
+  if (!userId) return { error: 'Connectez-vous' }
+  const { error } = await supabase.rpc('driver_fail_order', { p_order_id: orderId, p_reason: text })
+  if (error) return { error: error.code === BUSINESS_ERROR ? error.message : 'Action impossible pour le moment, réessayez' }
+  revalidatePath('/livreur', 'layout')
+  revalidatePath(`/orders/${orderId}`)
+  revalidatePath('/boutique/orders')
+  notifyLater('failed', orderId)
   return {}
 }
 

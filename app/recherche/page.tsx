@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import { io } from 'next/cache'
+import { ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 import { Suspense } from 'react'
+import { BackLink } from '@/components/layout/BackLink'
 import { AddToCartButton } from '@/components/cart/AddToCartButton'
 import { CartLink } from '@/components/cart/CartLink'
 import { SearchForm } from '@/components/search/SearchForm'
@@ -39,7 +41,7 @@ async function Results({ searchParams }: Props) {
             {shops.map((s) => (
               <li key={s.id}>
                 <Link href={`/shops/${s.id}`} className="btn-ghost min-h-10 text-sm">
-                  <bdi>{s.name}</bdi> →
+                  <bdi>{s.name}</bdi> <ChevronRight aria-hidden className="inline h-4 w-4 rtl:rotate-180" />
                 </Link>
               </li>
             ))}
@@ -72,7 +74,7 @@ async function Results({ searchParams }: Props) {
                     action={
                       <span className="flex flex-col items-end gap-1">
                         <Link href={`/shops/${p.shop.id}`} className="text-xs font-semibold text-link hover:underline">
-                          <bdi>{p.shop.name}</bdi> →
+                          <bdi>{p.shop.name}</bdi> <ChevronRight aria-hidden className="inline h-4 w-4 rtl:rotate-180" />
                         </Link>
                         <AddToCartButton product={p} shopName={p.shop.name} disabled={!canOrder} />
                       </span>
@@ -93,9 +95,7 @@ export default async function SearchPage({ searchParams }: Props) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
       <div className="flex items-center justify-between">
-        <Link href="/" className="text-sm font-semibold text-link hover:underline">
-          {t('← Toutes les boutiques')}
-        </Link>
+        <BackLink href="/" label={t('Toutes les boutiques')} />
         <CartLink />
       </div>
       <h1 className="text-3xl font-bold">{t('Recherche')}</h1>

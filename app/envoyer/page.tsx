@@ -29,7 +29,7 @@ export default async function EnvoyerPage() {
       <header className="flex flex-col gap-1">
         <h1 className="text-3xl font-bold">{t('Envoyer un colis')}</h1>
         <p className="text-zinc-600 dark:text-zinc-400">
-          {t('Un livreur récupère votre colis à l’adresse de votre choix et le dépose où vous voulez, sans passer par une boutique.')}
+          {t('Indiquez où prendre le colis et où le livrer.')}
         </p>
       </header>
       <Suspense fallback={<p className="text-zinc-500">{t('Chargement…')}</p>}>

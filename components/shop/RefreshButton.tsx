@@ -1,5 +1,6 @@
 'use client'
 
+import { RefreshCw } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useTransition } from 'react'
 import { secondaryButton } from './boutique-ui'
@@ -12,6 +13,7 @@ export function RefreshButton() {
   const [pending, startTransition] = useTransition()
   return (
     <button type="button" disabled={pending} onClick={() => startTransition(() => router.refresh())} className={`${secondaryButton} min-h-11`}>
+      <RefreshCw aria-hidden className={`h-4 w-4 ${pending ? 'animate-spin' : ''}`} />
       {pending ? t('Actualisation…') : t('Actualiser')}
     </button>
   )
