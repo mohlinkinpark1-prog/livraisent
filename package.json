@@ -4,9 +4,9 @@
   "private": true,
   "scripts": {
     "postinstall": "node scripts/copy-public-assets.mjs",
-    "predev": "node scripts/copy-public-assets.mjs",
+    "predev": "node scripts/copy-public-assets.mjs && node scripts/build-site.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/copy-public-assets.mjs",
+    "prebuild": "node scripts/copy-public-assets.mjs && node scripts/build-site.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

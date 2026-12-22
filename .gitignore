@@ -54,3 +54,6 @@ next-env.d.ts
 
 # essai Android (captures, journaux)
 /essai-android/
+
+# site de présentation fabriqué par scripts/build-site.mjs
+/public/decouvrir/*.html

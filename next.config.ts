@@ -10,6 +10,13 @@ const nextConfig: NextConfig = {
     // Photos produits jusqu'à 2 Mo envoyées par Server Action (+ marge multipart)
     serverActions: { bodySizeLimit: "3mb" },
   },
+  // Site de présentation : pages statiques fabriquées par scripts/build-site.mjs
+  async rewrites() {
+    return [
+      { source: "/decouvrir", destination: "/decouvrir/fr.html" },
+      { source: "/decouvrir/ar", destination: "/decouvrir/ar.html" },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {
