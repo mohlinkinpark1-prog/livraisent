@@ -10,6 +10,7 @@ import {
   Wallet,
   LayoutDashboard,
   type LucideIcon,
+  Users,
   MapPinned,
   Package,
   Send,
@@ -42,6 +43,7 @@ const ICONS: Record<string, LucideIcon> = {
   '/orders': ListOrdered,
   '/livreur/offers': MapPinned,
   '/admin': Shield,
+  '/admin/comptes': Users,
   '/admin/points': Coins,
   '/admin/stats': BarChart3,
 }

@@ -6,7 +6,7 @@ import { resolveReport } from '@/app/actions/reports'
 import { errorBox, inputClass, primaryButton, secondaryButton } from '@/components/shop/boutique-ui'
 import type { Pricing } from '@/lib/queries/admin'
 
-function useAction() {
+export function useAction() {
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
   const run = (fn: () => Promise<{ error?: string }>, onOk?: () => void) => {
@@ -28,7 +28,7 @@ function InlineError({ error }: { error: string | null }) {
   ) : null
 }
 
-/** Bouton Désactiver / Réactiver un compte (boutique ou livreur). */
+/** Bouton Désactiver / Réactiver un compte (client, boutique ou livreur). */
 export function AccountToggle({ profileId, active, label }: { profileId: string; active: boolean; label: string }) {
   const { error, pending, run } = useAction()
   return (

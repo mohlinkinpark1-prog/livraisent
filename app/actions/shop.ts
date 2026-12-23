@@ -4,8 +4,9 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { isValidHours, type OpeningHours } from '@/lib/shop/hours'
 import { IMAGE_EXTENSIONS as IMAGE_TYPES, MAX_IMAGE_BYTES } from '@/lib/shop/images'
+import { address, description, lat, lng, name, phone, shopSettingsSchema, type ShopSettingsInput } from '@/lib/shop/settings'
 import { createServerSupabase } from '@/lib/supabase/server'
-import { CATEGORY_SLUGS, guessCategory } from '@/lib/shop/categories'
+import { guessCategory } from '@/lib/shop/categories'
 
 type Result = { error?: string }
 type Supabase = Awaited<ReturnType<typeof createServerSupabase>>
@@ -19,35 +20,16 @@ export type UpdateProductInput = {
   isAvailable?: boolean
   image?: File | null
 }
-export type ShopSettingsInput = {
-  name: string
-  description?: string
-  address: string
-  lat: number
-  lng: number
-  phone: string
-  category?: string
-}
 
 const BUCKET = 'products'
 /** Erreurs métier levées par les fonctions Postgres (raise exception) : déjà en français. */
 const BUSINESS_ERROR = 'P0001'
 
-const name = z
-  .string({ error: 'Le nom est obligatoire' })
-  .trim()
-  .min(1, { error: 'Le nom est obligatoire' })
-  .max(120, { error: 'Nom trop long (120 caractères maximum)' })
-const description = z.string().trim().max(500, { error: 'Description trop longue (500 caractères maximum)' }).optional()
 const priceDzd = z
   .number({ error: 'Prix invalide' })
   .int({ error: 'Le prix doit être en dinars entiers' })
   .positive({ error: 'Le prix doit être supérieur à 0 DA' })
   .max(1_000_000, { error: 'Prix trop élevé' })
-const phone = z.string().trim().regex(/^0[5-7][0-9]{8}$/, { error: 'Numéro de téléphone invalide (ex. 0555123456)' })
-const address = z.string().trim().min(1, { error: 'Choisissez l’adresse de la boutique' }).max(300)
-const lat = z.number({ error: 'Position de la boutique invalide' }).min(-90, { error: 'Position de la boutique invalide' }).max(90, { error: 'Position de la boutique invalide' })
-const lng = z.number({ error: 'Position de la boutique invalide' }).min(-180, { error: 'Position de la boutique invalide' }).max(180, { error: 'Position de la boutique invalide' })
 const productId = z.uuid({ error: 'Produit introuvable' })
 
 const registerSchema = z.object({ name, address, lat, lng, phone })
@@ -57,15 +39,6 @@ const updateSchema = z.object({
   description,
   priceDzd: priceDzd.optional(),
   isAvailable: z.boolean().optional(),
-})
-const settingsSchema = z.object({
-  name,
-  description,
-  address,
-  lat,
-  lng,
-  phone,
-  category: z.enum(CATEGORY_SLUGS, { error: 'Catégorie inconnue' }).optional(),
 })
 
 function firstIssue(error: z.ZodError, fallback: string): string {
@@ -240,7 +213,7 @@ export async function deleteProduct(id: string): Promise<Result> {
 }
 
 export async function updateShopSettings(input: ShopSettingsInput): Promise<Result> {
-  const parsed = settingsSchema.safeParse(input)
+  const parsed = shopSettingsSchema.safeParse(input)
   if (!parsed.success) return { error: firstIssue(parsed.error, 'Réglages invalides') }
   const supabase = await createServerSupabase()
   const shop = await getOwnShop(supabase)
