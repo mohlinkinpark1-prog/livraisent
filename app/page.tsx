@@ -2,6 +2,7 @@ import { Bike, ChevronRight, Package, Store, Tag, Trophy, type LucideIcon } from
 import Link from 'next/link'
 import { io } from 'next/cache'
 import { Suspense, type ReactNode } from 'react'
+import { AndroidAppLink } from '@/components/layout/AndroidAppLink'
 import { Stars } from '@/components/ratings/Stars'
 import { SearchForm } from '@/components/search/SearchForm'
 import { CategoryIcon } from '@/components/shop/CategoryIcon'
@@ -191,6 +192,7 @@ export default async function Home({ searchParams }: HomeProps) {
           <Entry href="#boutiques" icon={Store} title={t('Commander')} text={t('Dans une boutique')} />
           <Entry href="/envoyer" icon={Package} title={t('Envoyer un colis')} text={t('D’une adresse à une autre')} />
         </div>
+        <AndroidAppLink />
       </section>
 
       <section id="boutiques" className="flex scroll-mt-20 flex-col gap-4">
