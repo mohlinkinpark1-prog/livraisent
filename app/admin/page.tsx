@@ -4,6 +4,7 @@ import { AccountToggle, CancelOrderForm, DriverReviewActions, PricingForm, Resol
 import { REPORT_LABELS, type ReportCategory } from '@/lib/reports/categories'
 import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge'
 import { ConfirmClientButton } from '@/components/orders/ConfirmClient'
+import { secondaryButton } from '@/components/shop/boutique-ui'
 import { RefreshButton } from '@/components/shop/RefreshButton'
 import { requireRole } from '@/lib/auth/require-role'
 import { getAdminDrivers, getAdminOpenOrders, getAdminShops, getOpenReports, getPendingDriverReviews, getPricing, unconfirmedClients } from '@/lib/queries/admin'
@@ -38,6 +39,14 @@ const VERIFICATION_LABELS: Record<string, string> = {
 
 function Inactive() {
   return <span className="rounded-full bg-zinc-200 px-2 py-0.5 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">désactivé</span>
+}
+
+function EditAccountLink({ id }: { id: string }) {
+  return (
+    <Link href={`/admin/comptes/${id}`} className={secondaryButton}>
+      Modifier
+    </Link>
+  )
 }
 
 async function AdminHome() {
@@ -218,7 +227,10 @@ async function AdminHome() {
                   </p>
                   <p className="text-zinc-500">{s.address}</p>
                 </div>
-                <AccountToggle profileId={s.owner_id} active={s.is_active} label={`la boutique ${s.name}`} />
+                <div className="flex flex-wrap items-start gap-2">
+                  <EditAccountLink id={s.owner_id} />
+                  <AccountToggle profileId={s.owner_id} active={s.is_active} label={`la boutique ${s.name}`} />
+                </div>
               </li>
             ))}
           </ul>
@@ -246,7 +258,10 @@ async function AdminHome() {
                     {when(d.last_seen_at)}
                   </p>
                 </div>
-                <AccountToggle profileId={d.id} active={d.is_active} label={`le livreur ${d.profile?.full_name ?? ''}`} />
+                <div className="flex flex-wrap items-start gap-2">
+                  <EditAccountLink id={d.id} />
+                  <AccountToggle profileId={d.id} active={d.is_active} label={`le livreur ${d.profile?.full_name ?? ''}`} />
+                </div>
               </li>
             ))}
           </ul>

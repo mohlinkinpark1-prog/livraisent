@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
+import { adminUpdateShop } from '@/app/actions/admin'
 import { registerShop, updateShopSettings } from '@/app/actions/shop'
 import { AddressPicker, type AddressValue } from '@/components/map/AddressPicker'
 import type { MyShop } from '@/lib/queries/boutique'
@@ -9,8 +10,11 @@ import { guessCategory, isShopCategory, SHOP_CATEGORIES } from '@/lib/shop/categ
 import { errorBox, inputClass, primaryButton } from './boutique-ui'
 import { useT } from '@/components/i18n/LocaleProvider'
 
-/** Inscription d'une nouvelle boutique (sans `shop`) ou modification de ses informations. */
-export function ShopDetailsForm({ shop }: { shop?: MyShop }) {
+/**
+ * Inscription d'une nouvelle boutique (sans `shop`) ou modification de ses informations.
+ * `adminOwnerId` : l'admin corrige la boutique de ce compte à sa place.
+ */
+export function ShopDetailsForm({ shop, adminOwnerId }: { shop?: MyShop; adminOwnerId?: string }) {
   const t = useT()
   const router = useRouter()
   const [name, setName] = useState(shop?.name ?? '')
@@ -36,7 +40,12 @@ export function ShopDetailsForm({ shop }: { shop?: MyShop }) {
     setError(null)
     startTransition(async () => {
       const base = { name, phone, address: address.address, lat: address.lat, lng: address.lng }
-      const result = shop ? await updateShopSettings({ ...base, description, category }) : await registerShop(base)
+      const settings = { ...base, description, category }
+      const result = adminOwnerId
+        ? await adminUpdateShop(adminOwnerId, settings)
+        : shop
+          ? await updateShopSettings(settings)
+          : await registerShop(base)
       if (result.error) {
         setError(result.error)
         return

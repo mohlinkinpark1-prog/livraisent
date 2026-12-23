@@ -11,7 +11,7 @@ function redirectWithCookies(url: URL, from: NextResponse): NextResponse {
   return res
 }
 
-const PROTECTED_PREFIXES = ['/boutique', '/livreur', '/admin', '/checkout', '/orders', '/envoyer', '/classement']
+const PROTECTED_PREFIXES = ['/boutique', '/livreur', '/admin', '/checkout', '/orders', '/envoyer', '/classement', '/compte']
 
 /** Pages réservées à un compte connecté (le rôle est vérifié par requireRole). */
 export function isProtectedPath(pathname: string): boolean {
@@ -76,6 +76,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Tout sauf les fichiers statiques, les images optimisées et les icônes
-    '/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|icons/|maplibre/|decouvrir(?:/|$)|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|icons/|maplibre/|decouvrir(?:/|$)|api/whatsapp|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 }

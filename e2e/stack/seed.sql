@@ -1,4 +1,4 @@
--- Données de test des parcours (e2e) : 8 comptes, 3 boutiques, 12 produits, 7 commandes.
+-- Données de test des parcours (e2e) : 9 comptes, 3 boutiques, 12 produits, 7 commandes.
 insert into auth.users (id, email, raw_user_meta_data) values
  ('00000000-0000-4000-8000-00000000c001','client@test.dz','{"full_name":"Amine Belkacem","phone":"0550112233","role":"client"}'),
  ('00000000-0000-4000-8000-00000000b001','boutique@test.dz','{"full_name":"Yacine Haddad","phone":"0661223344","role":"boutique"}'),
@@ -8,6 +8,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
  ('00000000-0000-4000-8000-00000000a001','admin@test.dz','{"full_name":"Admin Wassalli","phone":"0550000000","role":"admin"}');
 
 insert into auth.users (id, email, is_anonymous, raw_user_meta_data) values
+ ('00000000-0000-4000-8000-00000000c003','asupprimer@test.dz',false,'{"full_name":"Client à supprimer","phone":"0559998877"}'),
  ('00000000-0000-4000-8000-00000000c002',null,true,'{"full_name":"Lina","phone":"0555667788"}'),
  ('00000000-0000-4000-8000-00000000d002','livreur2@test.dz',false,'{"full_name":"Samir Ziani","phone":"0771889900","role":"livreur"}');
 
