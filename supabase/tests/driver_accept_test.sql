@@ -38,6 +38,8 @@ select id::uuid, '00000000-0000-0000-0000-000000000501', '00000000-0000-0000-000
 from (values ('00000000-0000-0000-0000-0000000005c1', 'ready'),
              ('00000000-0000-0000-0000-0000000005c2', 'ready'),
              ('00000000-0000-0000-0000-0000000005c3', 'accepted')) v(id, st);
+-- La deuxième part à l'opposé (deux courses sur le même trajet : shared_route_test.sql)
+update orders set delivery_lng = 2.90 where id = '00000000-0000-0000-0000-0000000005c2';
 
 select pg_temp.login('00000000-0000-0000-0000-000000000501');
 select throws_ok($$ select driver_accept_order('00000000-0000-0000-0000-0000000005c1') $$,
@@ -58,7 +60,7 @@ select results_eq(
   'Le livreur prend la course'
 );
 select throws_ok($$ select driver_accept_order('00000000-0000-0000-0000-0000000005c2') $$,
-  'P0001', 'Terminez d''abord votre course en cours', 'Une course à la fois');
+  'P0001', 'Terminez d''abord votre course en cours', 'Pas de deuxième course hors du trajet');
 
 select pg_temp.login('00000000-0000-0000-0000-000000000504');
 select throws_ok($$ select driver_accept_order('00000000-0000-0000-0000-0000000005c1') $$,
