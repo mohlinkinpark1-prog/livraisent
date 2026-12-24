@@ -1,17 +1,35 @@
-import { MapPin } from 'lucide-react'
+import { Heart, MapPin } from 'lucide-react'
 import { io } from 'next/cache'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import { BackLink } from '@/components/layout/BackLink'
 import { AddToCartButton } from '@/components/cart/AddToCartButton'
 import { CartLink } from '@/components/cart/CartLink'
+import { FavoriteButton } from '@/components/shop/FavoriteButton'
 import { ProductCard } from '@/components/shop/ProductCard'
 import { CategoryIcon } from '@/components/shop/CategoryIcon'
+import { isFavorite } from '@/lib/queries/favorites'
 import { getShopWithProducts } from '@/lib/queries/shops'
 import { DAY_NAMES, openingLabel, WEEK_ORDER, withinHours } from '@/lib/shop/hours'
 import { getT } from '@/lib/i18n/server'
+import { createServerSupabase } from '@/lib/supabase/server'
 
 type Props = { params: Promise<{ shopId: string }> }
+
+/** Le cœur ; sans compte, il mène à la connexion puis revient ici. */
+async function Favorite({ shopId }: { shopId: string }) {
+  const supabase = await createServerSupabase()
+  const { data } = await supabase.auth.getClaims()
+  if (data?.claims?.sub) return <FavoriteButton shopId={shopId} initial={await isFavorite(supabase, shopId)} />
+  const t = await getT()
+  return (
+    <Link href={`/login?next=/shops/${shopId}`} className="btn-ghost">
+      <Heart aria-hidden className="h-5 w-5" />
+      {t('Ajouter aux favoris')}
+    </Link>
+  )
+}
 
 async function ShopContent({ params }: Props) {
   const t = await getT()
@@ -36,7 +54,13 @@ async function ShopContent({ params }: Props) {
             <MapPin aria-hidden className="h-4 w-4 shrink-0" />
             {shop.address}
           </p>
+          {shop.max_distance_km && <p className="text-sm text-zinc-500">{t('Livre jusqu’à {n} km', { n: shop.max_distance_km })}</p>}
           {shop.description && <p className="text-zinc-600 dark:text-zinc-400">{shop.description}</p>}
+          <div className="mt-2 flex min-h-11 flex-col items-start gap-1">
+            <Suspense fallback={null}>
+              <Favorite shopId={shop.id} />
+            </Suspense>
+          </div>
         </div>
       </header>
 

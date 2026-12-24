@@ -37,6 +37,7 @@ import {
 } from "@/lib/geo/route";
 import { needsPurchase } from "@/lib/errand/purchase";
 import { formatDzd } from "@/lib/money";
+import { promoPoints } from "@/lib/points";
 import type { Course } from "@/lib/queries/courses";
 import type { MyRating, UserCard } from "@/lib/queries/user-cards";
 import type { LatLng } from "@/lib/types";
@@ -171,12 +172,18 @@ export function DriverCourse({
             </p>
           ) : (
             <p>
-              {t("Remettez {amount} à {shop}.", {
+              {t(course.shop_paid_at ? "{shop} a confirmé avoir reçu {amount}." : "Remettez {amount} à {shop}.", {
                 amount: formatDzd(course.shop_amount_dzd),
                 shop: course.shop?.name ?? t("la boutique"),
               })}{" "}
               {t("Votre part :")}{" "}
               <strong>{formatDzd(course.driver_amount_dzd)}</strong>.
+            </p>
+          )}
+          {course.delivery_discount_dzd > 0 && (
+            <p>
+              {t("Code promo du client, rendu en points")} :{" "}
+              <strong>{t("{n} points", { n: promoPoints(course.delivery_discount_dzd) })}</strong>
             </p>
           )}
           <Link
@@ -370,6 +377,14 @@ export function DriverCourse({
         <dd className="text-end font-semibold tabular-nums text-link">
           {formatDzd(course.driver_amount_dzd - (course.purchase_amount_dzd ?? 0))}
         </dd>
+        {course.delivery_discount_dzd > 0 && (
+          <>
+            <dt>{t("Code promo du client, rendu en points")}</dt>
+            <dd className="text-end tabular-nums text-link">
+              {t("{n} points", { n: promoPoints(course.delivery_discount_dzd) })}
+            </dd>
+          </>
+        )}
       </dl>
 
       {course.status === "assigned" && course.needs_confirmation ? (

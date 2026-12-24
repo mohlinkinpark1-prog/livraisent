@@ -1,4 +1,4 @@
-import { ChevronRight, MapPinned, MessageSquareText, Navigation } from 'lucide-react'
+import { ChevronRight, HandCoins, MapPinned, MessageSquareText, Navigation } from 'lucide-react'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { DriverDocumentsForm } from '@/components/driver/DriverDocumentsForm'
@@ -9,6 +9,8 @@ import { PointsCard } from '@/components/points/PointsCard'
 import { requireRole } from '@/lib/auth/require-role'
 import { VEHICLE_LABELS } from '@/lib/driver/vehicles'
 import { formatDzd } from '@/lib/money'
+import { totalDue } from '@/lib/driver/cash'
+import { getDues } from '@/lib/queries/cash'
 import { getCurrentCourse } from '@/lib/queries/courses'
 import { getDriverDayStats, getMyDocuments, getMyDriver } from '@/lib/queries/driver'
 import { getMyPoints } from '@/lib/queries/points'
@@ -41,12 +43,13 @@ async function LivreurHome() {
   }
 
   const supabase = await createServerSupabase() // appelle io() : l'heure ci-dessous est lue à la requête
-  const [driver, stats, current, cards, points] = await Promise.all([
+  const [driver, stats, current, cards, points, dues] = await Promise.all([
     getMyDriver(supabase, profile.id),
     getDriverDayStats(supabase, profile.id, new Date()),
     getCurrentCourse(supabase, profile.id),
     getUserCards(supabase, [profile.id]),
     getMyPoints(supabase),
+    getDues(supabase, { driverId: profile.id }),
   ])
   const me = cards[profile.id]
   if (!driver || !driver.is_active) {
@@ -110,6 +113,16 @@ async function LivreurHome() {
         <Link href="/livreur/offers" className="flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-link font-semibold text-link hover:bg-brand-soft">
           <MapPinned aria-hidden className="h-5 w-5" />
           {t('Voir les courses disponibles')}
+        </Link>
+      )}
+      {dues.length > 0 && (
+        <Link href="/livreur/gains" className="card flex items-center gap-4 p-4 hover:bg-brand-soft/50">
+          <HandCoins aria-hidden className="h-6 w-6 shrink-0 text-link" />
+          <span className="flex-1">
+            <span className="block font-semibold">{t('{amount} à remettre aux boutiques', { amount: formatDzd(totalDue(dues)) })}</span>
+            <span className="block text-sm text-zinc-500">{t('Voir ma caisse')}</span>
+          </span>
+          <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-zinc-500 rtl:rotate-180" />
         </Link>
       )}
       <Link href="/livreur/avis" className="card flex items-center gap-4 p-4 hover:bg-brand-soft/50">

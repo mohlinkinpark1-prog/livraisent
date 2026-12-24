@@ -9,6 +9,7 @@ import { CancelOrderButton } from '@/components/orders/CancelOrderButton'
 import { OrderChat } from '@/components/chat/OrderChat'
 import { ConfirmByWhatsApp, TrackByWhatsApp } from '@/components/orders/ConfirmClient'
 import { CounterOffers } from '@/components/orders/CounterOffers'
+import { MissingQuestion } from '@/components/orders/MissingQuestion'
 import { ReorderButton } from '@/components/orders/ReorderButton'
 import { LiveOrderTracking } from '@/components/orders/LiveOrderTracking'
 import { PersonCard } from '@/components/profile/PersonCard'
@@ -76,6 +77,14 @@ async function OrderContent({ params }: Props) {
         </div>
         <OrderStatusBadge status={order.status} kind={order.kind} />
       </header>
+
+      {isCustomer && order.missing_asked_at && order.status === 'accepted' && (
+        <MissingQuestion
+          orderId={order.id}
+          names={items.filter((i) => i.missing).map((i) => i.product_name)}
+          newTotalDzd={order.total_dzd - items.reduce((sum, i) => sum + (i.missing ? i.line_total_dzd : 0), 0)}
+        />
+      )}
 
       {toConfirm && <ConfirmByWhatsApp orderId={order.id} phone={me?.data?.phone ?? null} />}
 
@@ -196,6 +205,12 @@ async function OrderContent({ params }: Props) {
           )}
           <dt>{t('Livraison')}</dt>
           <dd className="text-end">{formatDzd(order.delivery_fee_dzd)}</dd>
+          {(order.delivery_discount_dzd ?? 0) > 0 && (
+            <>
+              <dt>{t('Code promo')}</dt>
+              <dd className="text-end tabular-nums"><bdi>−{formatDzd(order.delivery_discount_dzd ?? 0)}</bdi></dd>
+            </>
+          )}
           <dt className="font-semibold">{t('Total à payer en espèces')}</dt>
           <dd className="text-end font-semibold">{formatDzd(order.total_dzd)}</dd>
         </dl>

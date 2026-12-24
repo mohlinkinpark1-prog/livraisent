@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(17);
+select plan(20);
 
 create function pg_temp.login(p_id uuid) returns void language plpgsql as $$
 begin
@@ -74,6 +74,9 @@ select results_eq($$ select status::text, cancel_reason, cancelled_by::text from
 select throws_ok($$ select admin_update_pricing(50, 100, 3000) $$,
   'P0001', 'Prix invalides : il faut minimum ≤ conseillé ≤ maximum', 'Prix conseillé sous le minimum refusé');
 select lives_ok($$ select admin_update_pricing(250, 150, 2000) $$, 'Nouveaux prix enregistrés');
+select is((select value from platform_settings where key = 'delivery_fee_per_km_dzd'), '30', 'Sans prix par km : inchangé');
+select throws_ok($$ select admin_update_pricing(250, 150, 2000, 3, -1) $$, 'P0001', 'Prix par km invalide', 'Prix par km négatif refusé');
+select lives_ok($$ select admin_update_pricing(250, 150, 2000, 2, 40) $$, 'Prix par km enregistré');
 
 select * from finish();
 rollback;

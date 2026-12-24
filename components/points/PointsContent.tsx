@@ -10,6 +10,7 @@ import { RechargeForm } from './RechargeForm'
 function entryLabel(e: PointsEntry, t: T): string {
   if (e.kind === 'recharge') return e.amount_dzd ? t('Recharge de {amount}', { amount: formatDzd(e.amount_dzd) }) : t('Recharge')
   if (e.kind === 'adjustment') return t('Correction de l’équipe Wassalli')
+  if (e.kind === 'promo') return t('Code promo du client')
   return e.order_id ? t('Commande {id}', { id: e.order_id.slice(0, 8) }) : t('Commande')
 }
 

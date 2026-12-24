@@ -1,13 +1,18 @@
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import { RefreshButton } from '@/components/shop/RefreshButton'
+import { ConfirmPaymentButton } from '@/components/shop/ConfirmPaymentButton'
 import { ShopOrderCard } from '@/components/shop/ShopOrderCard'
 import { PointsCard } from '@/components/points/PointsCard'
 import { requireRole } from '@/lib/auth/require-role'
+import type { Due } from '@/lib/driver/cash'
+import { formatDzd } from '@/lib/money'
 import { onTrial } from '@/lib/points'
 import { getMyShop } from '@/lib/queries/boutique'
+import { getDues } from '@/lib/queries/cash'
 import { getMyPoints } from '@/lib/queries/points'
 import { getShopOrders, type ShopOrder } from '@/lib/queries/shop-orders'
+import { getUserCards, type UserCard } from '@/lib/queries/user-cards'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { getT } from '@/lib/i18n/server'
 
@@ -28,6 +33,33 @@ async function Group({ title, orders, empty, freeTrial }: { title: string; order
   )
 }
 
+/** Argent des ventes encore chez les livreurs : la boutique confirme quand elle le reçoit. */
+async function MoneyToReceive({ dues, drivers }: { dues: Due[]; drivers: Record<string, UserCard> }) {
+  const t = await getT()
+  if (dues.length === 0) return null
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-lg font-medium">{t('Argent à recevoir')}</h2>
+      <ul className="flex flex-col gap-3">
+        {dues.map((d) => (
+          <li key={d.driverId} className="card flex flex-wrap items-center justify-between gap-3 p-4">
+            <span className="text-sm">
+              <span className="block font-semibold">
+                <bdi>{drivers[d.driverId]?.first_name ?? t('Livreur')}</bdi> · {formatDzd(d.amountDzd)}
+              </span>
+              <span className="text-zinc-500">
+                {t(d.orderIds.length > 1 ? '{n} commandes' : '{n} commande', { n: d.orderIds.length })} ·{' '}
+                {d.orderIds.map((id) => `${t('N°')} ${id.slice(0, 8)}`).join(', ')}
+              </span>
+            </span>
+            <ConfirmPaymentButton orderIds={d.orderIds} amountDzd={d.amountDzd} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 async function OrdersContent() {
   const t = await getT()
   const profile = await requireRole('boutique', '/boutique/orders')
@@ -35,7 +67,12 @@ async function OrdersContent() {
   const shop = await getMyShop(supabase, profile.id)
   if (!shop) notFound()
   const now = new Date()
-  const [groups, points] = await Promise.all([getShopOrders(supabase, shop.id, now), getMyPoints(supabase)])
+  const [groups, points, dues] = await Promise.all([
+    getShopOrders(supabase, shop.id, now),
+    getMyPoints(supabase),
+    getDues(supabase, { shopId: shop.id }),
+  ])
+  const drivers = await getUserCards(supabase, dues.map((d) => d.driverId))
   const freeTrial = points !== null && onTrial(points, now)
 
   return (
@@ -55,6 +92,7 @@ async function OrdersContent() {
       <Group title="À accepter" freeTrial={freeTrial} orders={groups.toAccept} empty="Aucune commande en attente." />
       <Group title="En préparation" freeTrial={freeTrial} orders={groups.preparing} />
       <Group title="Prêtes ou en livraison" freeTrial={freeTrial} orders={groups.withDriver} />
+      <MoneyToReceive dues={dues} drivers={drivers} />
       <Group title="Terminées aujourd’hui" freeTrial={freeTrial} orders={groups.done} />
     </>
   )

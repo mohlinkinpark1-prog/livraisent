@@ -98,7 +98,7 @@ export function CancelOrderForm({ orderId }: { orderId: string }) {
   )
 }
 
-/** Prix de livraison : conseillé, minimum, maximum. */
+/** Prix de livraison : départ, distance, minimum, maximum. */
 export function PricingForm({ initial }: { initial: Pricing }) {
   const { error, pending, run } = useAction()
   const [saved, setSaved] = useState(false)
@@ -106,14 +106,16 @@ export function PricingForm({ initial }: { initial: Pricing }) {
     suggestedDzd: String(initial.suggestedDzd),
     minDzd: String(initial.minDzd),
     maxDzd: String(initial.maxDzd),
+    includedKm: String(initial.includedKm),
+    perKmDzd: String(initial.perKmDzd),
   })
-  const field = (key: keyof typeof values, label: string) => (
+  const field = (key: keyof typeof values, label: string, step = 10) => (
     <label className="flex flex-col gap-1 text-sm">
       {label}
       <input
         type="number"
         inputMode="numeric"
-        step={10}
+        step={step}
         min={0}
         value={values[key]}
         onChange={(e) => {
@@ -135,18 +137,22 @@ export function PricingForm({ initial }: { initial: Pricing }) {
               suggestedDzd: Number(values.suggestedDzd),
               minDzd: Number(values.minDzd),
               maxDzd: Number(values.maxDzd),
+              includedKm: Number(values.includedKm),
+              perKmDzd: Number(values.perKmDzd),
             }),
           () => setSaved(true),
         )
       }}
     >
       <div className="grid gap-3 sm:grid-cols-3">
-        {field('suggestedDzd', 'Livraison conseillée (DA)')}
+        {field('suggestedDzd', 'Prix de départ (DA)')}
+        {field('includedKm', 'Km compris dans ce prix', 1)}
+        {field('perKmDzd', 'Puis, par km (DA)', 1)}
         {field('minDzd', 'Minimum (DA)')}
         {field('maxDzd', 'Maximum (DA)')}
       </div>
       <p className="text-sm text-zinc-500">
-        Le client propose un prix entre le minimum et le maximum.
+        Le prix conseillé suit la distance par la route. Le client peut proposer un autre prix, entre le minimum et le maximum.
       </p>
       <div className="flex items-center gap-3">
         <button type="submit" disabled={pending} className={primaryButton}>

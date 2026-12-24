@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { ErrandForm } from '@/components/errand/ErrandForm'
+import { getSavedAddresses } from '@/lib/queries/addresses'
+import { getMyRewards } from '@/lib/queries/referral'
 import { getDeliveryFeeRange } from '@/lib/queries/settings'
 import { getT } from '@/lib/i18n/server'
 import { createServerSupabase } from '@/lib/supabase/server'
@@ -25,8 +27,14 @@ async function myPurchaseLimit(): Promise<number | undefined> {
 export const metadata: Metadata = { title: 'Envoyer un colis · Wassalli' }
 
 async function Errand() {
-  const [range, phone, purchaseLimit] = await Promise.all([getDeliveryFeeRange(), myPhone(), myPurchaseLimit()])
-  return <ErrandForm feeRange={range} myPhone={phone} purchaseLimitDzd={purchaseLimit} />
+  const [range, phone, purchaseLimit, rewards, addresses] = await Promise.all([
+    getDeliveryFeeRange(),
+    myPhone(),
+    myPurchaseLimit(),
+    createServerSupabase().then(getMyRewards),
+    createServerSupabase().then(getSavedAddresses),
+  ])
+  return <ErrandForm feeRange={range} myPhone={phone} purchaseLimitDzd={purchaseLimit} rewards={rewards} savedAddresses={addresses} />
 }
 
 export default async function EnvoyerPage() {

@@ -23,6 +23,8 @@ export type OrderEvent =
   | 'failed'
   | 'client_cancelled'
   | 'client_confirmed'
+  | 'missing_asked'
+  | 'missing_accepted'
 
 /** Livreurs prévenus d'une course prête : en ligne, vus il y a moins de 10 min, à moins de 15 km. */
 const DRIVER_RADIUS_KM = 15
@@ -72,11 +74,11 @@ export function messagesFor(event: OrderEvent, o: OrderInfo, driverIds: string[]
       ]
     case 'ready':
       return [
-        { to: driverIds, payload: { title: 'Nouvelle course', body: `${shopName} · ${formatDzd(o.driver_amount_dzd)} pour vous`, url: '/livreur/offers' } },
+        { to: driverIds, payload: { title: 'Nouvelle course', body: `${shopName} · ${formatDzd(o.delivery_fee_dzd ?? o.driver_amount_dzd)} pour vous`, url: '/livreur/offers' } },
       ]
     case 'reminder':
       return [
-        { to: driverIds, payload: { title: 'Course toujours disponible', body: `${shopName} · ${formatDzd(o.driver_amount_dzd)} pour vous, personne ne l’a encore prise`, url: '/livreur/offers' } },
+        { to: driverIds, payload: { title: 'Course toujours disponible', body: `${shopName} · ${formatDzd(o.delivery_fee_dzd ?? o.driver_amount_dzd)} pour vous, personne ne l’a encore prise`, url: '/livreur/offers' } },
       ]
     case 'expired':
       return [
@@ -97,6 +99,10 @@ export function messagesFor(event: OrderEvent, o: OrderInfo, driverIds: string[]
       ]
     case 'client_cancelled':
       return [{ to: owner, payload: { title: 'Commande annulée par le client', body: `${formatDzd(o.total_dzd)} : ne la préparez pas`, url: '/boutique/orders' } }]
+    case 'missing_asked':
+      return [{ to: client, payload: { title: 'Un produit manque', body: `${shopName} attend votre réponse pour envoyer le reste`, url: clientUrl } }]
+    case 'missing_accepted':
+      return [{ to: owner, payload: { title: 'Le client veut le reste', body: `Préparez la commande : ${formatDzd(o.shop_amount_dzd)} pour vous`, url: '/boutique/orders' } }]
     case 'client_confirmed':
       return [
         {

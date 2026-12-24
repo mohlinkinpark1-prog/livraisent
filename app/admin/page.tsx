@@ -5,12 +5,15 @@ import { REPORT_LABELS, type ReportCategory } from '@/lib/reports/categories'
 import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge'
 import { ConfirmClientButton } from '@/components/orders/ConfirmClient'
 import { secondaryButton } from '@/components/shop/boutique-ui'
+import { ConfirmPaymentButton } from '@/components/shop/ConfirmPaymentButton'
 import { RefreshButton } from '@/components/shop/RefreshButton'
 import { requireRole } from '@/lib/auth/require-role'
 import { getAdminDrivers, getAdminOpenOrders, getAdminShops, getOpenReports, getPendingDriverReviews, getPricing, unconfirmedClients } from '@/lib/queries/admin'
 import { DOCUMENT_LABELS } from '@/lib/driver/documents'
 import { orderRef } from '@/lib/whatsapp'
 import { formatDzd } from '@/lib/money'
+import { totalDue } from '@/lib/driver/cash'
+import { getDues } from '@/lib/queries/cash'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { FR_DATE_LOCALE } from '@/lib/i18n/core'
 
@@ -52,14 +55,16 @@ function EditAccountLink({ id }: { id: string }) {
 async function AdminHome() {
   await requireRole('admin', '/admin')
   const supabase = await createServerSupabase()
-  const [orders, shops, drivers, pricing, reviews, reports] = await Promise.all([
+  const [orders, shops, drivers, pricing, reviews, reports, dues] = await Promise.all([
     getAdminOpenOrders(supabase),
     getAdminShops(supabase),
     getAdminDrivers(supabase),
     getPricing(supabase),
     getPendingDriverReviews(supabase),
     getOpenReports(supabase),
+    getDues(supabase),
   ])
+  const driverNames = new Map(drivers.map((d) => [d.id, d.profile?.full_name]))
   const toConfirm = unconfirmedClients(orders)
   const onlineDrivers = drivers.filter((d) => d.is_online && d.is_active).length
   const openShops = shops.filter((s) => s.is_open && s.is_active).length
@@ -68,7 +73,15 @@ async function AdminHome() {
     <>
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-3xl font-bold">Administration</h1>
-        <RefreshButton />
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/admin/promos" className={secondaryButton}>
+            Codes promo
+          </Link>
+          <Link href="/admin/journal" className={secondaryButton}>
+            Journal
+          </Link>
+          <RefreshButton />
+        </div>
       </header>
 
       <dl className="grid grid-cols-3 gap-3 text-center">
@@ -210,6 +223,29 @@ async function AdminHome() {
           </ul>
         )}
       </Section>
+
+      {dues.length > 0 && (
+        <Section title="Argent à remettre aux boutiques" count={dues.length}>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            {formatDzd(totalDue(dues))} encore chez les livreurs. La boutique confirme elle-même ; faites-le à sa place seulement si elle vous l’a dit.
+          </p>
+          <ul className="card divide-y divide-zinc-200 dark:divide-zinc-800">
+            {dues.map((d) => (
+              <li key={`${d.driverId}${d.shopId}`} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
+                <div>
+                  <p className="font-medium">
+                    <bdi>{driverNames.get(d.driverId) || 'Livreur'}</bdi> doit {formatDzd(d.amountDzd)} à <bdi>{d.shopName ?? 'la boutique'}</bdi>
+                  </p>
+                  <p className="text-zinc-500">
+                    {d.orderIds.length} commande{d.orderIds.length > 1 && 's'}, depuis le {when(d.since)}
+                  </p>
+                </div>
+                <ConfirmPaymentButton orderIds={d.orderIds} amountDzd={d.amountDzd} label="Argent remis" />
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
 
       <Section title="Boutiques" count={shops.length}>
         {shops.length === 0 ? (

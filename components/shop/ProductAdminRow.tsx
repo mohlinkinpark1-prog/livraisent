@@ -6,6 +6,7 @@ import type { MyProduct } from '@/lib/queries/boutique'
 import { formatDzd } from '@/lib/money'
 import { errorBox, secondaryButton } from './boutique-ui'
 import { ProductForm } from './ProductForm'
+import { OptionsEditor } from './OptionsEditor'
 import { PromoEditor } from './PromoEditor'
 import { discountPct, promoActive } from '@/lib/shop/promo'
 import { useT } from '@/components/i18n/LocaleProvider'
@@ -15,6 +16,7 @@ export function ProductAdminRow({ product }: { product: MyProduct }) {
   const t = useT()
   const [editing, setEditing] = useState(false)
   const [promoOpen, setPromoOpen] = useState(false)
+  const [optionsOpen, setOptionsOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
@@ -76,6 +78,10 @@ export function ProductAdminRow({ product }: { product: MyProduct }) {
         <button type="button" disabled={pending} className={secondaryButton} onClick={() => setEditing(true)}>
           {t('Modifier')}
         </button>
+        <button type="button" disabled={pending} className={secondaryButton} onClick={() => setOptionsOpen((v) => !v)}>
+          {t('Tailles et suppléments')}
+          {(product.options?.length ?? 0) > 0 && ` (${product.options!.length})`}
+        </button>
         <button type="button" disabled={pending} className={`${secondaryButton} text-red-700 dark:text-red-400`} onClick={() => setPromoOpen((v) => !v)}>
           {promoActive(product) ? t('Modifier la promo') : t('Mettre en promo')}
         </button>
@@ -90,6 +96,7 @@ export function ProductAdminRow({ product }: { product: MyProduct }) {
           {t('Supprimer')}
         </button>
       </div>
+      {optionsOpen && <OptionsEditor product={product} onDone={() => setOptionsOpen(false)} />}
       {promoOpen && <PromoEditor product={product} onDone={() => setPromoOpen(false)} />}
       {error && (
         <p role="alert" className={errorBox}>

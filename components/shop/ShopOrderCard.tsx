@@ -1,9 +1,10 @@
 'use client'
 
-import { Check, PackageCheck, Printer, X } from 'lucide-react'
+import { Check, PackageCheck, PackageX, Printer, X } from 'lucide-react'
 import Link from 'next/link'
 import { useState, useTransition } from 'react'
 import { acceptOrder, markOrderReady, rejectOrder } from '@/app/actions/shop-orders'
+import { reportMissing } from '@/app/actions/missing'
 import { UnconfirmedBadge } from '@/components/orders/ConfirmClient'
 import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge'
 import { formatDzd } from '@/lib/money'
@@ -21,6 +22,7 @@ export function ShopOrderCard({ order, freeTrial = false }: { order: ShopOrder; 
   const t = useT()
   const [error, setError] = useState<string | null>(null)
   const [rejecting, setRejecting] = useState(false)
+  const [missing, setMissing] = useState<string[] | null>(null)
   const [reason, setReason] = useState('')
   const [pending, startTransition] = useTransition()
 
@@ -34,6 +36,8 @@ export function ShopOrderCard({ order, freeTrial = false }: { order: ShopOrder; 
   }
 
   // Une commande prête déjà prise par un livreur ne peut plus être annulée par la boutique
+  const waiting = Boolean(order.missing_asked_at) && order.status === 'accepted'
+  const canReportMissing = !waiting && (order.status === 'pending' || order.status === 'accepted') && order.items.length > 1
   const canCancel = canTransition(order.status, 'cancelled', 'boutique')
   const time = new Date(order.created_at).toLocaleTimeString(FR_DATE_LOCALE, {
     hour: '2-digit',
@@ -58,7 +62,7 @@ export function ShopOrderCard({ order, freeTrial = false }: { order: ShopOrder; 
       <ul className="text-sm">
         {order.items.map((item, i) => (
           <li key={i} className="flex justify-between gap-2">
-            <span>
+            <span className={item.missing ? 'line-through' : undefined}>
               {item.quantity} × {item.product_name}
             </span>
             <span className="tabular-nums">{formatDzd(item.line_total_dzd)}</span>
@@ -89,7 +93,44 @@ export function ShopOrderCard({ order, freeTrial = false }: { order: ShopOrder; 
         <p className="text-sm text-zinc-600 dark:text-zinc-400">{t('Motif :')} {t(order.cancel_reason)}</p>
       )}
 
-      {rejecting ? (
+      {waiting && (
+        <p role="status" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+          {t('Le client doit dire s’il veut le reste. Attendez sa réponse avant de préparer.')}
+        </p>
+      )}
+
+      {missing ? (
+        <form
+          className="flex flex-col gap-2 text-sm"
+          onSubmit={(e) => {
+            e.preventDefault()
+            run(() => reportMissing(order.id, missing), () => setMissing(null))
+          }}
+        >
+          <fieldset>
+            <legend className="font-medium">{t('Que manque-t-il ?')}</legend>
+            {order.items.map((item) => (
+              <label key={item.id} className="flex min-h-11 items-center gap-3">
+                <input
+                  type="checkbox"
+                  checked={missing.includes(item.id!)}
+                  onChange={(e) => setMissing(e.target.checked ? [...missing, item.id!] : missing.filter((id) => id !== item.id))}
+                />
+                <bdi>{item.product_name}</bdi>
+              </label>
+            ))}
+          </fieldset>
+          <p className="text-zinc-500">{t('Le client choisit de recevoir le reste ou d’annuler. La commande est acceptée sans ces produits.')}</p>
+          <div className="flex gap-2">
+            <button type="submit" disabled={pending || missing.length === 0} className={`${primaryButton} min-h-11`}>
+              {t('Demander au client')}
+            </button>
+            <button type="button" onClick={() => setMissing(null)} className={secondaryButton}>
+              {t('Retour')}
+            </button>
+          </div>
+        </form>
+      ) : rejecting ? (
         <form
           className="flex flex-col gap-2"
           onSubmit={(e) => {
@@ -125,7 +166,7 @@ export function ShopOrderCard({ order, freeTrial = false }: { order: ShopOrder; 
               {t('Accepter')}
             </button>
           )}
-          {order.status === 'accepted' && (
+          {order.status === 'accepted' && !waiting && (
             <button type="button" disabled={pending} onClick={() => run(() => markOrderReady(order.id))} className={`${primaryButton} min-h-11`}>
               <PackageCheck aria-hidden className="h-5 w-5" />
               {t('Commande prête')}
@@ -135,6 +176,12 @@ export function ShopOrderCard({ order, freeTrial = false }: { order: ShopOrder; 
             <Printer aria-hidden className="h-5 w-5" />
             {t('Bon à imprimer')}
           </Link>
+          {canReportMissing && (
+            <button type="button" disabled={pending} onClick={() => setMissing([])} className={`${secondaryButton} min-h-11`}>
+              <PackageX aria-hidden className="h-5 w-5" />
+              {t('Produit manquant')}
+            </button>
+          )}
           {canCancel && (
             <button type="button" disabled={pending} onClick={() => setRejecting(true)} className={`${secondaryButton} min-h-11`}>
               <X aria-hidden className="h-5 w-5" />

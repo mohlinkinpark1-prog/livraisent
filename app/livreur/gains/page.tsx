@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { requireRole } from '@/lib/auth/require-role'
+import { DriverCash } from '@/components/driver/DriverCash'
 import type { EarningBucket } from '@/lib/driver/earnings'
 import { dateLocale, translator, type T } from '@/lib/i18n/core'
 import { getLocale, getT } from '@/lib/i18n/server'
 import { formatDzd } from '@/lib/money'
+import { getCashToday, getDues } from '@/lib/queries/cash'
 import { getDriverEarnings } from '@/lib/queries/driver'
 import { createServerSupabase } from '@/lib/supabase/server'
 
@@ -27,7 +29,12 @@ function Total({ label, bucket, t }: { label: string; bucket: EarningBucket; t: 
 async function EarningsContent() {
   const profile = await requireRole('livreur', '/livreur/gains')
   const supabase = await createServerSupabase() // appelle io() : l'heure ci-dessous est lue à la requête
-  const summary = await getDriverEarnings(supabase, profile.id, new Date())
+  const now = new Date()
+  const [summary, cashToday, dues] = await Promise.all([
+    getDriverEarnings(supabase, profile.id, now),
+    getCashToday(supabase, profile.id, now),
+    getDues(supabase, { driverId: profile.id }),
+  ])
   const locale = await getLocale()
   const t = translator(locale)
   const fmt = dateLocale(locale)
@@ -37,6 +44,8 @@ async function EarningsContent() {
 
   return (
     <>
+      <DriverCash cashTodayDzd={cashToday} dues={dues} t={t} />
+
       <section className="grid grid-cols-2 gap-3">
         <Total label={t('Aujourd’hui')} bucket={summary.today} t={t} />
         <Total label={t('Cette semaine')} bucket={summary.week} t={t} />

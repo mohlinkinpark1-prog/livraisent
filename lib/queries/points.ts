@@ -3,7 +3,7 @@ import type { MyPoints, PointsPack } from '@/lib/points'
 
 export type PointsEntry = {
   id: string
-  kind: 'recharge' | 'order' | 'adjustment'
+  kind: 'recharge' | 'order' | 'adjustment' | 'promo'
   points: number
   cost: number | null
   amount_dzd: number | null

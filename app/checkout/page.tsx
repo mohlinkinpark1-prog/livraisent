@@ -1,14 +1,18 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { CheckoutForm } from '@/components/checkout/CheckoutForm'
+import { getSavedAddresses } from '@/lib/queries/addresses'
+import { getMyRewards } from '@/lib/queries/referral'
 import { getDeliveryFeeRange } from '@/lib/queries/settings'
 import { getT } from '@/lib/i18n/server'
+import { createServerSupabase } from '@/lib/supabase/server'
 
 export const metadata: Metadata = { title: 'Commander · Wassalli' }
 
 async function Checkout() {
-  const range = await getDeliveryFeeRange()
-  return <CheckoutForm feeRange={range} />
+  const supabase = await createServerSupabase()
+  const [range, rewards, addresses] = await Promise.all([getDeliveryFeeRange(), getMyRewards(supabase), getSavedAddresses(supabase)])
+  return <CheckoutForm feeRange={range} rewards={rewards} savedAddresses={addresses} />
 }
 
 export default async function CheckoutPage() {

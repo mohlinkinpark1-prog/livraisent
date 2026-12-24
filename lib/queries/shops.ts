@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { OpeningHours } from '@/lib/shop/hours'
+import type { OptionGroup } from '@/lib/shop/options'
 import type { ShopCategory } from '@/lib/shop/categories'
 import { createPublicSupabase } from '@/lib/supabase/public'
 
@@ -11,6 +12,7 @@ export type Shop = {
   is_open: boolean
   opening_hours?: OpeningHours | null
   category?: ShopCategory
+  max_distance_km?: number | null
 }
 export type Product = {
   id: string
@@ -21,10 +23,11 @@ export type Product = {
   image_url: string | null
   promo_price_dzd?: number | null
   promo_ends_at?: string | null
+  options?: OptionGroup[]
 }
 
-const SHOP_COLUMNS = 'id, name, description, address, is_open, opening_hours, category'
-const PRODUCT_COLUMNS = 'id, shop_id, name, description, price_dzd, image_url, promo_price_dzd, promo_ends_at'
+const SHOP_COLUMNS = 'id, name, description, address, is_open, opening_hours, category, max_distance_km'
+const PRODUCT_COLUMNS = 'id, shop_id, name, description, price_dzd, image_url, promo_price_dzd, promo_ends_at, options'
 
 /** Boutiques ouvertes et actives, par ordre alphabétique. */
 export async function getOpenShops(supabase: SupabaseClient = createPublicSupabase()): Promise<Shop[]> {

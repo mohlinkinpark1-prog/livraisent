@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 import { requireRole } from '@/lib/auth/require-role'
@@ -39,6 +40,10 @@ async function StatsContent() {
         <Tile value={formatDzd(stats.month.salesDzd)} label={t('ventes sur 30 jours')} />
         <Tile value={formatDzd(stats.month.averageDzd)} label={t('panier moyen')} />
       </section>
+
+      <Link href="/boutique/releve" className="btn-ghost self-start">
+        {t('Relevé du mois')}
+      </Link>
 
       <section className="card flex flex-col gap-3 p-4">
         <h2 className="font-medium">{t('7 derniers jours')}</h2>
