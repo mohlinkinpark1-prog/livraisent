@@ -46,6 +46,18 @@ export async function setAccountActive(profileId: string, active: boolean): Prom
   return {}
 }
 
+/** Marque des messages WhatsApp comme traités. */
+export async function handleWhatsapp(messageIds: string[]): Promise<Result> {
+  const ids = z.array(z.string().min(1).max(300)).min(1).max(200).safeParse(messageIds)
+  if (!ids.success) return { error: 'Message introuvable' }
+  const c = await adminClient()
+  if ('error' in c) return { error: c.error }
+  const { error } = await c.supabase.rpc('admin_handle_whatsapp', { p_ids: ids.data })
+  if (error) return dbError(error)
+  revalidatePath('/admin/messages')
+  return {}
+}
+
 /** Annule une commande en cours avec un motif (visible par le client). */
 export async function adminCancelOrder(orderId: string, reason: string): Promise<Result> {
   if (!id.safeParse(orderId).success) return { error: 'Commande introuvable' }

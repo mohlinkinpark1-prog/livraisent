@@ -9,21 +9,69 @@ export function validSignature(body: string, header: string | null, secret: stri
   return received.length === expected.length && timingSafeEqual(received, expected)
 }
 
-type Message = { from?: unknown; type?: unknown; text?: { body?: unknown } }
-type Payload = { entry?: Array<{ changes?: Array<{ value?: { messages?: Message[] } }> }> }
+type Message = { id?: unknown; from?: unknown; timestamp?: unknown; type?: unknown; text?: { body?: unknown } }
+type Value = {
+  metadata?: { display_phone_number?: unknown }
+  contacts?: Array<{ wa_id?: unknown; profile?: { name?: unknown } }>
+  messages?: Message[]
+}
+type Payload = { entry?: Array<{ changes?: Array<{ value?: Value }> }> }
+
+function valuesIn(payload: unknown): Value[] {
+  return ((payload as Payload | null)?.entry ?? []).flatMap((e) => (e?.changes ?? []).flatMap((c) => c?.value ?? []))
+}
 
 /**
- * Messages texte envoyés par un mobile algérien et qui citent au moins un numéro
- * de commande. `from` est le numéro garanti par WhatsApp ; il peut manquer si la
- * personne le cache derrière un nom d'utilisateur : l'admin confirme alors à la main.
+ * Le message texte d'un mobile algérien qui cite au moins un numéro de commande.
+ * `from` est le numéro garanti par WhatsApp ; il peut manquer si la personne le
+ * cache derrière un nom d'utilisateur : l'admin confirme alors à la main.
  */
-export function confirmationsIn(payload: unknown): IncomingConfirmation[] {
-  const messages = ((payload as Payload | null)?.entry ?? []).flatMap((e) =>
-    (e?.changes ?? []).flatMap((c) => c?.value?.messages ?? []),
-  )
-  return messages.flatMap((m) => {
-    if (typeof m?.from !== 'string' || !/^213[5-7]\d{8}$/.test(m.from) || typeof m.text?.body !== 'string') return []
-    const refs = [...new Set(m.text.body.toLowerCase().match(/\b[0-9a-f]{8}\b/g) ?? [])].slice(0, 5)
-    return refs.length ? [{ phone: `0${m.from.slice(3)}`, refs }] : []
+function confirmationOf(m: Message): IncomingConfirmation | null {
+  if (typeof m?.from !== 'string' || !/^213[5-7]\d{8}$/.test(m.from) || typeof m.text?.body !== 'string') return null
+  const refs = [...new Set(m.text.body.toLowerCase().match(/\b[0-9a-f]{8}\b/g) ?? [])].slice(0, 5)
+  return refs.length ? { phone: `0${m.from.slice(3)}`, refs } : null
+}
+
+export type InboxMessage = { id: string; phone: string | null; name: string | null; body: string; sent_at: string }
+export type IncomingMessage = { confirmation: IncomingConfirmation | null; inbox: InboxMessage | null }
+
+/** Ce qu'on affiche à la place d'un message sans texte. */
+const KINDS: Record<string, string> = {
+  image: 'Photo',
+  video: 'Vidéo',
+  audio: 'Message vocal',
+  document: 'Document',
+  sticker: 'Autocollant',
+  location: 'Position',
+  contacts: 'Contact',
+}
+
+/**
+ * Messages reçus : la confirmation de commande qu'ils contiennent, et ce qu'il
+ * faut garder pour l'admin. Seuls les messages envoyés au contact de Wassalli
+ * (`inboxNumber`) sont gardés, jamais ceux d'un autre numéro relié à la même app.
+ */
+export function messagesIn(payload: unknown, inboxNumber: string): IncomingMessage[] {
+  return valuesIn(payload).flatMap((v) => {
+    const forInbox = String(v.metadata?.display_phone_number ?? '').replace(/\D/g, '') === inboxNumber
+    return (v.messages ?? []).map((m) => {
+      const confirmation = confirmationOf(m)
+      if (!forInbox || typeof m?.id !== 'string' || m.type === 'reaction') return { confirmation, inbox: null }
+      const phone = typeof m.from === 'string' && /^\d{6,15}$/.test(m.from) ? m.from : null
+      const contact = v.contacts?.find((c) => c?.wa_id === m.from) ?? (v.contacts?.length === 1 ? v.contacts[0] : undefined)
+      const name = typeof contact?.profile?.name === 'string' ? contact.profile.name.slice(0, 120) : null
+      const text = typeof m.text?.body === 'string' ? m.text.body.slice(0, 4096) : null
+      const seconds = Number(m.timestamp)
+      return {
+        confirmation,
+        inbox: {
+          id: m.id,
+          phone,
+          name,
+          body: text ?? `[${KINDS[String(m.type)] ?? 'Message non lisible ici'}]`,
+          sent_at: new Date(seconds > 0 ? seconds * 1000 : Date.now()).toISOString(),
+        },
+      }
+    })
   })
 }

@@ -334,3 +334,14 @@ test.describe('contrôle des comptes', () => {
     expect(response?.ok() || response?.status() === 404).toBeTruthy()
   })
 })
+
+test('l’admin lit un message WhatsApp et le range', async ({ context, page }) => {
+  await loginAs(context, 'admin')
+  await page.goto('/admin/messages')
+  await expect(page.locator('main:visible')).toContainText('C\'est pour demain matin')
+  await expect(page.getByRole('link', { name: 'Répondre sur WhatsApp' })).toHaveAttribute('href', 'https://wa.me/213555112233')
+  await page.getByRole('button', { name: 'Marquer traité' }).click()
+  await expect(page.getByText('Aucun message en attente.')).toBeVisible()
+  await page.getByRole('link', { name: 'Traités' }).click()
+  await expect(page.locator('main:visible')).toContainText('Amina')
+})

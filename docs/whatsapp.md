@@ -7,7 +7,8 @@ Sans ces réglages, rien ne change : l'admin ou le livreur confirme à la main.
 
 ## Réglages
 
-1. Un numéro algérien **qui n'est pas utilisé dans WhatsApp** (une autre puce).
+1. Un numéro algérien **qui n'est pas utilisé dans WhatsApp** : aujourd'hui le contact
+   de Wassalli, 0671 77 71 34.
    Un numéro déjà sur WhatsApp doit d'abord être supprimé de l'application.
 2. Sur [developers.facebook.com](https://developers.facebook.com) : créer une app,
    ajouter WhatsApp, puis ajouter ce numéro (code reçu par SMS ou appel).
@@ -22,6 +23,17 @@ Sans ces réglages, rien ne change : l'admin ou le livreur confirme à la main.
 5. Commander sans compte et envoyer le message : la page doit se débloquer seule.
    Remplir `NEXT_PUBLIC_WHATSAPP_CONFIRM_NUMBER` en dernier : dès qu'il est réglé,
    les clients écrivent à ce numéro et plus au contact de Wassalli.
+
+## Messages des clients
+
+Le numéro relié à Meta ne s'ouvre plus dans l'application WhatsApp. Les messages
+envoyés au contact de Wassalli (`lib/contact.json`) arrivent sur `/admin/messages` et
+les admins reçoivent une notification. Les confirmations réussies y sont déjà rangées
+dans « Traités ». Tout est effacé après 90 jours.
+
+« Répondre » ouvre le WhatsApp de l'admin : c'est gratuit, mais le client voit le
+numéro de l'admin. Répondre depuis le numéro de Wassalli passerait par l'API de Meta,
+payante par message depuis le 1er octobre 2026 (moyen de paiement obligatoire).
 
 ## Cas où la confirmation reste manuelle
 

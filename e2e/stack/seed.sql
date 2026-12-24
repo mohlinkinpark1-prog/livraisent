@@ -76,3 +76,7 @@ insert into points_accounts (user_id, balance, trial_ends_at) values
  ('00000000-0000-4000-8000-00000000b002', 0, now() + interval '5 days'),
  ('00000000-0000-4000-8000-00000000b003', 0, now() - interval '1 day'),
  ('00000000-0000-4000-8000-00000000d001', 0, now() + interval '20 days');
+-- questions reçues sur WhatsApp
+insert into whatsapp_messages (id, phone, name, body, sent_at) values
+ ('wamid.e2e1','213555112233','Amina','السلام عليكم، هل توصلون إلى المدية؟',now()-interval '10 minutes'),
+ ('wamid.e2e2','213555112233','Amina','C''est pour demain matin',now()-interval '9 minutes');
