@@ -166,7 +166,7 @@ export function AddressPicker({
 
       {value && (
         <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm text-link">
-          {t(summaryLabel)} <bdi>{value.address}</bdi>
+          {t(summaryLabel)} <bdi>{t(value.address)}</bdi>
         </p>
       )}
     </div>

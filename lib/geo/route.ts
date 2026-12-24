@@ -1,3 +1,4 @@
+import { translator, type T } from '@/lib/i18n/core'
 import type { LatLng } from '@/lib/types'
 
 export type RouteProfile = 'driving-car' | 'cycling-regular'
@@ -40,8 +41,8 @@ export async function getRoute(
 }
 
 /** « 12 min », « 1 h 05 ». */
-export function formatDuration(seconds: number): string {
+export function formatDuration(seconds: number, t: T = translator('fr')): string {
   const min = Math.max(1, Math.round(seconds / 60))
-  if (min < 60) return `${min} min`
-  return `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}`
+  if (min < 60) return t('{n} min', { n: min })
+  return t('{h} h {m}', { h: Math.floor(min / 60), m: String(min % 60).padStart(2, '0') })
 }

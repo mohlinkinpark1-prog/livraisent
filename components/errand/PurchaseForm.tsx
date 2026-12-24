@@ -42,7 +42,7 @@ export function PurchaseForm({ orderId, budgetDzd, list }: { orderId: string; bu
     const value = Number(amount)
     if (!photoDone) return setError(t('Ajoutez la photo du ticket de caisse'))
     if (!Number.isInteger(value) || value < 1) return setError(t('Indiquez le montant du ticket en dinars'))
-    if (value > budgetDzd) return setError(t('Le montant dépasse le budget du client ({budget})', { budget: formatDzd(budgetDzd) }))
+    if (value > budgetDzd) return setError(t('Le montant dépasse le budget du client ({budget})', { budget: formatDzd(budgetDzd, t) }))
     setError(null)
     startTransition(async () => {
       const result = await recordPurchase(orderId, value)
@@ -53,7 +53,7 @@ export function PurchaseForm({ orderId, budgetDzd, list }: { orderId: string; bu
 
   return (
     <section aria-labelledby="achats" className="card flex flex-col gap-3 p-4">
-      <h2 id="achats" className="font-semibold">{t('Achats à faire · budget {budget}', { budget: formatDzd(budgetDzd) })}</h2>
+      <h2 id="achats" className="font-semibold">{t('Achats à faire · budget {budget}', { budget: formatDzd(budgetDzd, t) })}</h2>
       {list && <p className="text-sm">{list}</p>}
       <p className="text-sm text-zinc-500">
         {t('Prenez le ticket en photo et notez le montant. Le client vous rembourse à la livraison.')}

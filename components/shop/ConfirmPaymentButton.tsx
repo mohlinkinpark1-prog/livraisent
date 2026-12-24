@@ -12,7 +12,7 @@ export function ConfirmPaymentButton({ orderIds, amountDzd, label = 'J’ai reç
   const t = useT()
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
-  const amount = formatDzd(amountDzd)
+  const amount = formatDzd(amountDzd, t)
   return (
     <div className="flex flex-col gap-2">
       <button

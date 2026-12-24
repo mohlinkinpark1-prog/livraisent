@@ -26,11 +26,11 @@ export function HistoryList({ entries, hrefFor, amount, locale = 'fr' }: Props) 
             <span className="flex flex-col text-sm">
               <span className="font-medium"><bdi>{e.kind === 'errand' ? `${t('Colis :')} ${e.item_description ?? t('livraison libre')}` : (e.shop?.name ?? t('Boutique'))}</bdi></span>
               <span className="text-zinc-500">
-                {formatWhen(e.created_at, dateLocale(locale))} · {e.delivery_address}
+                {formatWhen(e.created_at, dateLocale(locale))} · {t(e.delivery_address)}
               </span>
             </span>
             <span className="flex items-center gap-3">
-              <span className="font-semibold tabular-nums">{formatDzd(amount === 'total' ? e.total_dzd : earningOf(e))}</span>
+              <span className="font-semibold tabular-nums">{formatDzd(amount === 'total' ? e.total_dzd : earningOf(e), t)}</span>
               <OrderStatusBadge status={e.status} kind={e.kind} />
             </span>
           </Link>

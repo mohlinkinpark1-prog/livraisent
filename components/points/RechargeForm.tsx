@@ -47,7 +47,7 @@ export function RechargeForm({ packs, paymentInfo, last }: { packs: PointsPack[]
         <h2 className="font-medium">{t('Recharge en attente')}</h2>
         <p role="status" className="text-sm">
           {t('{amount} pour {n} points. L’équipe Wassalli vérifie votre paiement, puis ajoute les points.', {
-            amount: formatDzd(last.amount_dzd),
+            amount: formatDzd(last.amount_dzd, t),
             n: last.points,
           })}
         </p>
@@ -90,7 +90,7 @@ export function RechargeForm({ packs, paymentInfo, last }: { packs: PointsPack[]
             >
               <input type="radio" name="amount" className="sr-only" checked={amount === p.amount_dzd} onChange={() => setAmount(p.amount_dzd)} />
               <span className="font-semibold tabular-nums">{t('{n} points', { n: p.points })}</span>
-              <span className="text-sm tabular-nums text-zinc-600 dark:text-zinc-400">{formatDzd(p.amount_dzd)}</span>
+              <span className="text-sm tabular-nums text-zinc-600 dark:text-zinc-400">{formatDzd(p.amount_dzd, t)}</span>
             </label>
           ))}
         </div>

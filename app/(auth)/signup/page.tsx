@@ -1,10 +1,9 @@
-import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { AuthForm } from '@/components/auth/AuthForm'
 import { safeNextPath, SIGNUP_INTENTS, type SignupIntent } from '@/lib/auth/validation'
-import { getT } from '@/lib/i18n/server'
+import { getT, pageTitle } from '@/lib/i18n/server'
 
-export const metadata: Metadata = { title: 'Inscription · Wassalli' }
+export const generateMetadata = pageTitle('Inscription')
 
 type Props = { searchParams: Promise<{ next?: string; as?: string }> }
 

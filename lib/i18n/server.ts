@@ -1,4 +1,5 @@
 import 'server-only'
+import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE, translator, type Locale, type T } from './core'
 
@@ -11,4 +12,9 @@ export async function getLocale(): Promise<Locale> {
 /** Fonction de traduction pour un composant serveur. */
 export async function getT(): Promise<T> {
   return translator(await getLocale())
+}
+
+/** Titre de l'onglet dans la langue choisie : `export const generateMetadata = pageTitle('Mon compte')`. */
+export function pageTitle(fr: string, extra?: Metadata): () => Promise<Metadata> {
+  return async () => ({ ...extra, title: `${(await getT())(fr)} · Wassalli` })
 }

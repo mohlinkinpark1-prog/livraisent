@@ -52,7 +52,7 @@ async function ShopContent({ params }: Props) {
           <h1 className="text-2xl leading-tight font-bold first-letter:uppercase sm:text-3xl"><bdi>{shop.name}</bdi></h1>
           <p className="flex items-center gap-1 text-sm text-zinc-500">
             <MapPin aria-hidden className="h-4 w-4 shrink-0" />
-            {shop.address}
+            {t(shop.address)}
           </p>
           {shop.max_distance_km && <p className="text-sm text-zinc-500">{t('Livre jusqu’à {n} km', { n: shop.max_distance_km })}</p>}
           {shop.description && <p className="text-zinc-600 dark:text-zinc-400">{shop.description}</p>}
@@ -94,6 +94,7 @@ async function ShopContent({ params }: Props) {
           {products.map((product) => (
             <li key={product.id}>
               <ProductCard
+                t={t}
                 product={product}
                 now={now}
                 action={<AddToCartButton product={product} shopName={shop.name} disabled={!canOrder} />}

@@ -3,6 +3,7 @@
 import { Download, FileUp } from 'lucide-react'
 import { useMemo, useRef, useState, useTransition } from 'react'
 import { importProducts, type ImportResult } from '@/app/actions/shop'
+import { formatDzd } from '@/lib/money'
 import { useT } from '@/components/i18n/LocaleProvider'
 import {
   detectMapping,
@@ -197,7 +198,7 @@ export function ProductImport({ shopName, products }: { shopName: string; produc
                     <select value={tableIndex} onChange={(e) => chooseTable(Number(e.target.value))}>
                       {tables.map((tb, i) => (
                         <option key={i} value={i}>
-                          {tb.name} ({t('{n} ligne(s)', { n: tb.rows.length })})
+                          {/^(Feuille( \d+)?|Liste)$/.test(tb.name) ? t(tb.name) : tb.name} ({t('{n} ligne(s)', { n: tb.rows.length })})
                         </option>
                       ))}
                     </select>
@@ -214,7 +215,7 @@ export function ProductImport({ shopName, products }: { shopName: string; produc
                       <option value="">{t('— aucune —')}</option>
                       {table.headers.map((h, i) => (
                         <option key={i} value={i}>
-                          {h || t('Colonne {n}', { n: i + 1 })}
+                          {h ? (/^Colonne [A-Z]+$/.test(h) ? t(h) : h) : t('Colonne {n}', { n: i + 1 })}
                           {sampleOf(table, i)}
                         </option>
                       ))}
@@ -229,7 +230,7 @@ export function ProductImport({ shopName, products }: { shopName: string; produc
               {parsed.items.slice(0, 5).map((it) => (
                 <li key={it.name} className="flex justify-between gap-2">
                   <span className="truncate">{it.name}{it.is_available === false ? ` · ${t('rupture')}` : ''}</span>
-                  <span className="tabular-nums">{it.price_dzd} DA</span>
+                  <span className="tabular-nums">{formatDzd(it.price_dzd, t)}</span>
                 </li>
               ))}
               {parsed.items.length > 5 && <li className="text-zinc-500">{t('et {n} autre(s)…', { n: parsed.items.length - 5 })}</li>}

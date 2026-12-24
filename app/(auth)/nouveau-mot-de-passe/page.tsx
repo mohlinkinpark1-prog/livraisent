@@ -1,8 +1,8 @@
-import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { NewPasswordForm } from '@/components/auth/NewPasswordForm'
+import { pageTitle } from '@/lib/i18n/server'
 
-export const metadata: Metadata = { title: 'Nouveau mot de passe · Wassalli', referrer: 'no-referrer', robots: { index: false } }
+export const generateMetadata = pageTitle('Nouveau mot de passe', { referrer: 'no-referrer', robots: { index: false } })
 
 type Props = { searchParams: Promise<{ token?: string | string[] }> }
 

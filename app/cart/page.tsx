@@ -66,7 +66,7 @@ export default function CartPage() {
 
       <div className="flex items-center justify-between border-t border-zinc-200 pt-4 text-lg dark:border-zinc-800">
         <span>{t('Sous-total')}</span>
-        <span className="font-semibold tabular-nums">{formatDzd(cartTotal(cart))}</span>
+        <span className="font-semibold tabular-nums">{formatDzd(cartTotal(cart), t)}</span>
       </div>
       <p className="text-sm text-zinc-500">
         {t('La livraison s’ajoute à l’étape suivante. Paiement en espèces.')}

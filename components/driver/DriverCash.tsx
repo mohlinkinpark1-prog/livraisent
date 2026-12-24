@@ -11,11 +11,11 @@ export function DriverCash({ cashTodayDzd, dues, t }: { cashTodayDzd: number; du
       <dl className="grid grid-cols-2 gap-3">
         <div>
           <dt className="text-sm text-zinc-500">{t('Encaissé aujourd’hui')}</dt>
-          <dd className="text-2xl font-semibold tabular-nums">{formatDzd(cashTodayDzd)}</dd>
+          <dd className="text-2xl font-semibold tabular-nums">{formatDzd(cashTodayDzd, t)}</dd>
         </div>
         <div>
           <dt className="text-sm text-zinc-500">{t('À remettre aux boutiques')}</dt>
-          <dd className="text-2xl font-semibold tabular-nums text-link">{formatDzd(totalDue(dues))}</dd>
+          <dd className="text-2xl font-semibold tabular-nums text-link">{formatDzd(totalDue(dues), t)}</dd>
         </div>
       </dl>
       {dues.length === 0 ? (
@@ -30,7 +30,7 @@ export function DriverCash({ cashTodayDzd, dues, t }: { cashTodayDzd: number; du
                   <span className="text-zinc-500">{t(d.orderIds.length > 1 ? '{n} commandes' : '{n} commande', { n: d.orderIds.length })}</span>
                 </span>
                 <span className="flex items-center gap-3">
-                  <span className="font-semibold tabular-nums">{formatDzd(d.amountDzd)}</span>
+                  <span className="font-semibold tabular-nums">{formatDzd(d.amountDzd, t)}</span>
                   {d.shopPhone && (
                     <a href={`tel:${d.shopPhone}`} aria-label={`${t('Appeler la boutique')} ${d.shopName ?? ''}`} className="grid h-11 w-11 place-items-center rounded-full bg-brand-soft text-link">
                       <Phone aria-hidden className="h-5 w-5" />

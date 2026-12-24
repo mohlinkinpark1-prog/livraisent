@@ -1,16 +1,15 @@
-import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { requireRole } from '@/lib/auth/require-role'
 import { DriverCash } from '@/components/driver/DriverCash'
 import type { EarningBucket } from '@/lib/driver/earnings'
 import { dateLocale, translator, type T } from '@/lib/i18n/core'
-import { getLocale, getT } from '@/lib/i18n/server'
+import { getLocale, getT, pageTitle } from '@/lib/i18n/server'
 import { formatDzd } from '@/lib/money'
 import { getCashToday, getDues } from '@/lib/queries/cash'
 import { getDriverEarnings } from '@/lib/queries/driver'
 import { createServerSupabase } from '@/lib/supabase/server'
 
-export const metadata: Metadata = { title: 'Mes gains · Wassalli' }
+export const generateMetadata = pageTitle('Mes gains')
 
 function courses(t: T, n: number) {
   return t(n > 1 ? '{n} courses livrées' : '{n} course livrée', { n })
@@ -20,7 +19,7 @@ function Total({ label, bucket, t }: { label: string; bucket: EarningBucket; t: 
   return (
     <div className="card p-4">
       <p className="text-sm text-zinc-500">{label}</p>
-      <p className="text-2xl font-semibold tabular-nums">{formatDzd(bucket.earnedDzd)}</p>
+      <p className="text-2xl font-semibold tabular-nums">{formatDzd(bucket.earnedDzd, t)}</p>
       <p className="text-sm text-zinc-500">{courses(t, bucket.delivered)}</p>
     </div>
   )
@@ -61,7 +60,7 @@ async function EarningsContent() {
                 <span className="block h-full rounded-full bg-brand" style={{ width: `${(d.earnedDzd / max) * 100}%` }} />
               </span>
               <span className="text-end tabular-nums">
-                {formatDzd(d.earnedDzd)}
+                {formatDzd(d.earnedDzd, t)}
                 <span className="text-zinc-500"> · {d.delivered}</span>
               </span>
             </li>
@@ -76,7 +75,7 @@ async function EarningsContent() {
             <li key={w.start} className="flex items-center justify-between gap-3 py-2 text-sm">
               <span>{i === 0 ? t('Cette semaine') : t('Semaine du {date}', { date: dayMonth(w.start) })}</span>
               <span className="text-end tabular-nums">
-                <span className="font-semibold">{formatDzd(w.earnedDzd)}</span>
+                <span className="font-semibold">{formatDzd(w.earnedDzd, t)}</span>
                 <span className="block text-xs text-zinc-500">{courses(t, w.delivered)}</span>
               </span>
             </li>

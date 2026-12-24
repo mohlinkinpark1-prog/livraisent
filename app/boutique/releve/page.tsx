@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
@@ -7,7 +6,7 @@ import { PrintButton } from '@/components/shop/PrintButton'
 import { StatementDownload } from '@/components/shop/StatementDownload'
 import { requireRole } from '@/lib/auth/require-role'
 import { dateLocale, translator } from '@/lib/i18n/core'
-import { getLocale, getT } from '@/lib/i18n/server'
+import { getLocale, getT, pageTitle } from '@/lib/i18n/server'
 import { formatDzd } from '@/lib/money'
 import { getMyShop } from '@/lib/queries/boutique'
 import { getStatementOrders } from '@/lib/queries/statement'
@@ -15,7 +14,7 @@ import { currentMonth, itemsLabel, parseMonth, shiftMonth, summarize } from '@/l
 import { createServerSupabase } from '@/lib/supabase/server'
 import { orderRef } from '@/lib/whatsapp'
 
-export const metadata: Metadata = { title: 'Relevé du mois · Wassalli' }
+export const generateMetadata = pageTitle('Relevé du mois')
 
 type Props = { searchParams: Promise<{ mois?: string | string[] }> }
 
@@ -69,7 +68,7 @@ async function StatementContent({ searchParams }: Props) {
         {totals.map(([label, amount]) => (
           <div key={label}>
             <dt className="text-sm text-zinc-500">{label}</dt>
-            <dd className="text-xl font-semibold tabular-nums">{formatDzd(amount)}</dd>
+            <dd className="text-xl font-semibold tabular-nums">{formatDzd(amount, t)}</dd>
           </div>
         ))}
       </dl>
@@ -91,7 +90,7 @@ async function StatementContent({ searchParams }: Props) {
                   </p>
                 </div>
                 <div className="shrink-0 text-end">
-                  <p className="font-semibold tabular-nums">{formatDzd(o.shop_amount_dzd)}</p>
+                  <p className="font-semibold tabular-nums">{formatDzd(o.shop_amount_dzd, t)}</p>
                   <p className="text-zinc-500">{paid(o.shop_paid_at)}</p>
                 </div>
               </li>

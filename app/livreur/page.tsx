@@ -100,7 +100,7 @@ async function LivreurHome() {
       <EnableNotifications reason={t('Soyez prévenu dès qu’une course est prête près de vous.')} />
       <section aria-label={t('Aujourd’hui')} className="grid grid-cols-3 gap-3">
         <Stat value={stats.delivered} label={t(stats.delivered > 1 ? 'livrées aujourd’hui' : 'livrée aujourd’hui')} />
-        <Stat value={formatDzd(stats.earnedDzd)} label={t('gagnés aujourd’hui')} />
+        <Stat value={formatDzd(stats.earnedDzd, t)} label={t('gagnés aujourd’hui')} />
         <Stat value={stats.inProgress} label={t('en cours')} />
       </section>
       {current && (
@@ -119,7 +119,7 @@ async function LivreurHome() {
         <Link href="/livreur/gains" className="card flex items-center gap-4 p-4 hover:bg-brand-soft/50">
           <HandCoins aria-hidden className="h-6 w-6 shrink-0 text-link" />
           <span className="flex-1">
-            <span className="block font-semibold">{t('{amount} à remettre aux boutiques', { amount: formatDzd(totalDue(dues)) })}</span>
+            <span className="block font-semibold">{t('{amount} à remettre aux boutiques', { amount: formatDzd(totalDue(dues), t) })}</span>
             <span className="block text-sm text-zinc-500">{t('Voir ma caisse')}</span>
           </span>
           <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-zinc-500 rtl:rotate-180" />

@@ -102,14 +102,14 @@ export function DeliveryTracker({ status, shop, destination, driverPosition, kin
           )}
           {approximate && driverPosition?.accuracyM && (
             <span role="note" className="rounded-full bg-amber-100 px-3 py-1 text-amber-900 dark:bg-amber-950 dark:text-amber-200">
-              {t('Position approximative du livreur ({accuracy})', { accuracy: formatAccuracy(driverPosition.accuracyM) })}
+              {t('Position approximative du livreur ({accuracy})', { accuracy: formatAccuracy(driverPosition.accuracyM, t) })}
             </span>
           )}
           {route && fresh?.live && !approximate && (
             <span>
               {t(status === 'assigned' ? (kind === 'errand' ? 'Arrivée au départ' : 'Arrivée à la boutique') : kind === 'errand' ? 'Arrivée à destination' : 'Arrivée chez vous')}{' '}
               {t('dans environ')}{' '}
-              <strong>{formatDuration(route.durationSeconds)}</strong>
+              <strong>{formatDuration(route.durationSeconds, t)}</strong>
             </span>
           )}
         </div>

@@ -45,7 +45,7 @@ async function MoneyToReceive({ dues, drivers }: { dues: Due[]; drivers: Record<
           <li key={d.driverId} className="card flex flex-wrap items-center justify-between gap-3 p-4">
             <span className="text-sm">
               <span className="block font-semibold">
-                <bdi>{drivers[d.driverId]?.first_name ?? t('Livreur')}</bdi> · {formatDzd(d.amountDzd)}
+                <bdi>{drivers[d.driverId]?.first_name ?? t('Livreur')}</bdi> · {formatDzd(d.amountDzd, t)}
               </span>
               <span className="text-zinc-500">
                 {t(d.orderIds.length > 1 ? '{n} commandes' : '{n} commande', { n: d.orderIds.length })} ·{' '}

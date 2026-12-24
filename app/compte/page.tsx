@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import { LogOut } from 'lucide-react'
 import Link from 'next/link'
 import { Suspense, type ReactNode } from 'react'
@@ -12,13 +11,13 @@ import { VehicleForm } from '@/components/account/VehicleForm'
 import { BackLink } from '@/components/layout/BackLink'
 import { requireRole } from '@/lib/auth/require-role'
 import { homeFor } from '@/lib/auth/roles'
-import { getT } from '@/lib/i18n/server'
+import { getT, pageTitle } from '@/lib/i18n/server'
 import { getMyDriver } from '@/lib/queries/driver'
 import { getSavedAddresses } from '@/lib/queries/addresses'
 import { getMyReferral, getMyRewards } from '@/lib/queries/referral'
 import { createServerSupabase } from '@/lib/supabase/server'
 
-export const metadata: Metadata = { title: 'Mon compte · Wassalli' }
+export const generateMetadata = pageTitle('Mon compte')
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (

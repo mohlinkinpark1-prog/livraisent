@@ -26,7 +26,7 @@ export function ShopCard({ shop, t = translator('fr'), now }: { shop: Shop; t?: 
         </span>
         <span className="flex items-center gap-1 text-sm text-zinc-500">
           <MapPin aria-hidden className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">{shop.address}</span>
+          <span className="truncate">{t(shop.address)}</span>
         </span>
       </div>
       <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-zinc-500 rtl:rotate-180" />

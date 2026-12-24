@@ -141,6 +141,7 @@ async function Promotions() {
           <li key={p.id}>
             <Link href={`/shops/${p.shop_id}`} className="block h-full">
               <ProductCard
+                t={t}
                 product={p}
                 now={now}
                 action={

@@ -56,14 +56,14 @@ export function ChoiceDialog({
                   className="h-5 w-5"
                 />
                 <span className="flex-1"><bdi>{c.name}</bdi></span>
-                {c.price_dzd > 0 && <span className="text-sm text-zinc-500 tabular-nums"><bdi>+{formatDzd(c.price_dzd)}</bdi></span>}
+                {c.price_dzd > 0 && <span className="text-sm text-zinc-500 tabular-nums"><bdi>{'\u200e'}+{formatDzd(c.price_dzd, t)}</bdi></span>}
               </label>
             ))}
           </fieldset>
         ))}
         <div className="flex gap-2">
           <button type="submit" className="btn-primary flex-1">
-            {t('Ajouter')} · {formatDzd(priceDzd + (resolved?.extraDzd ?? 0))}
+            {t('Ajouter')} · {formatDzd(priceDzd + (resolved?.extraDzd ?? 0), t)}
           </button>
           <button type="button" onClick={() => ref.current?.close()} className="btn-ghost">
             {t('Annuler')}

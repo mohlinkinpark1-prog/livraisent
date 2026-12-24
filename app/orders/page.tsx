@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { HistoryList } from '@/components/history/HistoryList'
@@ -6,9 +5,9 @@ import { requireRole } from '@/lib/auth/require-role'
 import { getCustomerHistory } from '@/lib/queries/history'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { translator } from '@/lib/i18n/core'
-import { getLocale, getT } from '@/lib/i18n/server'
+import { getLocale, getT, pageTitle } from '@/lib/i18n/server'
 
-export const metadata: Metadata = { title: 'Mes commandes · Wassalli' }
+export const generateMetadata = pageTitle('Mes commandes')
 
 async function OrdersContent() {
   const profile = await requireRole('client', '/orders')

@@ -1,11 +1,10 @@
-import type { Metadata } from 'next'
 import { MessageCircle } from 'lucide-react'
 import Link from 'next/link'
 import { Suspense } from 'react'
-import { getT } from '@/lib/i18n/server'
+import { getT, pageTitle } from '@/lib/i18n/server'
 import { wassalliUrl } from '@/lib/whatsapp'
 
-export const metadata: Metadata = { title: 'Mot de passe oublié · Wassalli' }
+export const generateMetadata = pageTitle('Mot de passe oublié')
 
 async function Content() {
   const t = await getT()

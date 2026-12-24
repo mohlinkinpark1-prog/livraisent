@@ -160,12 +160,12 @@ async function OrderContent({ params }: Props) {
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
             <dt className="text-zinc-500">{t('Départ')}</dt>
             <dd>
-              {order.pickup_address}
+              {t(order.pickup_address ?? '')}
               {order.pickup_phone && ` · ${order.pickup_phone}`}
             </dd>
             <dt className="text-zinc-500">{t('Arrivée')}</dt>
             <dd>
-              {order.delivery_address}
+              {t(order.delivery_address)}
               {order.recipient_phone && ` · ${order.recipient_phone}`}
             </dd>
             <dt className="text-zinc-500">{order.purchase_budget_dzd ? t('Achats') : t('Colis')}</dt>
@@ -173,7 +173,7 @@ async function OrderContent({ params }: Props) {
             {order.purchase_budget_dzd != null && (
               <>
                 <dt className="text-zinc-500">{t('Budget')}</dt>
-                <dd>{t('jusqu’à {amount}', { amount: formatDzd(order.purchase_budget_dzd) })}</dd>
+                <dd>{t('jusqu’à {amount}', { amount: formatDzd(order.purchase_budget_dzd, t) })}</dd>
               </>
             )}
           </dl>
@@ -184,7 +184,7 @@ async function OrderContent({ params }: Props) {
               <span>
                 {item.quantity} × <bdi>{item.product_name}</bdi>
               </span>
-              <span>{formatDzd(item.line_total_dzd)}</span>
+              <span>{formatDzd(item.line_total_dzd, t)}</span>
             </li>
           ))}
         </ul>
@@ -193,33 +193,33 @@ async function OrderContent({ params }: Props) {
             <>
               <dt>{t('Achats (ticket)')}</dt>
               <dd className="text-end">
-                {order.purchase_amount_dzd != null ? formatDzd(order.purchase_amount_dzd) : t('en attente du ticket')}
+                {order.purchase_amount_dzd != null ? formatDzd(order.purchase_amount_dzd, t) : t('en attente du ticket')}
               </dd>
             </>
           )}
           {!errand && (
             <>
               <dt>{t('Sous-total')}</dt>
-              <dd className="text-end">{formatDzd(order.subtotal_dzd)}</dd>
+              <dd className="text-end">{formatDzd(order.subtotal_dzd, t)}</dd>
             </>
           )}
           <dt>{t('Livraison')}</dt>
-          <dd className="text-end">{formatDzd(order.delivery_fee_dzd)}</dd>
+          <dd className="text-end">{formatDzd(order.delivery_fee_dzd, t)}</dd>
           {(order.delivery_discount_dzd ?? 0) > 0 && (
             <>
               <dt>{t('Code promo')}</dt>
-              <dd className="text-end tabular-nums"><bdi>−{formatDzd(order.delivery_discount_dzd ?? 0)}</bdi></dd>
+              <dd className="text-end tabular-nums"><bdi>{'\u200e'}−{formatDzd(order.delivery_discount_dzd ?? 0, t)}</bdi></dd>
             </>
           )}
           <dt className="font-semibold">{t('Total à payer en espèces')}</dt>
-          <dd className="text-end font-semibold">{formatDzd(order.total_dzd)}</dd>
+          <dd className="text-end font-semibold">{formatDzd(order.total_dzd, t)}</dd>
         </dl>
         {receiptUrl && (
           <a href={receiptUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-link underline">
             {t('Voir la photo du ticket de caisse')}
           </a>
         )}
-        {!errand && <p className="text-sm text-zinc-600 dark:text-zinc-400">{t('Adresse :')} {order.delivery_address}</p>}
+        {!errand && <p className="text-sm text-zinc-600 dark:text-zinc-400">{t('Adresse :')} {t(order.delivery_address)}</p>}
         {order.notes && <p className="text-sm text-zinc-600 dark:text-zinc-400">{t('Note :')} {order.notes}</p>}
       </section>
     </>

@@ -1,16 +1,15 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 import { requireRole } from '@/lib/auth/require-role'
 import { dateLocale, translator } from '@/lib/i18n/core'
-import { getLocale, getT } from '@/lib/i18n/server'
+import { getLocale, getT, pageTitle } from '@/lib/i18n/server'
 import { formatDzd } from '@/lib/money'
 import { getMyShop } from '@/lib/queries/boutique'
 import { getShopStats } from '@/lib/queries/shop-orders'
 import { createServerSupabase } from '@/lib/supabase/server'
 
-export const metadata: Metadata = { title: 'Statistiques · Wassalli' }
+export const generateMetadata = pageTitle('Statistiques')
 
 function Tile({ value, label }: { value: string | number; label: string }) {
   return (
@@ -35,10 +34,10 @@ async function StatsContent() {
   return (
     <>
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Tile value={formatDzd(stats.today.salesDzd)} label={t('ventes aujourd’hui')} />
+        <Tile value={formatDzd(stats.today.salesDzd, t)} label={t('ventes aujourd’hui')} />
         <Tile value={stats.today.orders} label={t('commandes livrées aujourd’hui')} />
-        <Tile value={formatDzd(stats.month.salesDzd)} label={t('ventes sur 30 jours')} />
-        <Tile value={formatDzd(stats.month.averageDzd)} label={t('panier moyen')} />
+        <Tile value={formatDzd(stats.month.salesDzd, t)} label={t('ventes sur 30 jours')} />
+        <Tile value={formatDzd(stats.month.averageDzd, t)} label={t('panier moyen')} />
       </section>
 
       <Link href="/boutique/releve" className="btn-ghost self-start">
@@ -55,7 +54,7 @@ async function StatsContent() {
                 <span className="block h-full rounded-full bg-brand" style={{ width: `${(d.salesDzd / max) * 100}%` }} />
               </span>
               <span className="text-end tabular-nums">
-                {formatDzd(d.salesDzd)}
+                {formatDzd(d.salesDzd, t)}
                 <span className="text-zinc-500"> · {d.orders}</span>
               </span>
             </li>
@@ -76,7 +75,7 @@ async function StatsContent() {
                   {p.name}
                 </span>
                 <span className="text-end tabular-nums">
-                  {t('{n} vendus', { n: p.quantity })} · {formatDzd(p.salesDzd)}
+                  {t('{n} vendus', { n: p.quantity })} · {formatDzd(p.salesDzd, t)}
                 </span>
               </li>
             ))}
