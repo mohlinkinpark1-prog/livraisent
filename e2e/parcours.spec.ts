@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { loginAs, ORDERS, setLanguage, SHOP, USERS } from './helpers'
+import { loginAs, ORDERS, setLanguage, SHOP, TRACKING_TOKEN, USERS } from './helpers'
 
 // Parcours principaux des 4 rôles sur des données de test (e2e/stack/seed.sql).
 // Ils tournent dans l'ordre : la boutique accepte une commande à la fin.
@@ -551,4 +551,93 @@ test('choix d’un produit, zone, adresse enregistrée et produit manquant', asy
   await expect(client.getByRole('heading', { name: 'Mes adresses' })).toHaveCount(0)
   await shopContext.close()
   await clientContext.close()
+})
+
+// Colis en route avec le 3e livreur : ces parcours se suivent, la livraison est la dernière.
+test.describe('colis, porte, photo et deux courses', () => {
+  test('le client montre sa porte, son livreur la voit', async ({ browser }) => {
+    const client = await (await browser.newContext()).newPage()
+    await loginAs(client.context(), 'client')
+    await client.goto(`/orders/${ORDERS.parcel}`)
+    await client.getByRole('button', { name: 'Aider le livreur à trouver la porte' }).click()
+    await client.getByLabel('Repère (facultatif)').fill('Portail vert, en face de la mosquée')
+    await client.getByLabel('Photo de la porte (facultatif)').setInputFiles({ name: 'porte.png', mimeType: 'image/png', buffer: await client.screenshot() })
+    await expect(client.getByRole('img', { name: 'Photo de la porte' })).toBeVisible()
+    await client.getByRole('button', { name: 'Enregistrer', exact: true }).click()
+    await expect(client.getByRole('button', { name: 'Changer le repère ou la photo de la porte' })).toBeVisible()
+
+    const driver = await (await browser.newContext()).newPage()
+    await loginAs(driver.context(), 'livreur3')
+    await driver.goto(`/livreur/course/${ORDERS.parcel}`)
+    await expect(driver.getByText('Portail vert, en face de la mosquée')).toBeVisible()
+    const photo = driver.getByRole('img', { name: 'Photo de la porte' })
+    await expect.poll(() => photo.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0)
+    await Promise.all([client, driver].map((p) => p.context().close()))
+  })
+
+  test('le destinataire suit son colis sans compte, sans rien voir de privé', async ({ browser, page }) => {
+    const client = await (await browser.newContext()).newPage()
+    await loginAs(client.context(), 'client')
+    await client.goto(`/orders/${ORDERS.parcel}`)
+    const href = await client.getByRole('link', { name: 'Envoyer le suivi sur WhatsApp' }).getAttribute('href')
+    expect(href).toContain('wa.me/213556778899')
+    expect(decodeURIComponent(href!)).toContain(`/suivi/${TRACKING_TOKEN}`)
+    expect(href).toContain('4821')
+    await client.context().close()
+
+    await page.goto(`/suivi/${TRACKING_TOKEN}`)
+    await expect(page.getByRole('heading', { name: 'Votre colis' })).toBeVisible()
+    await expect(page.getByText('Envoyé par Amine')).toBeVisible()
+    await expect(page.getByText(/^Arrivée dans environ/)).toBeVisible()
+    const html = await page.content()
+    for (const secret of ['Belkacem', 'Meziane', '0550112233', '0556778899', '0772334455', 'Khazrouna', 'Tiar', 'livres', '4821', 'Portail vert']) expect(html).not.toContain(secret)
+
+    await page.goto(`/suivi/${TRACKING_TOKEN.replace('0', '1')}`)
+    await expect(page.getByRole('heading', { name: 'Ce lien de suivi n’est plus valable' })).toBeVisible()
+  })
+
+  test('le livreur ajoute une course sur son trajet, puis livre avec une photo', async ({ browser }) => {
+    const driver = await (await browser.newContext()).newPage()
+    await loginAs(driver.context(), 'livreur3')
+    await driver.goto('/livreur/offers')
+    await expect(driver.getByText('Vous pouvez en ajouter une, sur le même trajet.', { exact: false })).toBeVisible()
+    await expect(driver.getByText(/^Sur votre trajet/).first()).toBeVisible()
+    await driver.getByRole('button', { name: /^Accepter à/ }).first().click()
+    await driver.waitForURL(/\/livreur\/course\//)
+    await expect(driver.getByRole('heading', { name: 'Vos deux courses, dans l’ordre' })).toBeVisible()
+    await driver.goto('/livreur/offers')
+    await expect(driver.getByText('Vous avez déjà deux courses', { exact: false })).toBeVisible()
+
+    await driver.goto(`/livreur/course/${ORDERS.parcel}`)
+    await driver.getByLabel(/code/i).fill('4821')
+    await driver.getByRole('button', { name: 'Confirmer la livraison' }).click()
+    await expect(driver.getByText('Pas de photo : en cas de litige', { exact: false })).toBeVisible()
+    await driver.getByLabel('Photo de la commande remise').setInputFiles({ name: 'colis.png', mimeType: 'image/png', buffer: await driver.screenshot() })
+    await expect(driver.getByText('Photo ajoutée (reprendre)')).toBeVisible()
+    await driver.getByRole('button', { name: 'Confirmer la livraison' }).click()
+    await expect(driver.getByRole('button', { name: 'Confirmer la livraison' })).toHaveCount(0)
+
+    const client = await (await browser.newContext()).newPage()
+    await loginAs(client.context(), 'client')
+    await client.goto(`/orders/${ORDERS.parcel}`)
+    const photo = client.getByRole('img', { name: 'Photo de la livraison' })
+    await expect.poll(() => photo.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0)
+    await Promise.all([client, driver].map((p) => p.context().close()))
+  })
+
+  test('le client répète une commande, la met en pause puis la supprime', async ({ context, page }) => {
+    page.on('dialog', (d) => d.accept())
+    await loginAs(context, 'client')
+    await page.goto(`/orders/${ORDERS.delivered}`)
+    await page.getByRole('button', { name: 'Répéter cette commande' }).click()
+    await page.getByRole('button', { name: 'Vendredi' }).click()
+    await page.getByRole('button', { name: 'Répéter', exact: true }).click()
+    await page.getByRole('link', { name: 'Voir mes commandes répétées' }).click()
+    await expect(page.getByRole('heading', { name: 'Commandes répétées' })).toBeVisible()
+    await expect(page.getByText(/^Prochain envoi :/)).toBeVisible()
+    await page.getByRole('button', { name: 'Mettre en pause' }).click()
+    await expect(page.getByText('En pause')).toBeVisible()
+    await page.getByRole('button', { name: /^Supprimer/ }).click()
+    await expect(page.getByRole('heading', { name: 'Commandes répétées' })).toHaveCount(0)
+  })
 })

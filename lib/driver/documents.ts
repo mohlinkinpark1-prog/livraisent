@@ -50,7 +50,8 @@ export async function compressPhoto(file: File, max = 1600): Promise<Blob> {
   canvas.height = size.height
   canvas.getContext('2d')!.drawImage(bitmap, 0, 0, size.width, size.height)
   bitmap.close()
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Photo illisible'))), 'image/jpeg', 0.8),
-  )
+  // Pas toBlob : Chrome attend que la page soit au repos, et avec une carte animée l'envoi restait bloqué
+  const [, data] = canvas.toDataURL('image/jpeg', 0.8).split(',')
+  if (!data) throw new Error('Photo illisible')
+  return new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], { type: 'image/jpeg' })
 }
