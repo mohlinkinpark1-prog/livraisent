@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { pointsCost, pointsState, type MyPoints } from '@/lib/points'
+import { pointsByDay, pointsCost, pointsForecast, pointsState, type MyPoints } from '@/lib/points'
 
 vi.mock('server-only', () => ({}))
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
@@ -55,5 +55,23 @@ describe('demande de recharge', () => {
   it('sans connexion', async () => {
     claims = null
     expect(await cancelRecharge()).toEqual({ error: 'Connectez-vous' })
+  })
+})
+
+describe('rythme des points', () => {
+  const use = (created_at: string, cost: number) => ({ created_at, cost })
+  it('range les commandes par jour d’Alger, aujourd’hui en dernier', () => {
+    // 23 h 30 UTC le 21 = 0 h 30 le 22 à Alger
+    const days = pointsByDay([use('2026-12-21T23:30:00Z', 2), use('2026-12-22T09:00:00Z', 3), use('2026-12-10T09:00:00Z', 9)], now)
+    expect(days).toHaveLength(7)
+    expect(days[0].day).toBe('2026-12-16')
+    expect(days[6]).toEqual({ day: '2026-12-22', points: 5 })
+    expect(days.slice(0, 6).every((d) => d.points === 0)).toBe(true)
+  })
+  it('estime ce que le solde permet, sans promettre avec trop peu de commandes', () => {
+    const uses = Array.from({ length: 21 }, () => use('2026-12-20T09:00:00Z', 2)) // 42 points en 7 jours
+    expect(pointsForecast(28, uses)).toEqual({ orders: 14, days: 4 })
+    expect(pointsForecast(28, uses.slice(0, 2))).toBeNull()
+    expect(pointsForecast(0, uses)).toBeNull()
   })
 })

@@ -20,12 +20,18 @@ const ERRAND_STEPS: { status: OrderStatus; label: string }[] = [
   { status: 'delivered', label: 'Livré' },
 ]
 
+/** Étapes d'une commande et rang de l'étape en cours (-1 si annulée). */
+export function orderSteps(status: OrderStatus, kind: 'shop' | 'errand' = 'shop') {
+  const steps = kind === 'errand' ? ERRAND_STEPS : STEPS
+  return { steps, current: steps.findIndex((step) => step.status === status) }
+}
+
 type Props = { status: OrderStatus; cancelReason?: string | null; kind?: 'shop' | 'errand' }
 
 /** Frise des étapes d'une commande, ou message final si annulée / échouée. */
 export function OrderTimeline({ status, cancelReason, kind = 'shop' }: Props) {
   const t = useT()
-  const steps = kind === 'errand' ? ERRAND_STEPS : STEPS
+  const { steps, current } = orderSteps(status, kind)
   if (status === 'cancelled' || status === 'failed') {
     const title = status === 'cancelled' ? 'Commande annulée' : 'Livraison impossible'
     return (
@@ -36,7 +42,6 @@ export function OrderTimeline({ status, cancelReason, kind = 'shop' }: Props) {
     )
   }
 
-  const current = steps.findIndex((step) => step.status === status)
   const finished = status === 'delivered'
   return (
     <ol className="flex flex-col" aria-label={t('Avancement de la commande')}>

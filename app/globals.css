@@ -191,3 +191,122 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Repères de la carte (créés par lib/geo/map-markers, hors de React).
+ * Couleurs fixes : le fond de carte reste clair même en mode sombre.
+ * ------------------------------------------------------------------------- */
+.map-marker {
+  display: grid;
+  justify-items: center;
+}
+.map-marker-disc {
+  position: relative;
+  display: grid;
+  height: 2.75rem;
+  width: 2.75rem;
+  place-items: center;
+  border: 3px solid #fff;
+  border-radius: 9999px;
+  background: #2d3a4f;
+  color: #fff;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.3);
+  & svg {
+    height: 1.375rem;
+    width: 1.375rem;
+  }
+}
+/* Pointe sous la boutique et la maison : le bas touche l'endroit exact */
+.map-marker-shop,
+.map-marker-home {
+  padding-bottom: 8px;
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    border: 7px solid transparent;
+    border-top: 9px solid #2d3a4f;
+    border-bottom: 0;
+  }
+}
+.map-marker-home .map-marker-disc {
+  background: #1d4ed8;
+}
+.map-marker-home::after {
+  border-top-color: #1d4ed8;
+}
+.map-marker-driver {
+  z-index: 3;
+  & .map-marker-disc {
+    height: 3.25rem;
+    width: 3.25rem;
+    background: #c94218;
+    box-shadow: 0 0 0 14px rgb(201 66 24 / 0.2), 0 4px 10px rgb(0 0 0 / 0.3);
+  }
+}
+.map-marker-heading {
+  position: absolute;
+  inset: 0;
+  transition: transform 400ms;
+  &::before {
+    content: "";
+    position: absolute;
+    top: -13px;
+    left: calc(50% - 9px);
+    border: 9px solid transparent;
+    border-bottom: 13px solid #c94218;
+    border-top: 0;
+  }
+  &[hidden] {
+    display: none;
+  }
+}
+.map-marker-me .map-marker-disc {
+  height: 1.625rem;
+  width: 1.625rem;
+  background: #1d4ed8;
+  box-shadow: 0 0 0 10px rgb(29 78 216 / 0.2);
+}
+.map-marker-caption {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 9999px;
+  background: #fff;
+  padding: 0.0625rem 0.625rem;
+  color: #1f2937;
+  font: 700 0.8125rem/1.5 var(--font-cairo), sans-serif;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
+}
+.map-price {
+  min-height: 2.75rem;
+  border: 3px solid #fff;
+  border-radius: 9999px;
+  background: #fff;
+  padding-inline: 0.75rem;
+  color: #1f2937;
+  font: 700 0.9375rem/1 var(--font-cairo), sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 3px 9px rgb(0 0 0 / 0.3);
+  &[aria-pressed="true"] {
+    background: #c94218;
+    color: #fff;
+    font-size: 1.125rem;
+  }
+}
+.map-recenter {
+  bottom: 2.5rem;
+}
+/* Panneau posé sur le bas de la carte : les crédits du plan restent lisibles */
+.map-under-panel {
+  & .maplibregl-ctrl-bottom-right,
+  & .maplibregl-ctrl-bottom-left {
+    bottom: 1.75rem;
+  }
+  & .map-recenter {
+    bottom: 4.25rem;
+  }
+}
