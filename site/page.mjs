@@ -202,7 +202,7 @@ ${tel('accueil')}</div></section>
 <section class="bande fin"><div class="dans"><h2>${esc(t.fin.titre)}</h2><a class="btn noir" href="${lien('/')}">${esc(t.fin.bouton)}</a></div></section>
 </main>
 <footer class="pied"><div class="dans"><a class="logo" href="#haut">${LOGO('#ff5a1f', '#fff')}<bdi>Wassalli</bdi></a><p>${esc(t.pied.texte)}</p>
-<a href="${pages[autre]}" lang="${autre}">${t.autreLangue}</a><a href="${whatsapp}" target="_blank" rel="noopener">WhatsApp :&nbsp;<bdi dir="ltr">${CONTACT.affichage}</bdi></a><a href="${lien('/login')}">${esc(t.pied.connexion)}</a><a href="#haut">${esc(t.pied.haut)}</a></div></footer>
+<a href="${pages[autre]}" lang="${autre}">${t.autreLangue}</a><a href="${whatsapp}" target="_blank" rel="noopener">WhatsApp :&nbsp;<bdi dir="ltr">${CONTACT.affichage}</bdi></a><a href="${lien('/login')}">${esc(t.pied.connexion)}</a><a href="${lien('/confidentialite')}">${esc(t.pied.confidentialite)}</a><a href="#haut">${esc(t.pied.haut)}</a></div></footer>
 <script>
 // L'application s'ouvre dans la langue de cette page (même cookie que lib/i18n/core.ts)
 for (const a of document.querySelectorAll('.btn, .pied a'))
