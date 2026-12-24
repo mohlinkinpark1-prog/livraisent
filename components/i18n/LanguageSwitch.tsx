@@ -25,7 +25,7 @@ export function LanguageSwitch() {
         })
       }
       aria-label={next === 'ar' ? 'Passer en arabe' : 'التبديل إلى الفرنسية'}
-      className="inline-flex min-h-10 items-center rounded-full px-3 text-sm font-bold text-link transition hover:bg-black/5 dark:hover:bg-white/10"
+      className="inline-flex min-h-10 items-center rounded-full px-2 text-sm font-bold text-link sm:px-3 transition hover:bg-black/5 dark:hover:bg-white/10"
       lang={next}
     >
       {next === 'ar' ? 'عربي' : 'FR'}

@@ -4,7 +4,9 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { AddressBook } from '@/components/map/AddressBook'
-import { AddressPicker, type AddressValue } from '@/components/map/AddressPicker'
+import { AddressPicker } from '@/components/map/AddressPicker'
+import { PlaceFields } from '@/components/map/PlaceFields'
+import { useDropoff } from '@/hooks/useDropoff'
 import { useCart } from '@/hooks/useCart'
 import { cartGroups, cartTotal, lineKey, loadCart, removeShop, saveCart } from '@/lib/cart'
 import { FeeField, parseFee } from '@/components/orders/FeeField'
@@ -23,7 +25,7 @@ export function CheckoutForm({ feeRange, rewards, savedAddresses = null }: { fee
   const t = useT()
   const cart = useCart()
   const router = useRouter()
-  const [address, setAddress] = useState<AddressValue | null>(null)
+  const { address, place, setPlace, chooseAddress, pickSaved } = useDropoff()
   const [saved, setSaved] = useState(savedAddresses)
   const [notes, setNotes] = useState('')
   /** Prix modifiés par le client, par boutique ; sinon le prix conseillé pour la distance. */
@@ -68,7 +70,7 @@ export function CheckoutForm({ feeRange, rewards, savedAddresses = null }: { fee
     startTransition(async () => {
       const result = await createOrders(
         groups.map((g, i) => ({ shopId: g.shopId, deliveryFeeDzd: fees[i] ?? undefined, items: g.lines.map((l) => ({ productId: l.productId, quantity: l.quantity, choices: l.choices })) })),
-        { address: address.address, lat: address.lat, lng: address.lng, notes: notes.trim() || undefined, promoCode: promo?.code },
+        { address: address.address, lat: address.lat, lng: address.lng, notes: notes.trim() || undefined, place, promoCode: promo?.code },
       )
       if ('error' in result) {
         setError(result.error)
@@ -127,8 +129,9 @@ export function CheckoutForm({ feeRange, rewards, savedAddresses = null }: { fee
 
       <section className="flex flex-col gap-2">
         <h2 className="font-medium">{t('Adresse de livraison')}</h2>
-        <AddressBook saved={saved} value={address} onPick={setAddress} onSaved={setSaved}>
-          <AddressPicker value={address} onChange={setAddress} />
+        <AddressBook saved={saved} value={address} place={place} onPick={pickSaved} onSaved={setSaved}>
+          <AddressPicker value={address} onChange={chooseAddress} />
+          {address && <PlaceFields place={place} onChange={setPlace} />}
         </AddressBook>
         {groups.filter((g) => tooFar.includes(g.shopId)).map((g) => (
           <p key={g.shopId} role="alert" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">

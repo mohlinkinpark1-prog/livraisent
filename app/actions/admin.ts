@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
-import { removeDriverDocuments } from '@/lib/account/remove-documents'
+import { removeAccountPhotos } from '@/lib/account/remove-documents'
 import { profileSchema, type ProfileInput } from '@/lib/account/validation'
 import { notifyLater } from '@/lib/notifications/later'
 import { notifyRechargeReviewed, type ReviewedRecharge } from '@/lib/notifications/points'
@@ -273,6 +273,6 @@ export async function adminUpdateShop(ownerId: string, input: ShopSettingsInput)
 export async function adminDeleteAccount(accountId: string): Promise<Result> {
   const r = await accountCall('admin_delete_account', accountId, { p_id: accountId })
   if (r.error) return r
-  await removeDriverDocuments(accountId)
+  await removeAccountPhotos(accountId)
   redirect('/admin/comptes')
 }

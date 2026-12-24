@@ -3,6 +3,8 @@
 import { z } from 'zod'
 import type { Choices } from '@/lib/shop/options'
 import { notifyLater } from '@/lib/notifications/later'
+import { attachPlace, placeSchema } from '@/lib/orders/attach-place'
+import type { Place } from '@/lib/orders/place'
 import { createServerSupabase } from '@/lib/supabase/server'
 
 export type CreateOrderInput = {
@@ -12,6 +14,8 @@ export type CreateOrderInput = {
   lat: number
   lng: number
   notes?: string
+  /** Repère et photo de la porte, vus par le seul livreur de la course. */
+  place?: Place
   /** Prix de livraison proposé par le client (DA) ; absent = prix suggéré. */
   deliveryFeeDzd?: number
   /** Code promo déjà vérifié à l'écran ; la base le revérifie. */
@@ -34,6 +38,7 @@ const schema = z.object({
   lat: z.number({ error: 'Position de livraison invalide' }).min(-90, { error: 'Position de livraison invalide' }).max(90, { error: 'Position de livraison invalide' }),
   lng: z.number({ error: 'Position de livraison invalide' }).min(-180, { error: 'Position de livraison invalide' }).max(180, { error: 'Position de livraison invalide' }),
   notes: z.string().trim().max(500, { error: 'Indications trop longues (500 caractères maximum)' }).optional(),
+  place: placeSchema.optional(),
   deliveryFeeDzd: z.int({ error: 'Prix de livraison invalide' }).min(1, { error: 'Prix de livraison invalide' }).optional(),
   promoCode: z.string().max(40, { error: 'Code promo inconnu' }).optional(),
 })
@@ -65,6 +70,7 @@ export async function createOrder(input: CreateOrderInput): Promise<{ orderId: s
     return { error: error.code === BUSINESS_ERROR ? error.message : 'La commande n’a pas pu être créée, réessayez' }
   }
   const orderId = (data as { id: string }).id
+  await attachPlace(supabase, orderId, parsed.data.place)
   notifyLater('created', orderId)
   return { orderId }
 }

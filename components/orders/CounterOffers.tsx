@@ -18,6 +18,8 @@ type Props = {
   orderId: string
   subtotalDzd: number
   proposedFeeDzd: number
+  /** Réduction d'un code promo, au plus le prix de la livraison. */
+  discountDzd?: number
   initialOffers: CounterOffer[]
   /** Fiches des livreurs (prénom, note, courses, véhicule), par id. */
   initialCards?: Record<string, UserCard>
@@ -34,7 +36,7 @@ export function applyOfferChange(list: CounterOffer[], row: CounterOffer): Count
  * Contre-offres des livreurs, en direct : le client accepte (la course part
  * avec ce livreur au nouveau prix) ou refuse.
  */
-export function CounterOffers({ orderId, subtotalDzd, proposedFeeDzd, initialOffers, initialCards = {} }: Props) {
+export function CounterOffers({ orderId, subtotalDzd, proposedFeeDzd, discountDzd = 0, initialOffers, initialCards = {} }: Props) {
   const t = useT()
   const router = useRouter()
   const [offers, setOffers] = useState(initialOffers)
@@ -124,7 +126,7 @@ export function CounterOffers({ orderId, subtotalDzd, proposedFeeDzd, initialOff
               <PersonCard card={cards[o.driver_id]} fallback={t('Un livreur')} compact />
               <span>
                 {t('Livraison à')} <strong className="tabular-nums">{formatDzd(o.fee_dzd, t)}</strong>
-                <span className="text-sm text-zinc-500"> · {t('total')} {formatDzd(subtotalDzd + o.fee_dzd, t)}</span>
+                <span className="text-sm text-zinc-500"> · {t('total')} {formatDzd(subtotalDzd + o.fee_dzd - Math.min(discountDzd, o.fee_dzd), t)}</span>
               </span>
             </span>
             <span className="flex gap-2">

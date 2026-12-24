@@ -13,6 +13,8 @@ const TEXTS = [
       ['Ce que nous gardons', [
         'Votre nom, votre téléphone et, si vous créez un compte, votre e-mail.',
         'Vos commandes : adresses, produits, montants, avis et messages échangés avec le livreur.',
+        'Si vous les ajoutez : un repère et une photo de votre porte, pour aider le livreur. Une photo qui n’est plus utilisée est effacée automatiquement.',
+        'La photo de la commande remise, prise par le livreur. Elle est effacée après 90 jours.',
         'Pour les boutiques : le nom, l’adresse, le téléphone et les produits.',
         'Pour les livreurs : le véhicule, les documents d’identité à vérifier et la position GPS quand ils sont en ligne ou en course.',
         'Les messages envoyés à Wassalli sur WhatsApp, avec le numéro et le nom affiché. Ils sont effacés après 90 jours.',
@@ -24,6 +26,8 @@ const TEXTS = [
       ]],
       ['Qui voit ces informations', [
         'La boutique et le livreur de votre commande voient ce qu’il faut pour la préparer et la livrer. Le client voit la position du livreur pendant sa course.',
+        'Le repère et la photo de votre porte ne sont montrés qu’à votre livreur, pendant la course. La boutique ne les voit pas.',
+        'Pour un colis, la personne qui a le lien de suivi voit l’avancement, les prénoms de l’expéditeur et du livreur, et la position du livreur pendant le trajet. Elle ne voit ni adresse ni téléphone. Le lien s’éteint 24 heures après la fin.',
         'L’équipe Wassalli, pour aider et vérifier.',
         'Nos prestataires techniques : l’hébergement du site et de la base de données, les cartes et les itinéraires, les notifications, et Meta pour WhatsApp.',
         'Nous ne vendons pas vos informations.',
@@ -43,6 +47,8 @@ const TEXTS = [
       ['ما نحتفظ به', [
         'اسمك ورقم هاتفك، وبريدك الإلكتروني إذا أنشأت حسابًا.',
         'طلباتك: العناوين والمنتجات والمبالغ والتقييمات والرسائل المتبادلة مع عامل التوصيل.',
+        'إذا أضفتهما: علامة مميزة وصورة لبابك لمساعدة عامل التوصيل. تُحذف الصورة تلقائيًا عندما لا تعود مستعملة.',
+        'صورة الطلب عند التسليم، يلتقطها عامل التوصيل. تُحذف بعد 90 يومًا.',
         'للمتاجر: الاسم والعنوان والهاتف والمنتجات.',
         'لعمال التوصيل: المركبة ووثائق الهوية للتحقق والموقع الجغرافي عندما يكونون متصلين أو في توصيلة.',
         'الرسائل المرسلة إلى وصّلي على واتساب، مع الرقم والاسم الظاهر. تُحذف بعد 90 يومًا.',
@@ -54,6 +60,8 @@ const TEXTS = [
       ]],
       ['من يرى هذه المعلومات', [
         'يرى المتجر وعامل التوصيل الخاصان بطلبك ما يلزم لتحضيره وتوصيله. ويرى الزبون موقع عامل التوصيل أثناء توصيلته.',
+        'لا تظهر العلامة المميزة وصورة بابك إلا لعامل التوصيل الخاص بك أثناء التوصيلة. لا يراهما المتجر.',
+        'بالنسبة للطرود، يرى من لديه رابط التتبّع مراحل التوصيل والاسم الأول للمرسل ولعامل التوصيل وموقع عامل التوصيل أثناء الطريق. لا يرى أي عنوان أو هاتف. يتوقف الرابط بعد 24 ساعة من انتهاء التوصيل.',
         'فريق وصّلي، للمساعدة والتحقق.',
         'مقدّمو الخدمات التقنية: استضافة الموقع وقاعدة البيانات، الخرائط والمسارات، الإشعارات، وشركة ميتا لواتساب.',
         'لا نبيع معلوماتك.',

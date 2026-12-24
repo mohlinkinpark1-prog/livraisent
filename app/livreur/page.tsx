@@ -1,6 +1,7 @@
 import { ChevronRight, HandCoins, MapPinned, MessageSquareText, Navigation } from 'lucide-react'
 import Link from 'next/link'
 import { Suspense } from 'react'
+import { CourseStops } from '@/components/driver/CourseStops'
 import { DriverDocumentsForm } from '@/components/driver/DriverDocumentsForm'
 import { DriverRegisterForm } from '@/components/driver/DriverRegisterForm'
 import { OnlineToggle } from '@/components/driver/OnlineToggle'
@@ -11,7 +12,7 @@ import { VEHICLE_LABELS } from '@/lib/driver/vehicles'
 import { formatDzd } from '@/lib/money'
 import { totalDue } from '@/lib/driver/cash'
 import { getDues } from '@/lib/queries/cash'
-import { getCurrentCourse } from '@/lib/queries/courses'
+import { getCurrentCourses } from '@/lib/queries/courses'
 import { getDriverDayStats, getMyDocuments, getMyDriver } from '@/lib/queries/driver'
 import { getMyPoints } from '@/lib/queries/points'
 import { formatRating, getUserCards } from '@/lib/queries/user-cards'
@@ -46,7 +47,7 @@ async function LivreurHome() {
   const [driver, stats, current, cards, points, dues] = await Promise.all([
     getMyDriver(supabase, profile.id),
     getDriverDayStats(supabase, profile.id, new Date()),
-    getCurrentCourse(supabase, profile.id),
+    getCurrentCourses(supabase, profile.id),
     getUserCards(supabase, [profile.id]),
     getMyPoints(supabase),
     getDues(supabase, { driverId: profile.id }),
@@ -103,16 +104,23 @@ async function LivreurHome() {
         <Stat value={formatDzd(stats.earnedDzd, t)} label={t('gagnés aujourd’hui')} />
         <Stat value={stats.inProgress} label={t('en cours')} />
       </section>
-      {current && (
-        <Link href={`/livreur/course/${current.id}`} className="btn-primary min-h-14 text-lg">
+      {current.length > 1 && (
+        <CourseStops
+          courses={current}
+          position={driver.current_lat !== null && driver.current_lng !== null ? { lat: driver.current_lat, lng: driver.current_lng } : null}
+          t={t}
+        />
+      )}
+      {current.length === 1 && (
+        <Link href={`/livreur/course/${current[0].id}`} className="btn-primary min-h-14 text-lg">
           <Navigation aria-hidden className="h-5 w-5" />
           {t('Reprendre ma course en cours')}
         </Link>
       )}
-      {driver.is_online && !current && (
+      {driver.is_online && current.length < 2 && (
         <Link href="/livreur/offers" className="flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-link font-semibold text-link hover:bg-brand-soft">
           <MapPinned aria-hidden className="h-5 w-5" />
-          {t('Voir les courses disponibles')}
+          {current.length === 1 ? t('Ajouter une course sur mon trajet') : t('Voir les courses disponibles')}
         </Link>
       )}
       {dues.length > 0 && (

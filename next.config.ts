@@ -10,6 +10,21 @@ const nextConfig: NextConfig = {
     // Photos produits jusqu'à 2 Mo envoyées par Server Action (+ marge multipart)
     serverActions: { bodySizeLimit: "3mb" },
   },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          // Personne n'affiche l'app dans son propre site pour piéger un clic
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "geolocation=(self), camera=(self), microphone=()" },
+        ],
+      },
+    ];
+  },
   // Site de présentation : pages statiques fabriquées par scripts/build-site.mjs
   async rewrites() {
     return [

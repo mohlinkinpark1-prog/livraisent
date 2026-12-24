@@ -80,3 +80,16 @@ insert into points_accounts (user_id, balance, trial_ends_at) values
 insert into whatsapp_messages (id, phone, name, body, sent_at) values
  ('wamid.e2e1','213555112233','Amina','السلام عليكم، هل توصلون إلى المدية؟',now()-interval '10 minutes'),
  ('wamid.e2e2','213555112233','Amina','C''est pour demain matin',now()-interval '9 minutes');
+-- un colis en route, porté par un 3e livreur : lien de suivi, repère, photos, deuxième course sur le trajet
+insert into auth.users (id, email, is_anonymous, raw_user_meta_data) values
+ ('00000000-0000-4000-8000-00000000d003','livreur3@test.dz',false,'{"full_name":"Farid Meziane","phone":"0772334455","role":"livreur"}');
+insert into profiles (id, full_name, phone, role) values ('00000000-0000-4000-8000-00000000d003','Farid Meziane','0772334455','livreur')
+ on conflict (id) do update set full_name = excluded.full_name, phone = excluded.phone, role = 'livreur';
+insert into driver_profiles (id, vehicle_type, is_active, is_online, current_lat, current_lng, last_seen_at, verification_status) values
+ ('00000000-0000-4000-8000-00000000d003','voiture',true,true,36.4775,2.8375,now(),'approved');
+insert into points_accounts (user_id, balance, trial_ends_at) values ('00000000-0000-4000-8000-00000000d003', 0, now() + interval '20 days');
+insert into orders (id, customer_id, driver_id, status, kind, subtotal_dzd, delivery_fee_dzd, total_dzd, shop_amount_dzd, driver_amount_dzd, platform_amount_dzd, pickup_address, pickup_lat, pickup_lng, delivery_address, delivery_lat, delivery_lng, item_description, recipient_phone, created_at, ready_at, assigned_at, picked_up_at) values
+ ('22222222-0000-4000-8000-000000000008','00000000-0000-4000-8000-00000000c001','00000000-0000-4000-8000-00000000d003','picked_up','errand',0,250,250,0,250,0,'Rue Tiar, Blida',36.478,2.838,'Cité Khazrouna, Blida',36.471,2.827,'Un carton de livres','0556778899',now()-interval '20 minutes',now()-interval '20 minutes',now()-interval '15 minutes',now()-interval '5 minutes');
+insert into order_tracking (order_id, driver_id, lat, lng, accuracy_m) values ('22222222-0000-4000-8000-000000000008','00000000-0000-4000-8000-00000000d003',36.4775,2.8375,12);
+insert into delivery_codes (order_id, code) values ('22222222-0000-4000-8000-000000000008','4821') on conflict (order_id) do update set code = excluded.code;
+insert into tracking_links (order_id, token) values ('22222222-0000-4000-8000-000000000008','0123456789abcdef0123456789abcdef');

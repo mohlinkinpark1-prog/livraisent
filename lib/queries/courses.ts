@@ -85,13 +85,14 @@ export function rankOffers(courses: Course[], driver: Point | null): CourseOffer
     })
 }
 
-/** Courses prêtes sans livreur (RLS : visibles des seuls livreurs actifs). */
-export async function getOpenCourses(supabase: SupabaseClient, driver: Point | null): Promise<CourseOffer[]> {
+/** Courses prêtes sans livreur, sauf ses propres commandes (RLS : visibles des seuls livreurs actifs). */
+export async function getOpenCourses(supabase: SupabaseClient, driver: Point | null, driverId: string): Promise<CourseOffer[]> {
   const { data, error } = await supabase
     .from('orders')
     .select(COLUMNS)
     .eq('status', 'ready')
     .is('driver_id', null)
+    .neq('customer_id', driverId)
     .lte('ready_at', new Date().toISOString()) // courses programmées : visibles 30 min avant
     .order('ready_at', { ascending: true })
     .limit(50)
@@ -113,16 +114,21 @@ async function withCustomerPhone(supabase: SupabaseClient, course: Course): Prom
   return { ...course, customer_phone: error ? null : ((data as string | null) ?? null) }
 }
 
-/** Course en cours du livreur (une à la fois), null s'il n'en a pas. */
-export async function getCurrentCourse(supabase: SupabaseClient, driverId: string): Promise<Course | null> {
+/** Courses en cours du livreur : aucune, une, ou deux sur le même trajet (0058). La plus ancienne d'abord. */
+export async function getCurrentCourses(supabase: SupabaseClient, driverId: string): Promise<Course[]> {
   const { data } = await supabase
     .from('orders')
     .select(COLUMNS)
     .eq('driver_id', driverId)
     .in('status', ['assigned', 'picked_up'])
-    .limit(1)
-    .maybeSingle()
-  return data ? withCustomerPhone(supabase, withPickup(data as unknown as CourseRow)) : null
+    .order('assigned_at')
+  return ((data ?? []) as unknown as CourseRow[]).map(withPickup)
+}
+
+/** Courses ouvertes que le livreur peut ajouter à celle en cours, avec les km en plus. */
+export async function getSecondCourses(supabase: SupabaseClient): Promise<Map<string, number>> {
+  const { data } = await supabase.rpc('my_second_courses')
+  return new Map(((data ?? []) as Array<{ order_id: string; extra_km: number }>).map((r) => [r.order_id, r.extra_km]))
 }
 
 /** Où partent le plus de commandes (0045) : des totaux par carré d'1 km. Vide si indisponible. */

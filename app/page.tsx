@@ -57,7 +57,7 @@ async function Favorites() {
   return (
     <section className="flex flex-col gap-4">
       <SectionTitle icon={Heart} title={t('Vos boutiques favorites')} />
-      <ul className="grid gap-4 sm:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {shops.map((shop) => (
           <li key={shop.id}>
             <ShopCard shop={shop} t={t} now={now} />
@@ -106,7 +106,7 @@ async function ShopList({ searchParams }: HomeProps) {
           </ul>
         </nav>
       )}
-      <ul className="grid gap-4 sm:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {visible.map((shop) => (
           <li key={shop.id}>
             <ShopCard shop={shop} t={t} now={now} />
@@ -136,7 +136,7 @@ async function Promotions() {
   return (
     <section className="flex flex-col gap-4">
       <SectionTitle icon={Tag} title={t('Promotions')} />
-      <ul className="grid gap-4 sm:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {promos.map((p) => (
           <li key={p.id}>
             <Link href={`/shops/${p.shop_id}`} className="block h-full">
@@ -208,7 +208,7 @@ export default async function Home({ searchParams }: HomeProps) {
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-10 px-4 pt-6 pb-10 sm:pt-10">
       <section className="flex flex-col gap-5">
         <div>
-          <h1 className="text-3xl leading-tight sm:text-4xl">{t('Qu’est-ce qu’on vous livre ?')}</h1>
+          <h1 className="text-3xl leading-tight text-balance sm:text-4xl">{t('Qu’est-ce qu’on vous livre ?')}</h1>
           <p className="mt-1 text-zinc-500">{t('Vous payez en espèces, à la livraison.')}</p>
         </div>
         <SearchForm t={t} />

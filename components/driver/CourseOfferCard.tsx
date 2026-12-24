@@ -1,6 +1,6 @@
 'use client'
 
-import { Check, HandCoins } from 'lucide-react'
+import { Check, HandCoins, Route } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { acceptCourse, counterOffer } from '@/app/actions/driver'
@@ -24,6 +24,7 @@ export function CourseOfferCard({
   myCounter = null,
   customer,
   freeTrial = false,
+  extraKm,
 }: {
   offer: CourseOffer
   disabled?: boolean
@@ -32,6 +33,8 @@ export function CourseOfferCard({
   customer?: UserCard
   /** Essai gratuit : le coût en points est montré mais pas retiré. */
   freeTrial?: boolean
+  /** Déjà en course : km ajoutés par celle-ci, qui est sur le même trajet. */
+  extraKm?: number
 }) {
   const t = useT()
   const locale = useLocale()
@@ -70,6 +73,13 @@ export function CourseOfferCard({
           {offer.tripKm !== null ? `${t('trajet')} ${formatKm(offer.tripKm, t)}` : ''}
         </p>
       </header>
+
+      {extraKm !== undefined && (
+        <p className="flex items-center gap-2 rounded-lg bg-brand px-3 py-2 text-sm font-semibold text-brand-fg">
+          <Route aria-hidden className="h-5 w-5 shrink-0" />
+          {extraKm < 0.1 ? t('Sur votre trajet, sans détour') : t('Sur votre trajet : {km} de plus', { km: formatKm(extraKm, t) })}
+        </p>
+      )}
 
       <PersonCard card={customer} fallback={t('Client')} compact />
       {offer.needs_confirmation && <UnconfirmedBadge />}

@@ -11,6 +11,8 @@ export const USERS = {
   /** Lina, sans compte, pas encore confirmée par WhatsApp. */
   invite: '00000000-0000-4000-8000-00000000c002',
   livreur2: '00000000-0000-4000-8000-00000000d002',
+  /** Farid : porte le colis ORDERS.parcel. */
+  livreur3: '00000000-0000-4000-8000-00000000d003',
   livreur: '00000000-0000-4000-8000-00000000d001',
   admin: '00000000-0000-4000-8000-00000000a001',
 } as const
@@ -26,8 +28,12 @@ export const ORDERS = {
   ready: '22222222-0000-4000-8000-000000000006',
   /** Course avec achats de l'invité, prise par livreur2. */
   unconfirmed: '22222222-0000-4000-8000-000000000007',
+  /** Colis d'Amine, récupéré par livreur3. */
+  parcel: '22222222-0000-4000-8000-000000000008',
 } as const
 
+/** Lien de suivi du colis ORDERS.parcel. */
+export const TRACKING_TOKEN = '0123456789abcdef0123456789abcdef'
 export const SHOP = '11111111-0000-4000-8000-000000000001'
 
 /** Connecte le contexte comme le compte de test donné. */

@@ -1,6 +1,6 @@
 import { LogOut } from 'lucide-react'
 import Link from 'next/link'
-import { signOut } from '@/app/(auth)/actions'
+import { SignOutForm } from '@/components/auth/SignOutForm'
 import { LanguageSwitch } from '@/components/i18n/LanguageSwitch'
 import { RoleLiveLazy as RoleLive } from '@/components/live/RoleLiveLazy'
 import { getT } from '@/lib/i18n/server'
@@ -96,7 +96,7 @@ export async function AppHeader() {
                   {initials(viewer.name)}
                 </Link>
                 {/* sur téléphone, la déconnexion est dans « Mon compte » */}
-                <form action={signOut} className="hidden sm:block">
+                <SignOutForm className="hidden sm:block">
                   <button
                     type="submit"
                     aria-label={t('Déconnexion')}
@@ -105,14 +105,14 @@ export async function AppHeader() {
                   >
                     <LogOut aria-hidden className="h-[18px] w-[18px]" />
                   </button>
-                </form>
+                </SignOutForm>
               </>
             ) : (
               <>
-                <Link href="/login" className="inline-flex min-h-10 items-center rounded-full px-2 font-semibold whitespace-nowrap hover:bg-black/5 dark:hover:bg-white/10">
+                <Link href="/login" className="inline-flex min-h-10 items-center rounded-full px-1.5 font-semibold whitespace-nowrap sm:px-2 hover:bg-black/5 dark:hover:bg-white/10">
                   {t('Connexion')}
                 </Link>
-                <Link href="/signup" className="btn-primary min-h-10 px-3 text-sm whitespace-nowrap sm:px-4">
+                <Link href="/signup" className="btn-primary min-h-10 px-3 text-sm whitespace-nowrap max-[359px]:hidden sm:px-4">
                   <span className="sm:hidden">{t('S’inscrire')}</span>
                   <span className="hidden sm:inline">{t('Créer un compte')}</span>
                 </Link>

@@ -1,7 +1,7 @@
 import { LogOut } from 'lucide-react'
 import Link from 'next/link'
 import { Suspense, type ReactNode } from 'react'
-import { signOut } from '@/app/(auth)/actions'
+import { SignOutForm } from '@/components/auth/SignOutForm'
 import { AddressList } from '@/components/account/AddressList'
 import { DeleteAccount } from '@/components/account/DeleteAccount'
 import { PasswordForm } from '@/components/account/PasswordForm'
@@ -78,12 +78,12 @@ async function AccountContent() {
           <PasswordForm />
         </Section>
       )}
-      <form action={signOut}>
+      <SignOutForm>
         <button type="submit" className="btn-ghost w-full">
           <LogOut aria-hidden className="h-5 w-5" />
           {t('Déconnexion')}
         </button>
-      </form>
+      </SignOutForm>
       {profile.role !== 'admin' && (
         <Section title={t('Supprimer mon compte')}>
           <DeleteAccount />

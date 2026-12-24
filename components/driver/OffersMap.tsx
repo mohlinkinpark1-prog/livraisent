@@ -25,13 +25,15 @@ type Props = {
   position: Point | null
   zones: DemandZone[]
   disabled: boolean
+  /** Déjà en course : km en plus des seules courses qu'il peut ajouter. null : aucune course en cours. */
+  extraKm: Record<string, number> | null
   freeTrial: boolean
   counters: Record<string, CounterOffer>
   customers: Record<string, UserCard>
 }
 
 /** Courses prêtes : un prix par lieu de retrait sur la carte, la course choisie dessous, puis les autres. */
-export function OffersMap({ offers, position, zones, disabled, freeTrial, counters, customers }: Props) {
+export function OffersMap({ offers, position, zones, disabled, extraKm, freeTrial, counters, customers }: Props) {
   const t = useT()
   const [kind, setKind] = useState<'shop' | 'errand' | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -76,7 +78,7 @@ export function OffersMap({ offers, position, zones, disabled, freeTrial, counte
   const fit = useMemo(() => [...(position ? [position] : []), ...visible.flatMap((o) => (o.pickup ? [o.pickup] : [])), ...(guide ?? [])], [position, visible, guide])
 
   const card = (o: CourseOffer) => (
-    <CourseOfferCard key={o.id} offer={o} disabled={disabled} freeTrial={freeTrial} myCounter={counters[o.id] ?? null} customer={customers[o.customer_id]} />
+    <CourseOfferCard key={o.id} offer={o} extraKm={extraKm?.[o.id]} disabled={disabled || (extraKm !== null && !(o.id in extraKm))} freeTrial={freeTrial} myCounter={counters[o.id] ?? null} customer={customers[o.customer_id]} />
   )
 
   return (

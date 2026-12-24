@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { OpeningHours } from '@/lib/shop/hours'
 import type { OptionGroup } from '@/lib/shop/options'
+import { allRows } from '@/lib/queries/all-rows'
 
 export type MyShop = {
   id: string
@@ -41,13 +42,24 @@ export async function getMyShop(supabase: SupabaseClient, userId: string): Promi
 
 /** Tous les produits de la boutique, disponibles ou non. */
 export async function getMyProducts(supabase: SupabaseClient, shopId: string): Promise<MyProduct[]> {
-  const { data, error } = await supabase
-    .from('products')
-    .select('id, name, description, price_dzd, image_url, is_available, promo_price_dzd, promo_ends_at, options')
-    .eq('shop_id', shopId)
-    .order('name')
+  const { data, error } = await allRows<MyProduct>((from, to) =>
+    supabase
+      .from('products')
+      .select('id, name, description, price_dzd, image_url, is_available, promo_price_dzd, promo_ends_at, options')
+      .eq('shop_id', shopId)
+      .order('name')
+      .order('id')
+      .range(from, to),
+  )
   if (error) throw new Error(`Impossible de charger vos produits : ${error.message}`)
-  return (data ?? []) as MyProduct[]
+  return data
+}
+
+/** Nombre de produits, sans charger tout le catalogue. */
+export async function countMyProducts(supabase: SupabaseClient, shopId: string): Promise<{ total: number; onSale: number }> {
+  const count = () => supabase.from('products').select('id', { count: 'exact', head: true }).eq('shop_id', shopId)
+  const [total, onSale] = await Promise.all([count(), count().eq('is_available', true)])
+  return { total: total.count ?? 0, onSale: onSale.count ?? 0 }
 }
 
 /** Commandes que la boutique doit encore traiter : nouvelles ou en préparation. */

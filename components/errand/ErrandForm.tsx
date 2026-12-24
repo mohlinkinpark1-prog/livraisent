@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { AddressBook } from '@/components/map/AddressBook'
 import { AddressPicker, type AddressValue } from '@/components/map/AddressPicker'
+import { PlaceFields } from '@/components/map/PlaceFields'
+import { useDropoff } from '@/hooks/useDropoff'
 import { FeeField, parseFee } from '@/components/orders/FeeField'
 import { PromoField, type AppliedPromo } from '@/components/orders/PromoField'
 import type { SavedAddress } from '@/lib/queries/addresses'
@@ -32,7 +34,7 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd, rewards, 
   const t = useT()
   const router = useRouter()
   const [pickup, setPickup] = useState<AddressValue | null>(null)
-  const [dropoff, setDropoff] = useState<AddressValue | null>(null)
+  const { address: dropoff, place, setPlace, chooseAddress: setDropoff, pickSaved } = useDropoff()
   const [saved, setSaved] = useState(savedAddresses)
   const [description, setDescription] = useState('')
   const [pickupPhone, setPickupPhone] = useState(myPhone)
@@ -82,6 +84,7 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd, rewards, 
         pickupPhone: pickupPhone.trim(),
         recipientPhone: recipientPhone.trim(),
         notes: notes.trim() || undefined,
+        place,
         purchaseBudgetDzd: withPurchase ? budget : undefined,
         whatsappPhone: withPurchase && !myPhone ? whatsappPhone.trim() : undefined,
         scheduledFor: when ? when.toISOString() : undefined,
@@ -107,8 +110,9 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd, rewards, 
 
       <section className="flex flex-col gap-2">
         <h2 className="font-medium">{t('2. Où le livrer')}</h2>
-        <AddressBook saved={saved} value={dropoff} onPick={setDropoff} onSaved={setSaved}>
+        <AddressBook saved={saved} value={dropoff} place={place} onPick={pickSaved} onSaved={setSaved}>
           <AddressPicker value={dropoff} onChange={setDropoff} label="Adresse de livraison" markerLabel="Arrivée" summaryLabel="Arrivée :" mapFirst />
+          {dropoff && <PlaceFields place={place} onChange={setPlace} />}
         </AddressBook>
         <label className="flex flex-col gap-1 text-sm">
           {t('Téléphone du destinataire')}

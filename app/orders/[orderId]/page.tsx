@@ -1,6 +1,7 @@
 import { Send } from 'lucide-react'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
+import { headers } from 'next/headers'
 import { Suspense } from 'react'
 import { BackLink } from '@/components/layout/BackLink'
 import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge'
@@ -10,6 +11,9 @@ import { OrderChat } from '@/components/chat/OrderChat'
 import { ConfirmByWhatsApp, TrackByWhatsApp } from '@/components/orders/ConfirmClient'
 import { CounterOffers } from '@/components/orders/CounterOffers'
 import { MissingQuestion } from '@/components/orders/MissingQuestion'
+import { OrderPlaceForm } from '@/components/orders/OrderPlaceForm'
+import { RecipientLink } from '@/components/orders/RecipientLink'
+import { RepeatOrder } from '@/components/orders/RepeatOrder'
 import { ReorderButton } from '@/components/orders/ReorderButton'
 import { LiveOrderTracking } from '@/components/orders/LiveOrderTracking'
 import { PersonCard } from '@/components/profile/PersonCard'
@@ -17,6 +21,9 @@ import { RateOrderForm } from '@/components/ratings/RateOrderForm'
 import { ReportForm } from '@/components/reports/ReportForm'
 import { RECEIPTS_BUCKET } from '@/lib/errand/purchase'
 import { formatSchedule, isUpcoming } from '@/lib/errand/schedule'
+import { getOrderPlace } from '@/lib/orders/attach-place'
+import { DELIVERY_PHOTOS_BUCKET, PHOTO_URL_SECONDS } from '@/lib/photos'
+import { getTrackingToken } from '@/lib/queries/tracking'
 import { isTerminal } from '@/lib/orders/state-machine'
 import { formatDzd } from '@/lib/money'
 import { getPendingCounterOffers } from '@/lib/queries/counter-offers'
@@ -58,6 +65,16 @@ async function OrderContent({ params }: Props) {
   const receiptUrl = order.receipt_path
     ? (await supabase.storage.from(RECEIPTS_BUCKET).createSignedUrl(order.receipt_path, 600)).data?.signedUrl ?? null
     : null
+  // Photo de la remise : le client, le livreur et l'admin seulement (la boutique n'obtient pas de lien)
+  const deliveryPhotoUrl = order.delivery_photo_path
+    ? (await supabase.storage.from(DELIVERY_PHOTOS_BUCKET).createSignedUrl(order.delivery_photo_path, PHOTO_URL_SECONDS)).data?.signedUrl ?? null
+    : null
+  const [place, trackingToken] = await Promise.all([
+    isCustomer && !finished ? getOrderPlace(supabase, order.id) : Promise.resolve(null),
+    isCustomer && errand && !finished ? getTrackingToken(supabase, order.id) : Promise.resolve(null),
+  ])
+  const h = await headers()
+  const origin = `${h.get('x-forwarded-proto')?.split(',')[0] ?? 'https'}://${h.get('x-forwarded-host') ?? h.get('host')}`
   const chat = isCustomer && chatOpen(order) ? await getOrderMessages(supabase, order.id) : null
   // Pendant la course, sa fiche est dans le panneau de la carte
   const showDriver = order.driver_id !== null && delivered
@@ -140,11 +157,32 @@ async function OrderContent({ params }: Props) {
           orderId={order.id}
           subtotalDzd={order.subtotal_dzd}
           proposedFeeDzd={order.delivery_fee_dzd}
+          discountDzd={order.delivery_discount_dzd}
           initialOffers={counterOffers}
           initialCards={cards}
         />
       )}
       {!live && tracker}
+      {order.shared_course && (
+        <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
+          {t('Le livreur fait aussi une autre livraison sur son trajet : il peut arriver un peu plus tard.')}
+        </p>
+      )}
+      {trackingToken && order.recipient_phone && (
+        <RecipientLink orderId={order.id} url={`${origin}/suivi/${trackingToken}`} phone={order.recipient_phone} code={deliveryCode} />
+      )}
+      {isCustomer && !finished && (
+        <OrderPlaceForm key={`${place?.landmark}${place?.photoPath}`} orderId={order.id} initial={place && { landmark: place.landmark, photoPath: place.photoPath }} />
+      )}
+      {deliveryPhotoUrl && (
+        <section aria-labelledby="photo-livraison" className="card flex flex-col gap-2 p-4">
+          <h2 id="photo-livraison" className="font-medium">{t('Photo de la livraison')}</h2>
+          <a href={deliveryPhotoUrl} target="_blank" rel="noopener noreferrer" title={t('Ouvrir en grand')}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- lien signé temporaire, pas d'optimisation */}
+            <img src={deliveryPhotoUrl} alt={t('Photo de la livraison')} className="max-h-80 w-full rounded-xl object-cover" />
+          </a>
+        </section>
+      )}
       {isCustomer && !finished && !toConfirm && me?.data?.phone && <TrackByWhatsApp orderId={order.id} />}
       {isCustomer && negotiable && order.status === (errand ? 'ready' : 'pending') && <CancelOrderButton orderId={order.id} kind={order.kind} />}
       {showDriver && (
@@ -157,6 +195,7 @@ async function OrderContent({ params }: Props) {
       )}
       {chat && <OrderChat orderId={order.id} userId={userId} role="customer" initialMessages={chat} />}
       {isCustomer && !errand && finished && <ReorderButton orderId={order.id} />}
+      {isCustomer && !errand && !['cancelled', 'failed'].includes(order.status) && <RepeatOrder orderId={order.id} />}
       {isCustomer && errand && finished && (
         <Link href="/envoyer" className="btn-primary">
           <Send aria-hidden className="h-5 w-5" />
