@@ -124,7 +124,7 @@ export const TEXTES = {
     },
     contact: { texte: 'Une autre question ? Écrivez-nous sur WhatsApp.', bouton: 'Écrire sur WhatsApp' },
     fin: { titre: 'On vous livre quoi aujourd’hui ?', bouton: 'Ouvrir Wassalli' },
-    pied: { texte: 'Livraison locale en Algérie, payée en espèces.', connexion: 'Connexion', haut: 'Haut de page' },
+    pied: { texte: 'Livraison locale en Algérie, payée en espèces.', confidentialite: 'Confidentialité', connexion: 'Connexion', haut: 'Haut de page' },
   },
 
   ar: {
@@ -246,6 +246,6 @@ export const TEXTES = {
     },
     contact: { texte: 'عندك سؤال آخر؟ راسلنا على واتساب.', bouton: 'راسلنا على واتساب' },
     fin: { titre: 'ماذا نوصّل لك اليوم؟', bouton: 'افتح وصّلي' },
-    pied: { texte: 'توصيل محلي في الجزائر، الدفع نقدًا.', connexion: 'تسجيل الدخول', haut: 'أعلى الصفحة' },
+    pied: { texte: 'توصيل محلي في الجزائر، الدفع نقدًا.', confidentialite: 'الخصوصية', connexion: 'تسجيل الدخول', haut: 'أعلى الصفحة' },
   },
 }

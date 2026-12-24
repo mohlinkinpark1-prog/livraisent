@@ -345,3 +345,8 @@ test('l’admin lit un message WhatsApp et le range', async ({ context, page }) 
   await page.getByRole('link', { name: 'Traités' }).click()
   await expect(page.locator('main:visible')).toContainText('Amina')
 })
+
+test('la page Confidentialité s’ouvre sans compte, dans les deux langues', async ({ page }) => {
+  await page.goto('/confidentialite')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(['Confidentialité', 'الخصوصية'])
+})
