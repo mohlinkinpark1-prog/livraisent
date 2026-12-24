@@ -30,7 +30,7 @@ import { getPendingCounterOffers } from '@/lib/queries/counter-offers'
 import { dateLocale } from '@/lib/i18n/core'
 import { getLocale, getT } from '@/lib/i18n/server'
 import { chatOpen, getOrderMessages } from '@/lib/queries/messages'
-import { getOrderDetail } from '@/lib/queries/orders'
+import { getDriverPhone, getOrderDetail } from '@/lib/queries/orders'
 import { getMyRating, getUserCards } from '@/lib/queries/user-cards'
 import { createServerSupabase } from '@/lib/supabase/server'
 
@@ -76,10 +76,28 @@ async function OrderContent({ params }: Props) {
   const h = await headers()
   const origin = `${h.get('x-forwarded-proto')?.split(',')[0] ?? 'https'}://${h.get('x-forwarded-host') ?? h.get('host')}`
   const chat = isCustomer && chatOpen(order) ? await getOrderMessages(supabase, order.id) : null
-  const showDriver = order.driver_id !== null && ['assigned', 'picked_up', 'delivered'].includes(order.status)
+  // Pendant la course, sa fiche est dans le panneau de la carte
+  const showDriver = order.driver_id !== null && delivered
+
+  // Livreur en route : la carte passe en tête de page
+  const live = order.status === 'assigned' || order.status === 'picked_up'
+  const driverPhone = live && isCustomer ? await getDriverPhone(supabase, order.id) : null
+  const tracker = (
+    <LiveOrderTracking
+      initialOrder={{ id: order.id, status: order.status, driver_id: order.driver_id, cancel_reason: order.cancel_reason }}
+      shop={shop}
+      destination={{ lat: order.delivery_lat, lng: order.delivery_lng }}
+      initialPosition={tracking}
+      kind={order.kind}
+      driver={order.driver_id ? cards[order.driver_id] : undefined}
+      driverPhone={driverPhone}
+      chatHref={chat ? '#chat' : undefined}
+    />
+  )
 
   return (
     <>
+      {live && tracker}
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-3xl font-bold">{errand ? t('Livraison libre') : shopName ? <WithName text={t('Commande chez {shop}', { shop: '\u0000' })} name={shopName} /> : t('Commande')}</h1>
@@ -143,13 +161,7 @@ async function OrderContent({ params }: Props) {
           initialCards={cards}
         />
       )}
-      <LiveOrderTracking
-        initialOrder={{ id: order.id, status: order.status, driver_id: order.driver_id, cancel_reason: order.cancel_reason }}
-        shop={shop}
-        destination={{ lat: order.delivery_lat, lng: order.delivery_lng }}
-        initialPosition={tracking}
-        kind={order.kind}
-      />
+      {!live && tracker}
       {order.shared_course && (
         <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
           {t('Le livreur fait aussi une autre livraison sur son trajet : il peut arriver un peu plus tard.')}
@@ -175,7 +187,7 @@ async function OrderContent({ params }: Props) {
       {showDriver && (
         <section aria-labelledby="livreur" className="card flex flex-col gap-2 p-4">
           <h2 id="livreur" className="text-sm font-medium text-zinc-500">
-            {delivered ? t('Livré par') : t('Votre livreur')}
+            {t('Livré par')}
           </h2>
           <PersonCard card={cards[order.driver_id!]} fallback={t('Votre livreur')} />
         </section>

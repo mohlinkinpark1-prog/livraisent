@@ -1,12 +1,12 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
-import { CourseOfferCard } from '@/components/driver/CourseOfferCard'
+import { OffersMap } from '@/components/driver/OffersMap'
 import { RefreshButton } from '@/components/shop/RefreshButton'
 import { PointsCard } from '@/components/points/PointsCard'
 import { requireRole } from '@/lib/auth/require-role'
 import { onTrial } from '@/lib/points'
 import { getMyCounterOffers } from '@/lib/queries/counter-offers'
-import { getCurrentCourses, getOpenCourses, getSecondCourses } from '@/lib/queries/courses'
+import { getCurrentCourses, getDemandZones, getOpenCourses, getSecondCourses } from '@/lib/queries/courses'
 import { getMyDriver } from '@/lib/queries/driver'
 import { getMyPoints } from '@/lib/queries/points'
 import { getUserCards } from '@/lib/queries/user-cards'
@@ -32,11 +32,12 @@ async function OffersContent() {
   }
 
   const position = driver.current_lat !== null && driver.current_lng !== null ? { lat: driver.current_lat, lng: driver.current_lng } : null
-  const [current, open, myCounters, points] = await Promise.all([
+  const [current, open, myCounters, points, zones] = await Promise.all([
     getCurrentCourses(supabase, profile.id),
     getOpenCourses(supabase, position),
     getMyCounterOffers(supabase, profile.id),
     getMyPoints(supabase),
+    getDemandZones(supabase),
   ])
   const second = current.length === 1 ? await getSecondCourses(supabase) : new Map<string, number>()
   // Celles qu'il peut prendre tout de suite d'abord
@@ -63,10 +64,18 @@ async function OffersContent() {
       )}
       {points && !points.canAccept && <PointsCard points={points} role="livreur" now={new Date()} t={t} />}
       {!position && <p className="text-sm text-zinc-500">{t('Position inconnue : les distances s’afficheront dès que le GPS répond.')}</p>}
-      {offers.length === 0 ? (
-        <p className="text-zinc-500">{t('Aucune course prête pour le moment.')}</p>
-      ) : (
-        offers.map((o) => <CourseOfferCard key={o.id} offer={o} extraKm={second.get(o.id)} disabled={(current.length > 0 && !second.has(o.id)) || points?.canAccept === false} freeTrial={points !== null && onTrial(points, new Date())} myCounter={myCounters.get(o.id) ?? null} customer={customers[o.customer_id]} />)
+      {offers.length === 0 && <p className="text-zinc-500">{t('Aucune course prête pour le moment.')}</p>}
+      {(offers.length > 0 || position) && (
+        <OffersMap
+          offers={offers}
+          position={position}
+          zones={zones}
+          disabled={points?.canAccept === false}
+          extraKm={current.length > 0 ? Object.fromEntries(second) : null}
+          freeTrial={points !== null && onTrial(points, new Date())}
+          counters={Object.fromEntries(myCounters)}
+          customers={customers}
+        />
       )}
     </>
   )

@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import type { MyPoints, PointsPack } from '@/lib/points'
+import { USAGE_DAYS, type MyPoints, type PointsPack, type PointsUse } from '@/lib/points'
 
 export type PointsEntry = {
   id: string
@@ -65,6 +65,20 @@ export async function getMyPointsEntries(supabase: SupabaseClient, userId: strin
     .limit(50)
   if (error) throw new Error(`Impossible de charger l'historique : ${error.message}`)
   return (data ?? []) as PointsEntry[]
+}
+
+/** Commandes livrées des 7 derniers jours, avec leur coût en points. */
+export async function getMyPointsUses(supabase: SupabaseClient, userId: string, now: Date): Promise<PointsUse[]> {
+  const { data } = await supabase
+    .from('points_entries')
+    .select('created_at, cost')
+    .eq('user_id', userId)
+    .eq('kind', 'order')
+    .not('cost', 'is', null)
+    .gte('created_at', new Date(now.getTime() - USAGE_DAYS * 24 * 60 * 60 * 1000).toISOString())
+    .order('created_at', { ascending: false })
+    .limit(1000)
+  return (data ?? []) as PointsUse[]
 }
 
 /** Dernière demande de recharge (en attente, confirmée ou refusée). */

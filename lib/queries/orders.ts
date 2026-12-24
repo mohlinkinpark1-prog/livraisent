@@ -117,3 +117,9 @@ export async function getOrderDetail(
         } : null,
   }
 }
+
+/** Numéro du livreur, pour le client et pendant la course seulement (0044) ; null sinon. */
+export async function getDriverPhone(supabase: SupabaseClient, orderId: string): Promise<string | null> {
+  const { data, error } = await supabase.rpc('get_course_driver_phone', { p_order_id: orderId })
+  return error ? null : ((data as string | null) ?? null)
+}

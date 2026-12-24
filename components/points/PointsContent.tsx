@@ -2,9 +2,10 @@ import { requireRole } from '@/lib/auth/require-role'
 import { dateLocale, translator, type T } from '@/lib/i18n/core'
 import { getLocale } from '@/lib/i18n/server'
 import { formatDzd } from '@/lib/money'
-import { pointsState } from '@/lib/points'
-import { getMyLastRecharge, getMyPoints, getMyPointsEntries, getPaymentInfo, getPointsPacks, type PointsEntry } from '@/lib/queries/points'
+import { pointsByDay, pointsForecast, pointsState } from '@/lib/points'
+import { getMyLastRecharge, getMyPoints, getMyPointsEntries, getMyPointsUses, getPaymentInfo, getPointsPacks, type PointsEntry } from '@/lib/queries/points'
 import { createServerSupabase } from '@/lib/supabase/server'
+import { PointsGauge, PointsWeek } from './PointsCharts'
 import { RechargeForm } from './RechargeForm'
 
 function entryLabel(e: PointsEntry, t: T): string {
@@ -18,24 +19,53 @@ function entryLabel(e: PointsEntry, t: T): string {
 export async function PointsContent({ role }: { role: 'boutique' | 'livreur' }) {
   const profile = await requireRole(role, `/${role}/points`)
   const supabase = await createServerSupabase() // appelle io() : l'heure ci-dessous est lue à la requête
-  const [points, packs, paymentInfo, entries, last] = await Promise.all([
+  const now = new Date()
+  const [points, packs, paymentInfo, entries, last, uses] = await Promise.all([
     getMyPoints(supabase),
     getPointsPacks(supabase),
     getPaymentInfo(supabase),
     getMyPointsEntries(supabase, profile.id),
     getMyLastRecharge(supabase, profile.id),
+    getMyPointsUses(supabase, profile.id, now),
   ])
   const locale = await getLocale()
   const t = translator(locale)
   if (!points) return <p className="text-zinc-600 dark:text-zinc-400">{t('Vos points arriveront quand votre compte sera validé.')}</p>
-  const state = pointsState(points, role, new Date())
+  const state = pointsState(points, role, now)
+  const available = points.balance - points.reserved
+  const forecast = pointsForecast(available, uses)
+  const week = pointsByDay(uses, now)
   const date = (iso: string) => new Date(iso).toLocaleDateString(dateLocale(locale), { day: 'numeric', month: 'long', timeZone: 'Africa/Algiers' })
 
   return (
     <>
-      <section className="card flex flex-col gap-1 p-4">
-        <p className="text-sm text-zinc-500">{t('Points disponibles')}</p>
-        <p className="text-4xl font-bold tabular-nums"><bdi>{points.balance - points.reserved}</bdi></p>
+      <section className="card flex flex-col items-center gap-1 p-4 text-center">
+        <PointsGauge
+          value={state.kind === 'trial' ? state.daysLeft : available}
+          max={state.kind === 'trial' ? 30 : Math.max(available, last?.status === 'approved' ? last.points : 0, 50)}
+          label={
+            state.kind === 'trial'
+              ? t(state.daysLeft > 1 ? 'jours d’essai gratuit' : 'dernier jour d’essai')
+              : t('Points disponibles')
+          }
+        />
+        {state.kind === 'trial' && points.balance > 0 && <p className="font-semibold">{t('{n} points', { n: available })}</p>}
+        {forecast && (
+          <>
+            <p className="font-semibold">
+              {t(role === 'boutique' ? 'Encore environ {n} commandes' : 'Encore environ {n} courses', { n: forecast.orders })}
+            </p>
+            <p className="text-sm text-zinc-500">
+              {forecast.days < 1
+                ? t('À votre rythme, moins d’un jour')
+                : forecast.days === 1
+                  ? t('À votre rythme, assez pour 1 jour')
+                  : forecast.days > 60
+                    ? t('À votre rythme, assez pour plus de 2 mois')
+                    : t('À votre rythme, assez pour {n} jours', { n: forecast.days })}
+            </p>
+          </>
+        )}
         {points.reserved > 0 && (
           <p className="text-sm text-zinc-500">{t('{n} points mis de côté pour vos commandes en cours', { n: points.reserved })}</p>
         )}
@@ -50,6 +80,8 @@ export async function PointsContent({ role }: { role: 'boutique' | 'livreur' }) 
           </p>
         )}
       </section>
+
+      {week.some((d) => d.points > 0) && <PointsWeek days={week} trial={state.kind === 'trial'} t={t} locale={locale} />}
 
       <section className="card flex flex-col gap-2 p-4 text-sm">
         <h2 className="text-base font-medium">{t('Comment ça marche')}</h2>
