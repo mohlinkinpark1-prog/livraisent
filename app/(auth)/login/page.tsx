@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { AuthForm } from '@/components/auth/AuthForm'
 import { GuestForm } from '@/components/auth/GuestForm'
+import { AndroidAppLink } from '@/components/layout/AndroidAppLink'
 import { safeNextPath } from '@/lib/auth/validation'
 import { getT } from '@/lib/i18n/server'
 
@@ -14,7 +15,14 @@ async function Form({ searchParams }: Props) {
   const { next } = await searchParams
   const path = safeNextPath(next)
   // Au moment de commander, on peut aussi continuer sans compte
-  if (!path.startsWith('/checkout')) return <AuthForm mode="login" next={path} />
+  if (!path.startsWith('/checkout')) {
+    return (
+      <div className="flex w-full max-w-md flex-col items-center gap-6">
+        <AuthForm mode="login" next={path} />
+        <AndroidAppLink />
+      </div>
+    )
+  }
   return (
     <div className="flex w-full max-w-md flex-col items-center gap-4">
       <GuestForm next={path} />

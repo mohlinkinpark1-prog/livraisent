@@ -924,6 +924,8 @@ export const AR: Record<string, string> = {
   'Le client vous a bien répondu et confirme sa commande ?': 'هل ردّ عليك الزبون فعلًا وأكّد طلبه؟',
   "Client pas encore confirmé : attendez sa réponse avant d'acheter ou de récupérer": 'الزبون لم يؤكّد بعد: انتظر ردّه قبل الشراء أو الاستلام',
   "Ce client n'a pas de numéro de téléphone": 'هذا الزبون ليس لديه رقم هاتف',
+  'Application Android': 'تطبيق أندرويد',
+  'À télécharger et installer sur votre téléphone': 'حمّله وثبّته على هاتفك',
   'Mon compte': 'حسابي',
   'Mes informations': 'معلوماتي',
   'Mon véhicule': 'مركبتي',
