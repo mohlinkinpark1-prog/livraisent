@@ -4,6 +4,7 @@ import { distanceKm } from '@/lib/geo/distance'
 import { formatDzd } from '@/lib/money'
 import { sendPushToUsers, type PushPayload } from '@/lib/notifications/send'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { trackOnWhatsapp } from '@/lib/whatsapp-tracking'
 
 export type OrderEvent =
   | 'created'
@@ -40,6 +41,8 @@ type OrderInfo = {
   kind?: 'shop' | 'errand'
   pickup_lat?: number | null
   pickup_lng?: number | null
+  needs_confirmation?: boolean
+  customer?: { phone: string | null } | null
 }
 
 type Message = { to: string[]; payload: PushPayload }
@@ -137,12 +140,12 @@ export function messagesFor(event: OrderEvent, o: OrderInfo, driverIds: string[]
  * À appeler dans after() : ne bloque pas l'action et ne lève jamais.
  */
 export async function notifyOrderEvent(event: OrderEvent, orderId: string): Promise<void> {
-  if (!process.env.SUPABASE_SERVICE_ROLE_KEY || !process.env.VAPID_PRIVATE_KEY) return
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY || !(process.env.VAPID_PRIVATE_KEY || process.env.WHATSAPP_ACCESS_TOKEN)) return
   try {
     const admin = createAdminClient()
     const { data } = await admin
       .from('orders')
-      .select('id, customer_id, driver_id, delivery_fee_dzd, total_dzd, shop_amount_dzd, driver_amount_dzd, cancel_reason, kind, pickup_lat, pickup_lng, shop:shops(name, owner_id, lat, lng)')
+      .select('id, customer_id, driver_id, delivery_fee_dzd, total_dzd, shop_amount_dzd, driver_amount_dzd, cancel_reason, kind, pickup_lat, pickup_lng, needs_confirmation, customer:profiles!orders_customer_id_fkey(phone), shop:shops(name, owner_id, lat, lng)')
       .eq('id', orderId)
       .maybeSingle()
     const order = data as unknown as OrderInfo | null
@@ -178,7 +181,7 @@ export async function notifyOrderEvent(event: OrderEvent, orderId: string): Prom
     if (process.env.NODE_ENV !== 'production') {
       console.info(`[push] ${event} ${orderId} → ${messages.map((m) => `${m.payload.title} (${m.to.length})`).join(', ')}`)
     }
-    await Promise.all(messages.map((m) => sendPushToUsers(m.to, m.payload)))
+    await Promise.all([trackOnWhatsapp(admin, event, order), ...messages.map((m) => sendPushToUsers(m.to, m.payload))])
   } catch (e) {
     console.error('Notification de commande non envoyée', e)
   }

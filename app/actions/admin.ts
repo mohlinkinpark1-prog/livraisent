@@ -8,7 +8,10 @@ import { profileSchema, type ProfileInput } from '@/lib/account/validation'
 import { notifyLater } from '@/lib/notifications/later'
 import { notifyRechargeReviewed, type ReviewedRecharge } from '@/lib/notifications/points'
 import { shopSettingsSchema, type ShopSettingsInput } from '@/lib/shop/settings'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { createServerSupabase } from '@/lib/supabase/server'
+import { REPLY_WINDOW_MS } from '@/lib/whatsapp-webhook'
+import { sendText } from '@/lib/whatsapp-send'
 
 type Result = { error?: string }
 
@@ -56,6 +59,39 @@ export async function handleWhatsapp(messageIds: string[]): Promise<Result> {
   if (error) return dbError(error)
   revalidatePath('/admin/messages')
   return {}
+}
+
+/** Répond à une personne depuis le numéro de Wassalli, puis range ses messages. */
+export async function replyWhatsapp(messageIds: string[], reply: string): Promise<Result> {
+  const ids = z.array(z.string().min(1).max(300)).min(1).max(200).safeParse(messageIds)
+  if (!ids.success) return { error: 'Message introuvable' }
+  const text = String(reply ?? '').trim()
+  if (!text) return { error: 'Écrivez votre réponse' }
+  if (text.length > 1000) return { error: 'Réponse trop longue (1000 caractères maximum)' }
+  const c = await adminClient()
+  if ('error' in c) return { error: c.error }
+  const { data: last } = await c.supabase
+    .from('whatsapp_messages')
+    .select('phone, user_id, name, sent_at')
+    .in('id', ids.data)
+    .eq('outgoing', false)
+    .order('sent_at', { ascending: false })
+    .limit(1)
+    .maybeSingle<{ phone: string | null; user_id: string | null; name: string | null; sent_at: string }>()
+  const to = last?.phone ?? (last?.user_id ? { userId: last.user_id } : null)
+  if (!last || !to) return { error: 'Message introuvable' }
+  if (Date.now() - Date.parse(last.sent_at) > REPLY_WINDOW_MS) return { error: 'Plus de 24 h depuis son message : WhatsApp ne permet plus de répondre d’ici' }
+
+  const sentId = await sendText(to, text)
+  if (!sentId) return { error: 'La réponse n’est pas partie, réessayez' }
+  const now = new Date().toISOString()
+  const { error: unsaved } = await createAdminClient()
+    .from('whatsapp_messages')
+    .insert({ id: sentId, phone: last.phone, user_id: last.user_id, name: last.name, body: text, sent_at: now, handled_at: now, outgoing: true })
+  const { error } = await c.supabase.rpc('admin_handle_whatsapp', { p_ids: ids.data })
+  revalidatePath('/admin/messages')
+  // Déjà partie : ne pas laisser croire qu'il faut la renvoyer
+  return unsaved || error ? { error: 'Réponse envoyée, mais pas enregistrée ici. Ne la renvoyez pas.' } : {}
 }
 
 /** Annule une commande en cours avec un motif (visible par le client). */

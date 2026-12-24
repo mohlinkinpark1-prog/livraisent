@@ -6,6 +6,10 @@ const rpc = vi.fn()
 const saved = vi.fn()
 const upsert = vi.fn((row: unknown) => ({ select: () => saved(row) }))
 const askForPhone = vi.fn()
+const sendPasswordLinks = vi.fn()
+vi.mock('@/lib/whatsapp-password', () => ({ sendPasswordLinks }))
+const sendTracking = vi.fn()
+vi.mock('@/lib/whatsapp-tracking', () => ({ sendTracking }))
 vi.mock('@/lib/whatsapp-send', () => ({ askForPhone }))
 /** Lectures : `rows` par table ; `update` note ce qui est rangé. */
 const rows: Record<string, unknown[]> = {}
@@ -54,6 +58,8 @@ describe('webhook WhatsApp', () => {
     upsert.mockClear()
     update.mockReset()
     askForPhone.mockReset().mockResolvedValue(true)
+    sendPasswordLinks.mockReset().mockResolvedValue(true)
+    sendTracking.mockReset().mockResolvedValue(true)
     rows.orders = []
     rows.whatsapp_messages = []
     saved.mockReset().mockResolvedValue({ data: [{ id: 'wamid.1' }], error: null })
@@ -183,6 +189,49 @@ describe('webhook WhatsApp', () => {
     await post(share('contact_request', '213666000000'))
     expect(update).toHaveBeenCalledWith({ phone: '213666000000' }, ['wamid.1'])
     expect(notifyWhatsappMessage).toHaveBeenCalledOnce()
+  })
+
+  it('mot de passe oublié : envoie le lien et range le message', async () => {
+    await post(full({ type: 'text', text: { body: 'نسيت كلمة المرور' } }))
+    expect(sendPasswordLinks).toHaveBeenCalledWith(expect.anything(), '213555667788', 'https://x.dz')
+    expect(update).toHaveBeenCalledWith({ handled_at: expect.any(String) }, ['wamid.1'])
+    expect(notifyWhatsappMessage).not.toHaveBeenCalled()
+    sendPasswordLinks.mockResolvedValue(false)
+    await post(full({ type: 'text', text: { body: 'J’ai oublié mon mot de passe' } }))
+    expect(notifyWhatsappMessage).toHaveBeenCalledOnce()
+  })
+
+  it('mot de passe oublié avec un numéro caché : le demande, puis envoie le lien', async () => {
+    await post(full({ ...hidden, text: { body: 'J’ai oublié mon mot de passe' } }))
+    expect(askForPhone).toHaveBeenCalledWith('DZ.1')
+    expect(sendPasswordLinks).not.toHaveBeenCalled()
+    rows.whatsapp_messages = [{ id: 'wamid.1', user_id: 'DZ.1', body: 'J’ai oublié mon mot de passe' }]
+    await post(share('contact_request'))
+    expect(sendPasswordLinks).toHaveBeenCalledWith(expect.anything(), '213555667788', 'https://x.dz')
+    expect(rpc).not.toHaveBeenCalled()
+    expect(update).toHaveBeenCalledWith({ phone: '213555667788', handled_at: expect.any(String) }, ['wamid.1'])
+  })
+
+  it('commande à suivre : répond et range le message, sinon l’admin regarde', async () => {
+    rpc.mockResolvedValue({ data: [], error: null })
+    await post(full({ type: 'text', text: { body: 'أريد متابعة طلبي رقم 2222abcd.' } }))
+    expect(sendTracking).toHaveBeenCalledWith(expect.anything(), '213555667788', ['2222abcd'])
+    expect(update).toHaveBeenCalledWith({ handled_at: expect.any(String) }, ['wamid.1'])
+    expect(notifyWhatsappMessage).not.toHaveBeenCalled()
+    sendTracking.mockResolvedValue(false)
+    await post(full({ type: 'text', text: { body: 'je veux suivre ma commande n° 2222abcd.' } }))
+    expect(notifyWhatsappMessage).toHaveBeenCalledOnce()
+  })
+
+  it('commande à suivre avec un numéro caché : le demande, puis répond', async () => {
+    const body = 'je veux suivre ma commande n° 2222abcd.'
+    await post(full({ ...hidden, text: { body } }))
+    expect(askForPhone).toHaveBeenCalledWith('DZ.1')
+    rows.whatsapp_messages = [{ id: 'wamid.1', user_id: 'DZ.1', body }]
+    rpc.mockResolvedValue({ data: [], error: null })
+    await post(share('contact_request'))
+    expect(sendTracking).toHaveBeenCalledWith(expect.anything(), '213555667788', ['2222abcd'])
+    expect(update).toHaveBeenCalledWith({ phone: '213555667788', handled_at: expect.any(String) }, ['wamid.1'])
   })
 
   it('une carte de contact envoyée à la main ne confirme rien', async () => {

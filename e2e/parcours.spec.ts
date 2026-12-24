@@ -339,11 +339,25 @@ test('l’admin lit un message WhatsApp et le range', async ({ context, page }) 
   await loginAs(context, 'admin')
   await page.goto('/admin/messages')
   await expect(page.locator('main:visible')).toContainText('C\'est pour demain matin')
-  await expect(page.getByRole('link', { name: 'Répondre sur WhatsApp' })).toHaveAttribute('href', 'https://wa.me/213555112233')
+  // Sans jeton Meta dans les tests : la réponse ne part pas, et le texte reste
+  await page.getByLabel('Répondre à Amina').fill('Oui, demain à 9 h')
+  await page.getByRole('button', { name: 'Envoyer' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'La réponse n’est pas partie' })).toBeVisible()
+  await expect(page.getByLabel('Répondre à Amina')).toHaveValue('Oui, demain à 9 h')
   await page.getByRole('button', { name: 'Marquer traité' }).click()
   await expect(page.getByText('Aucun message en attente.')).toBeVisible()
   await page.getByRole('link', { name: 'Traités' }).click()
   await expect(page.locator('main:visible')).toContainText('Amina')
+})
+
+test('mot de passe oublié : le lien se demande sur WhatsApp', async ({ page }) => {
+  await page.goto('/login')
+  await page.getByRole('link', { name: 'Mot de passe oublié ?' }).click()
+  await expect(page.getByRole('link', { name: 'Recevoir le lien sur WhatsApp' })).toHaveAttribute('href', /wa\.me\/213671777134\?text=.*mot%20de%20passe/)
+  await page.goto('/nouveau-mot-de-passe?token=x')
+  await page.getByLabel(/Nouveau mot de passe/).fill('nouveau-mot')
+  await page.getByRole('button', { name: 'Enregistrer et me connecter' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'Ce lien n’est plus valable' })).toBeVisible()
 })
 
 test('la page Confidentialité s’ouvre sans compte, dans les deux langues', async ({ page }) => {

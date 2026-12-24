@@ -65,6 +65,30 @@ export async function signUp(_prev: AuthState, form: FormData): Promise<AuthStat
   redirect(destination)
 }
 
+/** `verified` : le lien a déjà servi à ouvrir la session, seul le mot de passe est à corriger. */
+export type NewPasswordState = { error: string; verified?: boolean } | undefined
+
+/** Nouveau mot de passe, avec le lien reçu sur WhatsApp. */
+export async function setNewPassword(prev: NewPasswordState, form: FormData): Promise<NewPasswordState> {
+  const password = form.get('password')
+  const token = form.get('token')
+  const verified = prev?.verified
+  if (typeof password !== 'string' || password.length < 8) return { error: 'Le mot de passe doit contenir au moins 8 caractères', verified }
+  const supabase = await createServerSupabase()
+  if (!verified) {
+    const { error } = await supabase.auth.verifyOtp({ type: 'recovery', token_hash: typeof token === 'string' ? token : '' })
+    if (error) return { error: 'Ce lien n’est plus valable, demandez-en un nouveau' }
+  }
+  const { data, error } = await supabase.auth.updateUser({ password })
+  // Même mot de passe qu'avant : la personne est connectée, rien à changer
+  if (error && error.code !== 'same_password') return { error: authMessage(error.code), verified: true }
+  // Quelqu'un d'autre connaissait peut-être l'ancien : fermer les autres appareils
+  await supabase.auth.signOut({ scope: 'others' })
+  const userId = data.user?.id ?? (await supabase.auth.getClaims()).data?.claims?.sub
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', userId).maybeSingle<{ role: Role }>()
+  redirect(postLoginPath(profile?.role ?? 'client', '/'))
+}
+
 /** Commander sans compte : session invitée (anonyme) avec nom et téléphone. */
 export async function continueAsGuest(_prev: AuthState, form: FormData): Promise<AuthState> {
   const parsed = parseGuest(form)

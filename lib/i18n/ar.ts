@@ -952,7 +952,21 @@ export const AR: Record<string, string> = {
   "Ce compte a une commande en cours : terminez-la ou annulez-la d'abord": 'لهذا الحساب طلب جارٍ: أكمله أو ألغه أولًا',
   "Contactez l'équipe Wassalli pour supprimer ce compte": 'تواصل مع فريق وصّلي لحذف هذا الحساب',
   'Terminez votre course avant de changer de véhicule': 'أكمل توصيلتك قبل تغيير المركبة',
+  'Mot de passe oublié ?': 'نسيت كلمة المرور؟',
+  'Mot de passe oublié': 'نسيت كلمة المرور',
+  'Envoyez-nous ce message depuis le numéro WhatsApp de votre compte. Vous recevrez aussitôt un lien pour choisir un nouveau mot de passe.': 'أرسل لنا هذه الرسالة من رقم واتساب المسجّل في حسابك، وسيصلك فورًا رابط لاختيار كلمة مرور جديدة.',
+  'J’ai oublié mon mot de passe': 'نسيت كلمة المرور',
+  'Recevoir le lien sur WhatsApp': 'استلام الرابط على واتساب',
+  'Si WhatsApp vous propose de partager votre numéro, acceptez. Pas de numéro dans votre compte ? Expliquez-le dans le message, nous vous aiderons.': 'إذا اقترح عليك واتساب مشاركة رقمك، فوافق. ليس في حسابك رقم؟ اشرح ذلك في الرسالة وسنساعدك.',
+  'Retour à la connexion': 'العودة إلى تسجيل الدخول',
+  'Nouveau mot de passe': 'كلمة مرور جديدة',
+  'Enregistrer et me connecter': 'حفظ وتسجيل الدخول',
+  'Demander un nouveau lien': 'طلب رابط جديد',
+  'Ce lien n’est plus valable, demandez-en un nouveau': 'لم يعد هذا الرابط صالحًا، اطلب رابطًا جديدًا',
   'Votre numéro est confirmé tout seul, quelques secondes après l’envoi. Si WhatsApp vous propose de partager votre numéro, acceptez.': 'يتأكّد رقمك تلقائيًا بعد ثوانٍ من الإرسال. إذا اقترح عليك واتساب مشاركة رقمك، فوافق.',
+  'Bonjour Wassalli, je veux suivre ma commande n° {ref}.': 'مرحبًا وصّلي، أريد متابعة طلبي رقم {ref}.',
+  'Suivre ma commande sur WhatsApp': 'متابعة طلبي عبر واتساب',
+  'Envoyez le message déjà écrit : les étapes vous arrivent sur WhatsApp pendant 24 heures.': 'أرسل الرسالة الجاهزة: تصلك المراحل عبر واتساب لمدة 24 ساعة.',
 }
 
 /** Erreurs de la base qui contiennent une valeur : [texte français, traduction avec $1, $2]. */

@@ -1,3 +1,4 @@
+import { REPLY_WINDOW_MS } from '@/lib/whatsapp-webhook'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { dashboardSince, summarizeDashboard, type Dashboard, type DashOrder } from '@/lib/admin/dashboard'
 import { DRIVER_DOCS_BUCKET, documentPath, requiredDocuments, type DocumentType } from '@/lib/driver/documents'
@@ -215,18 +216,21 @@ export type WhatsappThread = {
   phone: string | null
   name: string | null
   /** Du plus ancien au plus récent. */
-  messages: Array<{ id: string; body: string; sent_at: string }>
+  messages: Array<{ id: string; body: string; sent_at: string; outgoing: boolean }>
+  /** Moins de 24 h depuis son dernier message. */
+  canReply: boolean
 }
 
-type WhatsappRow = { id: string; phone: string | null; name: string | null; body: string; sent_at: string }
+type WhatsappRow = { id: string; phone: string | null; user_id: string | null; name: string | null; body: string; sent_at: string; outgoing: boolean }
 
 /** Regroupe par personne des messages triés du plus récent au plus ancien. */
-export function groupWhatsapp(rows: WhatsappRow[]): WhatsappThread[] {
+export function groupWhatsapp(rows: WhatsappRow[], now = Date.now()): WhatsappThread[] {
   const threads = new Map<string, WhatsappThread>()
-  for (const { id, phone, name, body, sent_at } of rows) {
-    const key = phone ?? id
-    const thread = threads.get(key) ?? { phone, name, messages: [] }
-    thread.messages.unshift({ id, body, sent_at })
+  for (const { id, phone, user_id, name, body, sent_at, outgoing } of rows) {
+    const key = phone ?? user_id ?? id
+    const thread = threads.get(key) ?? { phone, name, messages: [], canReply: false }
+    thread.messages.unshift({ id, body, sent_at, outgoing })
+    if (!outgoing && (phone || user_id) && now - Date.parse(sent_at) < REPLY_WINDOW_MS) thread.canReply = true
     threads.set(key, thread)
   }
   return [...threads.values()]
@@ -234,7 +238,7 @@ export function groupWhatsapp(rows: WhatsappRow[]): WhatsappThread[] {
 
 /** Messages WhatsApp à traiter, ou déjà traités (RLS : admin). */
 export async function getWhatsappThreads(supabase: SupabaseClient, handled: boolean): Promise<WhatsappThread[]> {
-  const query = supabase.from('whatsapp_messages').select('id, phone, name, body, sent_at').order('sent_at', { ascending: false }).limit(200)
+  const query = supabase.from('whatsapp_messages').select('id, phone, user_id, name, body, sent_at, outgoing').order('sent_at', { ascending: false }).limit(200)
   const { data, error } = await (handled ? query.not('handled_at', 'is', null) : query.is('handled_at', null))
   if (error) throw new Error(`Impossible de charger les messages : ${error.message}`)
   return groupWhatsapp((data ?? []) as WhatsappRow[])

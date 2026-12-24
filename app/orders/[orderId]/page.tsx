@@ -7,7 +7,7 @@ import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge'
 import { EnableNotifications } from '@/components/notifications/EnableNotifications'
 import { CancelOrderButton } from '@/components/orders/CancelOrderButton'
 import { OrderChat } from '@/components/chat/OrderChat'
-import { ConfirmByWhatsApp } from '@/components/orders/ConfirmClient'
+import { ConfirmByWhatsApp, TrackByWhatsApp } from '@/components/orders/ConfirmClient'
 import { CounterOffers } from '@/components/orders/CounterOffers'
 import { ReorderButton } from '@/components/orders/ReorderButton'
 import { LiveOrderTracking } from '@/components/orders/LiveOrderTracking'
@@ -51,7 +51,7 @@ async function OrderContent({ params }: Props) {
   const [cards, myRating, me] = await Promise.all([
     getUserCards(supabase, [order.driver_id, ...counterOffers.map((o) => o.driver_id)]),
     delivered && isCustomer && order.driver_id ? getMyRating(supabase, order.id, userId) : Promise.resolve(null),
-    toConfirm ? supabase.from('profiles').select('phone').eq('id', userId).maybeSingle<{ phone: string | null }>() : Promise.resolve(null),
+    isCustomer && !finished ? supabase.from('profiles').select('phone').eq('id', userId).maybeSingle<{ phone: string | null }>() : Promise.resolve(null),
   ])
   // Photo du ticket de caisse (lien temporaire, espace privé)
   const receiptUrl = order.receipt_path
@@ -124,6 +124,7 @@ async function OrderContent({ params }: Props) {
         initialPosition={tracking}
         kind={order.kind}
       />
+      {isCustomer && !finished && !toConfirm && me?.data?.phone && <TrackByWhatsApp orderId={order.id} />}
       {isCustomer && negotiable && order.status === (errand ? 'ready' : 'pending') && <CancelOrderButton orderId={order.id} kind={order.kind} />}
       {showDriver && (
         <section aria-labelledby="livreur" className="card flex flex-col gap-2 p-4">
