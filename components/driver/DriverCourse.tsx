@@ -171,7 +171,7 @@ export function DriverCourse({
             </p>
           ) : (
             <p>
-              {t("Remettez {amount} à {shop}.", {
+              {t(course.shop_paid_at ? "{shop} a confirmé avoir reçu {amount}." : "Remettez {amount} à {shop}.", {
                 amount: formatDzd(course.shop_amount_dzd),
                 shop: course.shop?.name ?? t("la boutique"),
               })}{" "}

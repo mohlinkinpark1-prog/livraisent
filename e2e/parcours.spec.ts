@@ -195,6 +195,29 @@ test.describe('boutique', () => {
   })
 })
 
+test('le livreur voit ce qu’il doit, la boutique confirme l’argent reçu', async ({ browser }) => {
+  const driverContext = await browser.newContext()
+  await loginAs(driverContext, 'livreur')
+  const driver = await driverContext.newPage()
+  await driver.goto('/livreur')
+  await driver.getByRole('link', { name: /à remettre aux boutiques/ }).click()
+  await expect(driver.locator('main:visible')).toContainText('Phone Store Blida')
+
+  const shopContext = await browser.newContext()
+  await loginAs(shopContext, 'telephonie')
+  const shop = await shopContext.newPage()
+  shop.on('dialog', (d) => d.accept())
+  await shop.goto('/boutique/orders')
+  await expect(shop.getByText(/Karim/)).toBeVisible()
+  await shop.getByRole('button', { name: /J’ai reçu/ }).click()
+  await expect(shop.getByRole('heading', { name: 'Argent à recevoir' })).toHaveCount(0)
+
+  await driver.reload()
+  await expect(driver.getByText('Vous ne devez rien aux boutiques.')).toBeVisible()
+  await driverContext.close()
+  await shopContext.close()
+})
+
 test.describe('points à recharger', () => {
   test('la boutique sans point recharge, l’admin confirme, le solde suit', async ({ browser }) => {
     const shopContext = await browser.newContext()

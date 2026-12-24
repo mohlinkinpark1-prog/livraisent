@@ -953,6 +953,21 @@ export const AR: Record<string, string> = {
   "Contactez l'équipe Wassalli pour supprimer ce compte": 'تواصل مع فريق وصّلي لحذف هذا الحساب',
   'Terminez votre course avant de changer de véhicule': 'أكمل توصيلتك قبل تغيير المركبة',
   'Votre numéro est confirmé tout seul, quelques secondes après l’envoi. Si WhatsApp vous propose de partager votre numéro, acceptez.': 'يتأكّد رقمك تلقائيًا بعد ثوانٍ من الإرسال. إذا اقترح عليك واتساب مشاركة رقمك، فوافق.',
+  'Ma caisse': 'صندوقي',
+  'Encaissé aujourd’hui': 'المقبوض اليوم',
+  'À remettre aux boutiques': 'للتسليم إلى المتاجر',
+  'Vous ne devez rien aux boutiques.': 'لا تدين بشيء للمتاجر.',
+  'La boutique confirme dans son espace quand elle a reçu l’argent.': 'يؤكد المتجر في فضائه عند استلام المال.',
+  '{amount} à remettre aux boutiques': '{amount} للتسليم إلى المتاجر',
+  'Voir ma caisse': 'عرض صندوقي',
+  '{shop} a confirmé avoir reçu {amount}.': 'أكد {shop} استلام {amount}.',
+  'Argent à recevoir': 'أموال للاستلام',
+  'J’ai reçu {amount}': 'استلمت {amount}',
+  'Confirmer que {amount} ont bien été remis en espèces ?': 'هل تؤكد أن {amount} سُلّمت نقدًا؟',
+  'Cet argent est déjà confirmé': 'تم تأكيد هذا المبلغ من قبل',
+  'Remettez d\'abord aux boutiques l\'argent de vos courses': 'سلّم أولًا للمتاجر أموال توصيلاتك',
+  '{n} commandes': '{n} طلبات',
+  '{n} commande': '{n} طلب',
 }
 
 /** Erreurs de la base qui contiennent une valeur : [texte français, traduction avec $1, $2]. */

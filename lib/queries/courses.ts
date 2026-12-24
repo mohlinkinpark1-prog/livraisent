@@ -8,6 +8,8 @@ export type Course = {
   status: OrderStatus
   total_dzd: number
   shop_amount_dzd: number
+  /** La boutique a confirmé avoir reçu son argent (0035). */
+  shop_paid_at?: string | null
   driver_amount_dzd: number
   delivery_address: string
   delivery_lat: number
@@ -61,7 +63,7 @@ export type CourseOffer = Course & {
 }
 
 const COLUMNS =
-  'id, customer_id, status, kind, total_dzd, shop_amount_dzd, driver_amount_dzd, delivery_address, delivery_lat, delivery_lng, notes, ready_at, picked_up_at, cancel_reason, scheduled_for, item_description, recipient_phone, purchase_budget_dzd, purchase_amount_dzd, receipt_path, needs_confirmation, pickup_address, pickup_lat, pickup_lng, pickup_phone, shop:shops(name, address, lat, lng, phone)'
+  'id, customer_id, status, kind, total_dzd, shop_amount_dzd, shop_paid_at, driver_amount_dzd, delivery_address, delivery_lat, delivery_lng, notes, ready_at, picked_up_at, cancel_reason, scheduled_for, item_description, recipient_phone, purchase_budget_dzd, purchase_amount_dzd, receipt_path, needs_confirmation, pickup_address, pickup_lat, pickup_lng, pickup_phone, shop:shops(name, address, lat, lng, phone)'
 
 /** Ajoute les distances et trie : boutiques les plus proches d'abord, puis les plus anciennes. */
 export function rankOffers(courses: Course[], driver: Point | null): CourseOffer[] {
