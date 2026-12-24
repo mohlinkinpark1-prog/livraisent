@@ -41,11 +41,19 @@ export async function getOpenShops(supabase: SupabaseClient = createPublicSupaba
   return (data ?? []) as Shop[]
 }
 
-/** Une boutique active (ouverte ou fermée) et ses produits disponibles ; null si introuvable. */
+/** Produits affichés d'un coup sur la page d'une boutique, puis à chaque « Voir plus ». */
+export const SHOP_PAGE_SIZE = 60
+const SHOP_PAGE_MAX = 960 // la base renvoie 1000 lignes au plus
+
+/**
+ * Une boutique active (ouverte ou fermée) et ses premiers produits disponibles,
+ * filtrés par la recherche ; null si introuvable.
+ */
 export async function getShopWithProducts(
   shopId: string,
   supabase: SupabaseClient = createPublicSupabase(),
-): Promise<{ shop: Shop; products: Product[] } | null> {
+  { limit = SHOP_PAGE_SIZE, query = '' }: { limit?: number; query?: string } = {},
+): Promise<{ shop: Shop; products: Product[]; hasMore: boolean } | null> {
   const { data: shop, error } = await supabase
     .from('shops')
     .select(SHOP_COLUMNS)
@@ -54,15 +62,15 @@ export async function getShopWithProducts(
     .maybeSingle<Shop>()
   if (error || !shop) return null // identifiant invalide ou boutique masquée
 
-  const { data: products, error: productsError } = await supabase
-    .from('products')
-    .select(PRODUCT_COLUMNS)
-    .eq('shop_id', shopId)
-    .eq('is_available', true)
-    .order('name')
+  const shown = Math.min(Math.max(limit, SHOP_PAGE_SIZE), SHOP_PAGE_MAX)
+  let request = supabase.from('products').select(PRODUCT_COLUMNS).eq('shop_id', shopId).eq('is_available', true)
+  for (const w of searchWords(query)) request = request.ilike('search_name', `%${w}%`)
+  // Un produit de plus que demandé : il dit s'il en reste
+  const { data, error: productsError } = await request.order('name').order('id').range(0, shown)
   if (productsError) throw new Error(`Impossible de charger les produits : ${productsError.message}`)
 
-  return { shop, products: (products ?? []) as Product[] }
+  const products = (data ?? []) as Product[]
+  return { shop, products: products.slice(0, shown), hasMore: products.length > shown }
 }
 
 export type PromoProduct = Product & { shop: { name: string } | null }
@@ -87,10 +95,18 @@ export async function getPromotions(supabase: SupabaseClient = createPublicSupab
 
 export type SearchHit = Product & { shop: { id: string; name: string; is_open: boolean; opening_hours?: OpeningHours | null } }
 
-/** Mots d'une recherche, prêts pour ilike (jokers échappés), 5 au plus. */
+/**
+ * Mots d'une recherche, prêts pour ilike (jokers échappés), 5 au plus. Sans
+ * accents latins ni majuscules, comme la colonne search_name de la base.
+ */
 export function searchWords(query: string): string[] {
   return query
+    .normalize('NFD')
+    .replace(/(\p{Script=Latin})[\u0300-\u036f]+/gu, '$1')
     .normalize('NFC')
+    .toLowerCase()
+    .replace(/œ/g, 'oe')
+    .replace(/æ/g, 'ae')
     .split(/\s+/)
     .map((w) => w.trim().replace(/[\\%_]/g, (c) => `\\${c}`))
     .filter((w) => w.length >= 2)
@@ -99,7 +115,7 @@ export function searchWords(query: string): string[] {
 
 /**
  * Produits disponibles des boutiques ouvertes dont le nom contient tous les mots
- * cherchés (« lait 1l » trouve « Lait Candia 1 L » si « 1l » est écrit pareil).
+ * cherchés, sans tenir compte des accents (« cafe » trouve « Café »).
  */
 export async function searchProducts(query: string, supabase: SupabaseClient = createPublicSupabase(), limit = 40): Promise<SearchHit[]> {
   const words = searchWords(query)
@@ -110,7 +126,7 @@ export async function searchProducts(query: string, supabase: SupabaseClient = c
     .eq('is_available', true)
     .eq('shop.is_open', true)
     .eq('shop.is_active', true)
-  for (const w of words) request = request.ilike('name', `%${w}%`)
+  for (const w of words) request = request.ilike('search_name', `%${w}%`)
   const { data, error } = await request.order('price_dzd').limit(limit)
   if (error) throw new Error(`Recherche impossible : ${error.message}`)
   return (data ?? []) as unknown as SearchHit[]
@@ -121,7 +137,7 @@ export async function searchShops(query: string, supabase: SupabaseClient = crea
   const words = searchWords(query)
   if (words.length === 0) return []
   let request = supabase.from('shops').select(SHOP_COLUMNS).eq('is_active', true).eq('is_open', true)
-  for (const w of words) request = request.ilike('name', `%${w}%`)
+  for (const w of words) request = request.ilike('search_name', `%${w}%`)
   const { data } = await request.order('name').limit(10)
   return (data ?? []) as Shop[]
 }

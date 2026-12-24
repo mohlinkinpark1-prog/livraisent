@@ -538,3 +538,46 @@ test('choix d’un produit, zone, adresse enregistrée et produit manquant', asy
   await shopContext.close()
   await clientContext.close()
 })
+
+test('la recherche ignore les accents', async ({ page }) => {
+  await page.goto('/recherche?q=l%C3%A0it%20CANDIA')
+  await expect(page.getByText('Lait Candia 1 L')).toBeVisible()
+})
+
+test('un gros catalogue s’affiche par morceaux et se cherche dans la boutique', async ({ page }) => {
+  await page.goto(`/shops/${SHOP}?q=candia`)
+  await expect(page.getByText('Lait Candia 1 L')).toBeVisible()
+  await expect(page.getByText('Semoule Mama 1 kg')).toHaveCount(0)
+  await page.getByRole('searchbox', { name: 'Chercher dans cette boutique' }).fill('')
+  await page.locator('main').getByRole('button', { name: 'Chercher' }).click()
+  await expect(page.getByText('Semoule Mama 1 kg')).toBeVisible()
+})
+
+test('se déconnecter depuis « Mon compte »', async ({ page, context }) => {
+  await loginAs(context, 'client')
+  await page.goto('/compte')
+  await page.locator('main').getByRole('button', { name: 'Déconnexion' }).click()
+  await expect(page.getByRole('link', { name: 'Connexion' })).toBeVisible()
+})
+
+test('aucun autre site ne peut afficher l’app dans un cadre', async ({ request }) => {
+  const headers = (await request.get('/login')).headers()
+  expect(headers['x-frame-options']).toBe('SAMEORIGIN')
+  expect(headers['content-security-policy']).toContain("frame-ancestors 'self'")
+  expect(headers['x-content-type-options']).toBe('nosniff')
+})
+
+for (const lang of ['fr', 'ar'] as const) {
+  test(`rien ne dépasse d’un petit écran (${lang})`, async ({ page, context }) => {
+    await setLanguage(context, lang)
+    for (const width of [320, 360]) {
+      await page.setViewportSize({ width, height: 700 })
+      for (const url of ['/', `/shops/${SHOP}`, '/login']) {
+        await page.goto(url)
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+        const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+        expect(extra, `${url} à ${width} px`).toBe(0)
+      }
+    }
+  })
+}

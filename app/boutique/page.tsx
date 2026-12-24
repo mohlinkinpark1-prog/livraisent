@@ -6,7 +6,7 @@ import { OpenToggle } from '@/components/shop/OpenToggle'
 import { ShopDetailsForm } from '@/components/shop/ShopDetailsForm'
 import { PointsCard } from '@/components/points/PointsCard'
 import { requireRole } from '@/lib/auth/require-role'
-import { countPendingOrders, getMyProducts, getMyShop } from '@/lib/queries/boutique'
+import { countMyProducts, countPendingOrders, getMyShop } from '@/lib/queries/boutique'
 import { getMyPoints } from '@/lib/queries/points'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { getT } from '@/lib/i18n/server'
@@ -34,11 +34,10 @@ async function BoutiqueHome() {
   const shop = await getMyShop(supabase, profile.id)
   if (!shop) notFound()
   const [products, pending, points] = await Promise.all([
-    getMyProducts(supabase, shop.id),
+    countMyProducts(supabase, shop.id),
     countPendingOrders(supabase, shop.id),
     getMyPoints(supabase),
   ])
-  const onSale = products.filter((p) => p.is_available).length
 
   return (
     <>
@@ -59,13 +58,13 @@ async function BoutiqueHome() {
           <p className="text-sm text-zinc-500">{t(pending > 1 ? 'commandes à traiter' : 'commande à traiter')}</p>
         </Link>
         <Link href="/boutique/products" className="rounded-xl border border-zinc-200 p-4 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900">
-          <p className="text-3xl font-semibold">{onSale}</p>
+          <p className="text-3xl font-semibold">{products.onSale}</p>
           <p className="text-sm text-zinc-500">
-            {t(onSale > 1 ? 'produits en vente sur {n}' : 'produit en vente sur {n}', { n: products.length })}
+            {t(products.onSale > 1 ? 'produits en vente sur {n}' : 'produit en vente sur {n}', { n: products.total })}
           </p>
         </Link>
       </section>
-      {products.length === 0 && (
+      {products.total === 0 && (
         <p className="text-sm">
           {t('Commencez par')}{' '}
           <Link href="/boutique/products" className="text-link underline">

@@ -246,6 +246,8 @@ export async function setShopOpen(open: boolean): Promise<Result> {
   const shop = await getOwnShop(supabase)
   if (!shop) return { error: 'Boutique introuvable' }
   const { data, error } = await supabase.from('shops').update({ is_open: open }).eq('id', shop.id).select('id')
+  // Plus de points : la base explique pourquoi la boutique ne peut pas ouvrir
+  if (error?.code === BUSINESS_ERROR) return { error: error.message }
   if (error || !data || data.length === 0) return { error: 'Impossible de changer l’ouverture, réessayez' }
   revalidateCatalog(shop.id)
   revalidatePath('/')

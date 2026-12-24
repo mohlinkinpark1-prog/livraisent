@@ -63,7 +63,7 @@ async function Results({ searchParams }: Props) {
             .
           </p>
         ) : (
-          <ul className="grid gap-4 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {products.map((p) => {
               const canOrder = p.shop.is_open && withinHours(p.shop.opening_hours ?? null, now)
               return (

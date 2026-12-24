@@ -122,6 +122,7 @@ async function OrderContent({ params }: Props) {
           orderId={order.id}
           subtotalDzd={order.subtotal_dzd}
           proposedFeeDzd={order.delivery_fee_dzd}
+          discountDzd={order.delivery_discount_dzd}
           initialOffers={counterOffers}
           initialCards={cards}
         />

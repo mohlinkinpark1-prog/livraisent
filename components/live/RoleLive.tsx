@@ -37,6 +37,7 @@ function beep() {
     gain.gain.setValueAtTime(0.15, ctx.currentTime)
     gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4)
     osc.connect(gain).connect(ctx.destination)
+    osc.onended = () => void ctx.close() // les navigateurs en limitent le nombre ouvert
     osc.start()
     osc.stop(ctx.currentTime + 0.4)
   } catch {
