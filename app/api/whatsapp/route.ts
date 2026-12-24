@@ -2,7 +2,52 @@ import CONTACT from '@/lib/contact.json'
 import { notifyLater } from '@/lib/notifications/later'
 import { notifyWhatsappMessage } from '@/lib/notifications/whatsapp'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { messagesIn, summaryOf, validSignature } from '@/lib/whatsapp-webhook'
+import { askForPhone } from '@/lib/whatsapp-send'
+import { type InboxMessage, localMobile, messagesIn, refsIn, summaryOf, validSignature } from '@/lib/whatsapp-webhook'
+
+type Admin = ReturnType<typeof createAdminClient>
+const DAY = 24 * 60 * 60 * 1000
+
+/** Une commande citée attend-elle vraiment une confirmation ? Sinon, ne rien demander. */
+async function awaitsConfirmation(admin: Admin, body: string): Promise<boolean> {
+  const refs = refsIn(body)
+  if (!refs.length) return false
+  const ranges = refs.map((r) => `and(id.gte.${r}-0000-0000-0000-000000000000,id.lte.${r}-ffff-ffff-ffff-ffffffffffff)`)
+  const { data } = await admin.from('orders').select('id').eq('needs_confirmation', true).or(ranges.join(',')).limit(1)
+  return Boolean(data?.length)
+}
+
+/** Numéro partagé à notre demande : confirme la commande citée juste avant. Faux si la base est indisponible. */
+async function confirmShared(admin: Admin, { userId, phone }: { userId: string; phone: string }): Promise<boolean> {
+  const { data, error } = await admin
+    .from('whatsapp_messages')
+    .select('id, user_id, phone, name, body, sent_at')
+    .eq('user_id', userId)
+    .is('handled_at', null)
+    .gte('sent_at', new Date(Date.now() - DAY).toISOString())
+    .order('sent_at', { ascending: false })
+    .limit(20)
+  if (error) return false
+  const waiting = ((data ?? []) as InboxMessage[]).filter((m) => refsIn(m.body).length)
+  if (!waiting.length) return true
+  const local = localMobile(phone)
+  let confirmed = false
+  if (local) {
+    const { data: orders, error: failed } = await admin.rpc('confirm_client_by_whatsapp', { p_phone: local, p_refs: [...new Set(waiting.flatMap((m) => refsIn(m.body)))] })
+    if (failed) return false
+    for (const id of (orders ?? []) as string[]) notifyLater('client_confirmed', id)
+    confirmed = Boolean((orders as string[] | null)?.length)
+  }
+  const { error: unsaved } = await admin
+    .from('whatsapp_messages')
+    .update(confirmed ? { phone, handled_at: new Date().toISOString() } : { phone })
+    .in('id', waiting.map((m) => m.id))
+  // La commande est déjà confirmée : inutile de faire renvoyer le message par Meta
+  if (unsaved) console.error('[whatsapp] numéro partagé non rangé')
+  // Pas le numéro de la commande : l'admin regarde
+  if (!confirmed) notifyWhatsappMessage({ ...waiting[0], phone })
+  return true
+}
 
 /** Vérification demandée par Meta au moment de relier le numéro. */
 export async function GET(request: Request) {
@@ -17,7 +62,8 @@ export async function GET(request: Request) {
 /**
  * Messages reçus sur le numéro WhatsApp de l'application : un client qui envoie
  * sa commande depuis son propre numéro est confirmé sans intervention ; les autres
- * messages attendent l'admin sur /admin/messages.
+ * messages attendent l'admin sur /admin/messages. Si son numéro est caché, on lui
+ * demande de le partager.
  */
 export async function POST(request: Request) {
   const secret = process.env.WHATSAPP_APP_SECRET
@@ -33,7 +79,7 @@ export async function POST(request: Request) {
   }
   console.info(summaryOf(payload, CONTACT))
   const admin = createAdminClient()
-  for (const { confirmation, inbox } of messagesIn(payload, CONTACT)) {
+  for (const { confirmation, inbox, shared } of messagesIn(payload, CONTACT)) {
     let confirmed = false
     if (confirmation) {
       const { data, error } = await admin.rpc('confirm_client_by_whatsapp', { p_phone: confirmation.phone, p_refs: confirmation.refs })
@@ -43,13 +89,17 @@ export async function POST(request: Request) {
       for (const id of orders) notifyLater('client_confirmed', id)
       confirmed = orders.length > 0
     }
+    if (shared && !(await confirmShared(admin, shared))) return new Response('Réessayer', { status: 500 })
     if (!inbox) continue
     const { data: added, error } = await admin
       .from('whatsapp_messages')
       .upsert({ ...inbox, handled_at: confirmed ? new Date().toISOString() : null }, { onConflict: 'id', ignoreDuplicates: true })
       .select('id')
     if (error) return new Response('Réessayer', { status: 500 })
-    if (added?.length && !confirmed) notifyWhatsappMessage(inbox)
+    if (!added?.length || confirmed) continue
+    // Numéro caché : le client le partage d'un bouton, l'admin n'a rien à faire
+    const asked = !inbox.phone && inbox.user_id && (await awaitsConfirmation(admin, inbox.body)) && (await askForPhone(inbox.user_id))
+    if (!asked) notifyWhatsappMessage(inbox)
   }
   return new Response('OK')
 }

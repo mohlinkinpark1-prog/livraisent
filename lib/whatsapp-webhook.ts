@@ -9,7 +9,15 @@ export function validSignature(body: string, header: string | null, secret: stri
   return received.length === expected.length && timingSafeEqual(received, expected)
 }
 
-type Message = { id?: unknown; from?: unknown; timestamp?: unknown; type?: unknown; text?: { body?: unknown } }
+type Message = {
+  id?: unknown
+  from?: unknown
+  from_user_id?: unknown
+  timestamp?: unknown
+  type?: unknown
+  text?: { body?: unknown }
+  contacts?: Array<{ origin?: unknown; phones?: Array<{ phone?: unknown; wa_id?: unknown }> }>
+}
 type Value = {
   metadata?: { display_phone_number?: unknown; phone_number_id?: unknown }
   contacts?: Array<{ wa_id?: unknown; profile?: { name?: unknown } }>
@@ -28,9 +36,27 @@ function valuesIn(payload: unknown): Value[] {
  * cache derrière un nom d'utilisateur : l'admin confirme alors à la main.
  */
 function confirmationOf(m: Message): IncomingConfirmation | null {
-  if (typeof m?.from !== 'string' || !/^213[5-7]\d{8}$/.test(m.from) || typeof m.text?.body !== 'string') return null
-  const refs = [...new Set(m.text.body.toLowerCase().match(/\b[0-9a-f]{8}\b/g) ?? [])].slice(0, 5)
-  return refs.length ? { phone: `0${m.from.slice(3)}`, refs } : null
+  const phone = localMobile(m?.from)
+  if (!phone || typeof m.text?.body !== 'string') return null
+  const refs = refsIn(m.text.body)
+  return refs.length ? { phone, refs } : null
+}
+
+/** 213555667788 → 0555667788 ; null si ce n'est pas un mobile algérien. */
+export function localMobile(phone: unknown): string | null {
+  return typeof phone === 'string' && /^213[5-7]\d{8}$/.test(phone) ? `0${phone.slice(3)}` : null
+}
+
+/** Numéros de commande cités dans un message. */
+export function refsIn(body: string): string[] {
+  return [...new Set(body.toLowerCase().match(/\b[0-9a-f]{8}\b/g) ?? [])].slice(0, 5)
+}
+
+/** Numéro partagé avec notre bouton ; une carte de contact envoyée à la main ne prouve rien. */
+function sharedPhoneOf(m: Message): string | null {
+  const card = m.type === 'contacts' ? m.contacts?.find((c) => c?.origin === 'contact_request') : undefined
+  const digits = String(card?.phones?.[0]?.wa_id ?? card?.phones?.[0]?.phone ?? '').replace(/\D/g, '')
+  return /^\d{6,15}$/.test(digits) ? digits : null
 }
 
 /** Le contact de Wassalli : son numéro, et son identifiant chez Meta. */
@@ -53,8 +79,13 @@ export function summaryOf(payload: unknown, inbox: InboxNumber): string {
   return `[whatsapp] ${parts.join(' | ') || 'rien de lisible'}`
 }
 
-export type InboxMessage = { id: string; phone: string | null; name: string | null; body: string; sent_at: string }
-export type IncomingMessage = { confirmation: IncomingConfirmation | null; inbox: InboxMessage | null }
+export type InboxMessage = { id: string; user_id: string | null; phone: string | null; name: string | null; body: string; sent_at: string }
+/** `shared` : la personne vient de partager son numéro, à notre demande. */
+export type IncomingMessage = {
+  confirmation: IncomingConfirmation | null
+  inbox: InboxMessage | null
+  shared: { userId: string; phone: string } | null
+}
 
 /** Ce qu'on affiche à la place d'un message sans texte. */
 const KINDS: Record<string, string> = {
@@ -77,7 +108,10 @@ export function messagesIn(payload: unknown, inbox: InboxNumber): IncomingMessag
     const forInbox = isFor(v, inbox)
     return (v.messages ?? []).map((m) => {
       const confirmation = confirmationOf(m)
-      if (!forInbox || typeof m?.id !== 'string' || m.type === 'reaction') return { confirmation, inbox: null }
+      if (!forInbox || typeof m?.id !== 'string' || m.type === 'reaction') return { confirmation, inbox: null, shared: null }
+      const userId = typeof m.from_user_id === 'string' ? m.from_user_id : null
+      const sharedPhone = sharedPhoneOf(m)
+      if (userId && sharedPhone) return { confirmation, inbox: null, shared: { userId, phone: sharedPhone } }
       const phone = typeof m.from === 'string' && /^\d{6,15}$/.test(m.from) ? m.from : null
       const contact = v.contacts?.find((c) => c?.wa_id === m.from) ?? (v.contacts?.length === 1 ? v.contacts[0] : undefined)
       const name = typeof contact?.profile?.name === 'string' ? contact.profile.name.slice(0, 120) : null
@@ -85,8 +119,10 @@ export function messagesIn(payload: unknown, inbox: InboxNumber): IncomingMessag
       const seconds = Number(m.timestamp)
       return {
         confirmation,
+        shared: null,
         inbox: {
           id: m.id,
+          user_id: userId,
           phone,
           name,
           body: text ?? `[${KINDS[String(m.type)] ?? 'Message non lisible ici'}]`,

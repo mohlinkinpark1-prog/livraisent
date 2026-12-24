@@ -5,7 +5,22 @@ vi.mock('server-only', () => ({}))
 const rpc = vi.fn()
 const saved = vi.fn()
 const upsert = vi.fn((row: unknown) => ({ select: () => saved(row) }))
-vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => ({ rpc, from: () => ({ upsert }) }) }))
+const askForPhone = vi.fn()
+vi.mock('@/lib/whatsapp-send', () => ({ askForPhone }))
+/** Lectures : `rows` par table ; `update` note ce qui est rangé. */
+const rows: Record<string, unknown[]> = {}
+const update = vi.fn()
+const read = (table: string) => {
+  const q: Record<string, unknown> = { then: (ok: (r: unknown) => unknown) => ok({ data: rows[table] ?? [], error: null }) }
+  for (const k of ['select', 'eq', 'is', 'gte', 'order', 'limit', 'or']) q[k] = () => q
+  return q
+}
+vi.mock('@/lib/supabase/admin', () => ({
+  createAdminClient: () => ({
+    rpc,
+    from: (table: string) => ({ upsert, select: () => read(table), update: (v: unknown) => ({ in: async (_: string, ids: string[]) => (update(v, ids), { error: null }) }) }),
+  }),
+}))
 const notifyLater = vi.fn()
 const notifyWhatsappMessage = vi.fn()
 vi.mock('@/lib/notifications/whatsapp', () => ({ notifyWhatsappMessage }))
@@ -37,6 +52,10 @@ describe('webhook WhatsApp', () => {
     notifyLater.mockReset()
     notifyWhatsappMessage.mockReset()
     upsert.mockClear()
+    update.mockReset()
+    askForPhone.mockReset().mockResolvedValue(true)
+    rows.orders = []
+    rows.whatsapp_messages = []
     saved.mockReset().mockResolvedValue({ data: [{ id: 'wamid.1' }], error: null })
   })
 
@@ -80,7 +99,7 @@ describe('webhook WhatsApp', () => {
 
   it('garde une question pour l’admin et le prévient', async () => {
     expect((await post(full({ type: 'text', text: { body: 'Vous livrez à Médéa ?' } }))).status).toBe(200)
-    const row = { id: 'wamid.1', phone: '213555667788', name: 'Amina', body: 'Vous livrez à Médéa ?', sent_at: new Date(1798070000_000).toISOString() }
+    const row = { id: 'wamid.1', user_id: null, phone: '213555667788', name: 'Amina', body: 'Vous livrez à Médéa ?', sent_at: new Date(1798070000_000).toISOString() }
     expect(saved).toHaveBeenCalledWith({ ...row, handled_at: null })
     expect(notifyWhatsappMessage).toHaveBeenCalledWith(row)
     expect(rpc).not.toHaveBeenCalled()
@@ -125,6 +144,52 @@ describe('webhook WhatsApp', () => {
   it('nomme un message sans texte et accepte un numéro caché', () => {
     expect(messagesIn(full({ type: 'audio' }), WASSALLI)[0].inbox?.body).toBe('[Message vocal]')
     expect(messagesIn(full({ type: 'text', text: { body: 'Salut' }, from: undefined }), WASSALLI)[0].inbox).toMatchObject({ phone: null, name: 'Amina' })
+  })
+
+  const hidden = { from: undefined, from_user_id: 'DZ.1', type: 'text', text: { body: 'commande n° 2222abcd' } }
+  const share = (origin: string, wa_id = '213555667788') => full({ id: 'wamid.2', from: undefined, from_user_id: 'DZ.1', type: 'contacts', contacts: [{ origin, phones: [{ phone: `+${wa_id}`, wa_id }] }] })
+
+  it('numéro caché : demande au client de le partager, sans déranger l’admin', async () => {
+    rows.orders = [{ id: 'o1' }]
+    await post(full(hidden))
+    expect(askForPhone).toHaveBeenCalledWith('DZ.1')
+    expect(notifyWhatsappMessage).not.toHaveBeenCalled()
+    askForPhone.mockResolvedValue(false)
+    await post(full(hidden))
+    expect(notifyWhatsappMessage).toHaveBeenCalledOnce()
+  })
+
+  it('ne demande rien sans commande à confirmer, ni deux fois', async () => {
+    await post(full(hidden))
+    rows.orders = [{ id: 'o1' }]
+    await post(full({ ...hidden, text: { body: 'Bonjour' } }))
+    saved.mockResolvedValue({ data: [], error: null })
+    await post(full(hidden))
+    expect(askForPhone).not.toHaveBeenCalled()
+  })
+
+  it('confirme la commande citée quand le client partage son numéro', async () => {
+    rows.whatsapp_messages = [{ id: 'wamid.1', user_id: 'DZ.1', body: 'commande n° 2222abcd' }]
+    expect((await post(share('contact_request'))).status).toBe(200)
+    expect(rpc).toHaveBeenCalledWith('confirm_client_by_whatsapp', { p_phone: '0555667788', p_refs: ['2222abcd'] })
+    expect(notifyLater).toHaveBeenCalledWith('client_confirmed', 'o1')
+    expect(update).toHaveBeenCalledWith({ phone: '213555667788', handled_at: expect.any(String) }, ['wamid.1'])
+    expect(upsert).not.toHaveBeenCalled()
+  })
+
+  it('un autre numéro que celui de la commande va à l’admin', async () => {
+    rows.whatsapp_messages = [{ id: 'wamid.1', user_id: 'DZ.1', body: 'commande n° 2222abcd' }]
+    rpc.mockResolvedValue({ data: [], error: null })
+    await post(share('contact_request', '213666000000'))
+    expect(update).toHaveBeenCalledWith({ phone: '213666000000' }, ['wamid.1'])
+    expect(notifyWhatsappMessage).toHaveBeenCalledOnce()
+  })
+
+  it('une carte de contact envoyée à la main ne confirme rien', async () => {
+    rows.whatsapp_messages = [{ id: 'wamid.1', user_id: 'DZ.1', body: 'commande n° 2222abcd' }]
+    await post(share('other'))
+    expect(rpc).not.toHaveBeenCalled()
+    expect(saved.mock.calls[0][0].body).toBe('[Contact]')
   })
 
   it('demande à Meta de renvoyer si le message n’a pas pu être gardé', async () => {

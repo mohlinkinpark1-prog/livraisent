@@ -16,6 +16,8 @@ Sans ces réglages, rien ne change : l'admin ou le livreur confirme à la main.
    - `NEXT_PUBLIC_WHATSAPP_CONFIRM_NUMBER` : le numéro, au format `213…`
    - `WHATSAPP_APP_SECRET` : la clé secrète de l'app Meta
    - `WHATSAPP_VERIFY_TOKEN` : un mot de passe au choix
+   - `WHATSAPP_ACCESS_TOKEN` : token permanent d'un utilisateur système Meta, avec
+     `whatsapp_business_messaging` (voir « Numéro caché »)
    - `SUPABASE_SERVICE_ROLE_KEY` : déjà nécessaire aux notifications
 4. Dans l'app Meta, WhatsApp > Configuration : adresse
    `https://wassalli-dz.vercel.app/api/whatsapp`, le même mot de passe, et
@@ -36,10 +38,18 @@ avec le numéro. Chaque appel de Meta laisse une ligne `[whatsapp]` dans les jou
 Vercel, sans le texte ni le numéro du client.
 
 « Répondre » ouvre le WhatsApp de l'admin : c'est gratuit, mais le client voit le
-numéro de l'admin. Répondre depuis le numéro de Wassalli passerait par l'API de Meta,
-payante par message depuis le 1er octobre 2026 (moyen de paiement obligatoire).
+numéro de l'admin. L'API de Meta permettrait de répondre depuis le numéro de Wassalli :
+1 000 réponses gratuites par mois, payantes ensuite.
+
+## Numéro caché
+
+WhatsApp peut cacher le numéro d'un client qui a un nom d'utilisateur. S'il cite une
+commande à confirmer, Wassalli lui répond avec le bouton de Meta « partager mon numéro »
+(`lib/whatsapp-send.ts`). Seul un numéro partagé par ce bouton (`origin: contact_request`)
+confirme la commande, et seulement si c'est celui de la commande. Ces réponses comptent
+dans les 1 000 gratuites ; sans moyen de paiement chez Meta, rien n'est facturé.
 
 ## Cas où la confirmation reste manuelle
 
 Le client écrit depuis un autre numéro, efface le numéro de commande du message, ou
-cache son numéro derrière un nom d'utilisateur WhatsApp.
+refuse de partager son numéro caché.

@@ -35,7 +35,7 @@ export function ConfirmByWhatsApp({ orderId, phone }: { orderId: string; phone: 
       </a>
       <p className="text-xs text-zinc-500">
         {AUTO_CONFIRM
-          ? t('Votre numéro est confirmé tout seul, quelques secondes après l’envoi.')
+          ? t('Votre numéro est confirmé tout seul, quelques secondes après l’envoi. Si WhatsApp vous propose de partager votre numéro, acceptez.')
           : t('Message envoyé ? Cette page se met à jour dès que nous l’avons vu. Le livreur peut aussi vous écrire ou vous appeler.')}
       </p>
     </section>

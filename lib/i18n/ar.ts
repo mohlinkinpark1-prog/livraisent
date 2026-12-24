@@ -952,7 +952,7 @@ export const AR: Record<string, string> = {
   "Ce compte a une commande en cours : terminez-la ou annulez-la d'abord": 'لهذا الحساب طلب جارٍ: أكمله أو ألغه أولًا',
   "Contactez l'équipe Wassalli pour supprimer ce compte": 'تواصل مع فريق وصّلي لحذف هذا الحساب',
   'Terminez votre course avant de changer de véhicule': 'أكمل توصيلتك قبل تغيير المركبة',
-  'Votre numéro est confirmé tout seul, quelques secondes après l’envoi.': 'يتأكّد رقمك تلقائيًا بعد ثوانٍ من الإرسال.',
+  'Votre numéro est confirmé tout seul, quelques secondes après l’envoi. Si WhatsApp vous propose de partager votre numéro, acceptez.': 'يتأكّد رقمك تلقائيًا بعد ثوانٍ من الإرسال. إذا اقترح عليك واتساب مشاركة رقمك، فوافق.',
 }
 
 /** Erreurs de la base qui contiennent une valeur : [texte français, traduction avec $1, $2]. */

@@ -1,9 +1,9 @@
--- Tests pgTAP : messages WhatsApp reçus (0032).
+-- Tests pgTAP : messages WhatsApp reçus (0032, 0033).
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(8);
+select plan(10);
 
 create function pg_temp.login(p_id uuid) returns void language plpgsql as $$
 begin
@@ -32,6 +32,11 @@ select is((select count(*)::int from whatsapp_messages), 2, 'L''admin lit tout')
 select throws_ok($$ insert into whatsapp_messages (id, body, sent_at) values ('x', 'faux', now()) $$, '42501', null, 'L''admin n''invente pas de message');
 select lives_ok($$ select admin_handle_whatsapp(array['a']) $$, 'L''admin marque un message traité');
 select is((select array_agg(id) from whatsapp_messages where handled_at is null), array['b'], 'Seul ce message est traité');
+
+-- Numéro partagé à notre demande : le serveur complète le message, sans pouvoir le réécrire
+select set_config('role', 'service_role', true);
+select lives_ok($$ update whatsapp_messages set phone = '213555000099', handled_at = now() where id = 'b' $$, 'Le serveur range un numéro partagé');
+select throws_ok($$ update whatsapp_messages set body = 'faux' where id = 'b' $$, '42501', null, 'Le serveur ne réécrit pas un message');
 
 select * from finish();
 rollback;
