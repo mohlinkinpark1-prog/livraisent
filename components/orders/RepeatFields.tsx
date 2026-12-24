@@ -19,7 +19,7 @@ export function RepeatFields({ value, onChange }: { value: Repeat; onChange: (v:
                 type="button"
                 aria-pressed={on}
                 onClick={() => onChange({ ...value, days: on ? value.days.filter((x) => x !== d.iso) : [...value.days, d.iso].sort() })}
-                className={`min-h-11 rounded-full px-4 text-sm font-semibold ${on ? 'bg-brand text-brand-fg' : 'neu-inset'}`}
+                className="chip"
               >
                 {t(d.name)}
               </button>
@@ -29,7 +29,7 @@ export function RepeatFields({ value, onChange }: { value: Repeat; onChange: (v:
       </fieldset>
       <label className="flex flex-col gap-1 text-sm">
         {t('Heure d’envoi à la boutique')}
-        <input type="time" required value={value.time} onChange={(e) => onChange({ ...value, time: e.target.value })} className="border bg-surface px-4 py-3 text-base" />
+        <input type="time" required value={value.time} onChange={(e) => onChange({ ...value, time: e.target.value })} className="border bg-field px-4 py-3 text-base" />
       </label>
     </>
   )

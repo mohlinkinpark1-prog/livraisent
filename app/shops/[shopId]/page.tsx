@@ -3,6 +3,7 @@ import { io } from 'next/cache'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
+import { RouteArt } from '@/components/layout/RouteArt'
 import { BackLink } from '@/components/layout/BackLink'
 import { AddToCartButton } from '@/components/cart/AddToCartButton'
 import { CartLink } from '@/components/cart/CartLink'
@@ -51,24 +52,27 @@ async function ShopContent({ params, searchParams }: Props) {
 
   return (
     <>
-      <header className="card flex items-start gap-4 p-4 sm:p-5">
-        <span className="neu-inset grid h-16 w-16 shrink-0 place-items-center rounded-2xl text-link">
+      <header className="panel flex flex-col gap-4 p-5">
+        <RouteArt />
+        <div className="flex items-start gap-4 pe-14">
+        <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-white text-[#24395c]">
           <CategoryIcon category={shop.category} className="h-8 w-8" />
         </span>
         <div className="flex min-w-0 flex-col gap-1">
           <h1 className="text-2xl leading-tight font-bold first-letter:uppercase sm:text-3xl"><bdi>{shop.name}</bdi></h1>
-          <p className="flex items-center gap-1 text-sm text-zinc-500">
-            <MapPin aria-hidden className="h-4 w-4 shrink-0" />
-            {t(shop.address)}
+          <p className="flex items-start gap-1 text-sm text-brand-muted">
+            <MapPin aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+            <bdi>{t(shop.address)}</bdi>
           </p>
-          {shop.max_distance_km && <p className="text-sm text-zinc-500">{t('Livre jusqu’à {n} km', { n: shop.max_distance_km })}</p>}
-          {shop.description && <p className="text-zinc-600 dark:text-zinc-400">{shop.description}</p>}
-          <div className="mt-2 flex min-h-11 flex-col items-start gap-1">
+          {shop.max_distance_km && <p className="text-sm text-brand-muted">{t('Livre jusqu’à {n} km', { n: shop.max_distance_km })}</p>}
+          {shop.description && <p className="text-white">{shop.description}</p>}
+        </div>
+        </div>
+          <div className="flex min-h-11 flex-col items-start gap-1">
             <Suspense fallback={null}>
               <Favorite shopId={shop.id} />
             </Suspense>
           </div>
-        </div>
       </header>
 
       {!canOrder && (
@@ -78,9 +82,9 @@ async function ShopContent({ params, searchParams }: Props) {
         </p>
       )}
       {shop.opening_hours && (
-        <details className="card p-4 text-sm">
+        <details className="card px-4 py-1 text-sm">
           <summary className="cursor-pointer font-medium">{t('Heures d’ouverture')}</summary>
-          <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+          <dl className="mt-1 mb-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
             {WEEK_ORDER.map((d) => {
               const h = shop.opening_hours![d]
               return (
@@ -103,7 +107,7 @@ async function ShopContent({ params, searchParams }: Props) {
             maxLength={80}
             aria-label={t('Chercher dans cette boutique')}
             placeholder={t('Chercher dans cette boutique')}
-            className="min-w-0 flex-1 rounded-full border bg-surface px-4 py-3 text-base text-foreground"
+            className="min-w-0 flex-1 rounded-full border bg-field px-4 py-3 text-base text-foreground"
           />
           <button type="submit" aria-label={t('Chercher')} className="btn-primary min-h-11">
             <Search aria-hidden className="h-5 w-5" />

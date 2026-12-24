@@ -19,18 +19,18 @@ type Props = {
 export function HistoryList({ entries, hrefFor, amount, locale = 'fr' }: Props) {
   const t: T = translator(locale)
   return (
-    <ul className="card divide-y divide-zinc-200 dark:divide-zinc-800">
+    <ul className="card divide-y divide-line overflow-hidden">
       {entries.map((e) => (
         <li key={e.id}>
           <Link href={hrefFor(e)} className="flex flex-wrap items-center justify-between gap-2 p-4 hover:bg-brand-soft/50">
             <span className="flex flex-col text-sm">
-              <span className="font-medium"><bdi>{e.kind === 'errand' ? `${t('Colis :')} ${e.item_description ?? t('livraison libre')}` : (e.shop?.name ?? t('Boutique'))}</bdi></span>
+              <span className="text-base font-semibold"><bdi>{e.kind === 'errand' ? `${t('Colis :')} ${e.item_description ?? t('livraison libre')}` : (e.shop?.name ?? t('Boutique'))}</bdi></span>
               <span className="text-zinc-500">
-                {formatWhen(e.created_at, dateLocale(locale))} · {t(e.delivery_address)}
+                {formatWhen(e.created_at, dateLocale(locale))} · <bdi>{t(e.delivery_address)}</bdi>
               </span>
             </span>
-            <span className="flex items-center gap-3">
-              <span className="font-semibold tabular-nums">{formatDzd(amount === 'total' ? e.total_dzd : earningOf(e), t)}</span>
+            <span className="flex w-full items-center justify-between gap-3 sm:w-auto">
+              <span className="text-lg font-bold tabular-nums">{formatDzd(amount === 'total' ? e.total_dzd : earningOf(e), t)}</span>
               <OrderStatusBadge status={e.status} kind={e.kind} />
             </span>
           </Link>

@@ -76,13 +76,13 @@ export function DriverDocumentsForm({ driverId, vehicle, uploaded, plateNumber, 
       }}
     >
       <div>
-        <h2 className="font-medium">{t('Vérification de votre compte')}</h2>
+        <h2 className="text-lg font-bold">{t('Vérification de votre compte')}</h2>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
           {t('Nous vérifions vos documents avant votre première course. Personne d’autre ne les voit.')}
         </p>
       </div>
       {rejectionNote && (
-        <p role="note" className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+        <p role="note" className="rounded-xl bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
           {t('À corriger :')} {rejectionNote}
         </p>
       )}

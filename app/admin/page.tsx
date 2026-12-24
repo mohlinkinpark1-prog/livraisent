@@ -25,7 +25,7 @@ function when(iso: string | null): string {
 function Section({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-xl font-semibold">
+      <h2 className="text-lg font-bold">
         {title}
         {count !== undefined && <span className="ml-2 text-base font-normal text-zinc-500">({count})</span>}
       </h2>
@@ -72,12 +72,12 @@ async function AdminHome() {
   return (
     <>
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-3xl font-bold">Administration</h1>
+        <h1 className="text-3xl leading-tight font-bold text-balance">Administration</h1>
         <div className="flex flex-wrap items-center gap-2">
-          <Link href="/admin/promos" className={secondaryButton}>
+          <Link href="/admin/promos" className="chip">
             Codes promo
           </Link>
-          <Link href="/admin/journal" className={secondaryButton}>
+          <Link href="/admin/journal" className="chip">
             Journal
           </Link>
           <RefreshButton />
@@ -212,7 +212,7 @@ async function AdminHome() {
                   {o.delivery_address} · passée le {when(o.created_at)}
                 </p>
                 {o.code?.locked_at && (
-                  <div className="flex flex-wrap items-center gap-3 rounded-lg bg-amber-100 px-3 py-2 text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                  <div className="flex flex-wrap items-center gap-3 rounded-xl bg-amber-100 px-3 py-2 text-amber-900 dark:bg-amber-950 dark:text-amber-200">
                     <span>Code de livraison bloqué après {o.code.failed_attempts} essais ratés.</span>
                     <UnlockCodeButton orderId={o.id} />
                   </div>

@@ -254,7 +254,7 @@ export function MapView({ center, markers, route = null, guide = null, zones, fi
         type: 'line',
         source: GUIDE_SOURCE,
         layout: { 'line-cap': 'round' },
-        paint: { 'line-color': '#2d3a4f', 'line-width': 4, 'line-dasharray': [0.1, 2] },
+        paint: { 'line-color': '#1f2e47', 'line-width': 4, 'line-dasharray': [0.1, 2] },
       }),
     )
     put(ROUTE_SOURCE, route ?? EMPTY, () => {
@@ -266,7 +266,7 @@ export function MapView({ center, markers, route = null, guide = null, zones, fi
 
   if (error) {
     return (
-      <div className={`flex items-center justify-center rounded-xl bg-zinc-100 p-4 text-sm text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400 ${hasFit ? 'h-40' : (className ?? 'h-64')}`}>
+      <div className={`flex items-center justify-center rounded-2xl bg-brand-soft p-4 text-sm text-zinc-600 dark:text-zinc-400 ${hasFit ? 'h-40' : (className ?? 'h-64')}`}>
         <p className="text-center">
           {t('La carte ne peut pas s’afficher sur cet appareil pour le moment.')}{' '}
           {error === 'webgl' ? t('Essayez de mettre à jour votre navigateur.') : t('Les adresses et les boutons restent utilisables.')}
@@ -276,7 +276,7 @@ export function MapView({ center, markers, route = null, guide = null, zones, fi
   }
   return (
     // isolate : les repères ne passent pas au-dessus du menu
-    <div className={`relative isolate overflow-hidden rounded-xl ${className ?? 'h-64'}`}>
+    <div className={`relative isolate overflow-hidden rounded-2xl ${className ?? 'h-64'}`}>
       <div ref={container} dir="ltr" className="h-full w-full" />
       {hasFit && moved && (
         <button
@@ -286,7 +286,7 @@ export function MapView({ center, markers, route = null, guide = null, zones, fi
             frameAll(fit!, true)
           }}
           aria-label={t('Recentrer la carte')}
-          className="map-recenter absolute end-3 z-10 grid h-12 w-12 place-items-center rounded-full bg-surface text-link shadow-lg"
+          className="map-recenter absolute end-3 z-10 grid h-12 w-12 place-items-center rounded-full bg-card text-link shadow-lg"
         >
           <LocateFixed aria-hidden className="h-5 w-5" />
         </button>

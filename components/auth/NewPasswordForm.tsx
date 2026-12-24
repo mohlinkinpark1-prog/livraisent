@@ -11,7 +11,7 @@ export function NewPasswordForm({ token }: { token: string }) {
   const [state, action, pending] = useActionState<NewPasswordState, FormData>(setNewPassword, undefined)
   return (
     <form action={action} className="card flex w-full max-w-md flex-col gap-4 p-5 sm:p-6">
-      <h1 className="text-3xl font-bold">{t('Nouveau mot de passe')}</h1>
+      <h1 className="text-3xl leading-tight font-bold text-balance">{t('Nouveau mot de passe')}</h1>
       <input type="hidden" name="token" value={token} />
       <label className="flex flex-col gap-1 text-sm">
         {t('Nouveau mot de passe (8 caractères minimum)')}
@@ -25,7 +25,7 @@ export function NewPasswordForm({ token }: { token: string }) {
       <button type="submit" disabled={pending} className="btn-primary">
         {pending ? t('Patientez…') : t('Enregistrer et me connecter')}
       </button>
-      <Link href="/mot-de-passe-oublie" className="text-center text-sm text-link underline">
+      <Link href="/mot-de-passe-oublie" className="text-action self-center">
         {t('Demander un nouveau lien')}
       </Link>
     </form>

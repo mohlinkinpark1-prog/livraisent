@@ -12,8 +12,10 @@ import type { RechargeRequest } from '@/lib/queries/points'
 function WhatsAppLink() {
   const t = useT()
   return (
-    <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center self-start text-sm text-link underline">
-      {t('Une question ? WhatsApp :')}&nbsp;<bdi dir="ltr">{CONTACT.affichage}</bdi>
+    <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener" className="text-action self-start">
+      <span>
+        {t('Une question ? WhatsApp :')}&nbsp;<bdi dir="ltr">{CONTACT.affichage}</bdi>
+      </span>
     </a>
   )
 }
@@ -44,7 +46,7 @@ export function RechargeForm({ packs, paymentInfo, last }: { packs: PointsPack[]
   if (last?.status === 'pending') {
     return (
       <section className="card flex flex-col gap-3 p-4">
-        <h2 className="font-medium">{t('Recharge en attente')}</h2>
+        <h2 className="text-lg font-bold">{t('Recharge en attente')}</h2>
         <p role="status" className="text-sm">
           {t('{amount} pour {n} points. L’équipe Wassalli vérifie votre paiement, puis ajoute les points.', {
             amount: formatDzd(last.amount_dzd, t),
@@ -72,7 +74,7 @@ export function RechargeForm({ packs, paymentInfo, last }: { packs: PointsPack[]
         })
       }}
     >
-      <h2 className="font-medium">{t('Recharger mes points')}</h2>
+      <h2 className="text-lg font-bold">{t('Recharger mes points')}</h2>
       {last?.status === 'rejected' && (
         <p className={errorBox}>
           {t('Votre dernière demande a été refusée.')} {last.note && <>{t('Motif :')} <bdi>{last.note}</bdi></>}
@@ -84,12 +86,12 @@ export function RechargeForm({ packs, paymentInfo, last }: { packs: PointsPack[]
           {packs.map((p) => (
             <label
               key={p.amount_dzd}
-              className={`flex cursor-pointer flex-col rounded-xl border-2 p-3 has-focus-visible:outline-2 ${
-                amount === p.amount_dzd ? 'border-link bg-brand-soft' : 'border-zinc-200 dark:border-zinc-800'
+              className={`flex cursor-pointer flex-col rounded-2xl border-2 p-3 has-focus-visible:outline-2 ${
+                amount === p.amount_dzd ? 'border-link bg-brand-soft' : 'border-line'
               }`}
             >
               <input type="radio" name="amount" className="sr-only" checked={amount === p.amount_dzd} onChange={() => setAmount(p.amount_dzd)} />
-              <span className="font-semibold tabular-nums">{t('{n} points', { n: p.points })}</span>
+              <span className="text-lg font-bold tabular-nums">{t('{n} points', { n: p.points })}</span>
               <span className="text-sm tabular-nums text-zinc-600 dark:text-zinc-400">{formatDzd(p.amount_dzd, t)}</span>
             </label>
           ))}
@@ -97,7 +99,7 @@ export function RechargeForm({ packs, paymentInfo, last }: { packs: PointsPack[]
       </fieldset>
       <fieldset className="flex flex-col gap-2 text-sm">
         <legend className="mb-2 text-zinc-500">{t('2. Payez')}</legend>
-        <p className="whitespace-pre-wrap rounded-lg bg-brand-soft px-3 py-2">
+        <p className="whitespace-pre-wrap rounded-xl bg-brand-soft px-3 py-2">
           {paymentInfo ? <bdi>{paymentInfo}</bdi> : t('Contactez l’équipe Wassalli pour savoir où payer.')}
         </p>
         <WhatsAppLink />

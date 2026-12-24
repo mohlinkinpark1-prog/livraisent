@@ -53,7 +53,7 @@ export function PlaceFields({ place, onChange }: { place: Place; onChange: (p: P
           onChange={(e) => onChange({ ...place, landmark: e.target.value })}
           maxLength={200}
           placeholder={t('Ex. portail vert, en face de la mosquée')}
-          className="border bg-surface px-4 py-3 text-base"
+          className="border bg-field px-4 py-3 text-base"
         />
       </label>
       {path && (
@@ -64,7 +64,7 @@ export function PlaceFields({ place, onChange }: { place: Place; onChange: (p: P
           ) : (
             <p className="text-sm">{t('Photo ajoutée')}</p>
           )}
-          <button type="button" onClick={() => onChange({ ...place, photoPath: null })} className="inline-flex min-h-11 items-center gap-2 text-sm text-link underline">
+          <button type="button" onClick={() => onChange({ ...place, photoPath: null })} className="text-action">
             <Trash2 aria-hidden className="h-4 w-4" />
             {t('Retirer la photo')}
           </button>

@@ -100,7 +100,7 @@ async function OrderContent({ params }: Props) {
       {live && tracker}
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-3xl font-bold">{errand ? t('Livraison libre') : shopName ? <WithName text={t('Commande chez {shop}', { shop: '\u0000' })} name={shopName} /> : t('Commande')}</h1>
+          <h1 className="text-3xl leading-tight font-bold text-balance">{errand ? t('Livraison libre') : shopName ? <WithName text={t('Commande chez {shop}', { shop: '\u0000' })} name={shopName} /> : t('Commande')}</h1>
           <p className="text-sm text-zinc-500">
             {t('Passée le')}{' '}
             {new Date(order.created_at).toLocaleString(dateLocale(locale), {
@@ -124,12 +124,12 @@ async function OrderContent({ params }: Props) {
       {toConfirm && <ConfirmByWhatsApp orderId={order.id} phone={me?.data?.phone ?? null} />}
 
       {deliveryCode && (
-        <section className="rounded-2xl border-2 border-link p-4 text-center">
-          <h2 className="text-sm font-medium">{t('Code de livraison')}</h2>
-          <p className="my-2 font-mono text-5xl font-bold tracking-[0.3em]" aria-label={`${t('Code')} ${deliveryCode.split('').join(' ')}`}>
+        <section className="panel p-5 text-center">
+          <h2 className="font-semibold text-brand-muted">{t('Code de livraison')}</h2>
+          <p className="my-2 ps-[0.3em] font-mono text-6xl font-bold tracking-[0.3em]" dir="ltr" aria-label={`${t('Code')} ${deliveryCode.split('').join(' ')}`}>
             {deliveryCode}
           </p>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="text-sm text-white">
             {errand
               ? t('Donnez ce code à la personne qui reçoit le colis : elle le dira au livreur à la remise.')
               : t('Donnez ce code au livreur seulement quand vous avez reçu votre commande.')}
@@ -139,7 +139,7 @@ async function OrderContent({ params }: Props) {
 
       {order.scheduled_for && order.status === 'ready' && !order.driver_id && (
         <section className="card flex flex-col gap-1 p-4">
-          <h2 className="font-medium">{t('Course programmée pour {when}', { when: formatSchedule(order.scheduled_for, dateLocale(locale)) })}</h2>
+          <h2 className="text-lg font-bold">{t('Course programmée pour {when}', { when: formatSchedule(order.scheduled_for, dateLocale(locale)) })}</h2>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             {isUpcoming(order, new Date())
               ? t('Les livreurs la verront 30 minutes avant.')
@@ -167,7 +167,7 @@ async function OrderContent({ params }: Props) {
       )}
       {!live && tracker}
       {order.shared_course && (
-        <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
+        <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm">
           {t('Le livreur fait aussi une autre livraison sur son trajet : il peut arriver un peu plus tard.')}
         </p>
       )}
@@ -179,7 +179,7 @@ async function OrderContent({ params }: Props) {
       )}
       {deliveryPhotoUrl && (
         <section aria-labelledby="photo-livraison" className="card flex flex-col gap-2 p-4">
-          <h2 id="photo-livraison" className="font-medium">{t('Photo de la livraison')}</h2>
+          <h2 id="photo-livraison" className="text-lg font-bold">{t('Photo de la livraison')}</h2>
           <a href={deliveryPhotoUrl} target="_blank" rel="noopener noreferrer" title={t('Ouvrir en grand')}>
             {/* eslint-disable-next-line @next/next/no-img-element -- lien signé temporaire, pas d'optimisation */}
             <img src={deliveryPhotoUrl} alt={t('Photo de la livraison')} className="max-h-80 w-full rounded-xl object-cover" />
@@ -208,8 +208,8 @@ async function OrderContent({ params }: Props) {
       {isCustomer && <ReportForm orderId={order.id} />}
       {delivered && isCustomer && order.driver_id && <RateOrderForm orderId={order.id} who={t('le livreur')} existing={myRating} />}
 
-      <section aria-labelledby="recap" className="flex flex-col gap-2">
-        <h2 id="recap" className="font-medium">{t('Récapitulatif')}</h2>
+      <section aria-labelledby="recap" className="card flex flex-col gap-3 p-4">
+        <h2 id="recap" className="text-lg font-bold">{t('Récapitulatif')}</h2>
         {errand && (
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
             <dt className="text-zinc-500">{t('Départ')}</dt>
@@ -232,9 +232,9 @@ async function OrderContent({ params }: Props) {
             )}
           </dl>
         )}
-        <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+        <ul className="divide-y divide-line border-y border-line empty:hidden">
           {items.map((item) => (
-            <li key={item.id} className="flex justify-between py-2 text-sm">
+            <li key={item.id} className="flex justify-between gap-3 py-2.5">
               <span>
                 {item.quantity} × <bdi>{item.product_name}</bdi>
               </span>
@@ -242,7 +242,7 @@ async function OrderContent({ params }: Props) {
             </li>
           ))}
         </ul>
-        <dl className="grid grid-cols-[1fr_auto] gap-1 text-sm">
+        <dl className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-1.5">
           {errand && order.purchase_budget_dzd != null && (
             <>
               <dt>{t('Achats (ticket)')}</dt>
@@ -265,11 +265,11 @@ async function OrderContent({ params }: Props) {
               <dd className="text-end tabular-nums"><bdi>{'\u200e'}−{formatDzd(order.delivery_discount_dzd ?? 0, t)}</bdi></dd>
             </>
           )}
-          <dt className="font-semibold">{t('Total à payer en espèces')}</dt>
-          <dd className="text-end font-semibold">{formatDzd(order.total_dzd, t)}</dd>
+          <dt className="text-lg font-bold">{t('Total à payer en espèces')}</dt>
+          <dd className="text-end text-xl font-bold whitespace-nowrap tabular-nums">{formatDzd(order.total_dzd, t)}</dd>
         </dl>
         {receiptUrl && (
-          <a href={receiptUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-link underline">
+          <a href={receiptUrl} target="_blank" rel="noopener noreferrer" className="text-action self-start">
             {t('Voir la photo du ticket de caisse')}
           </a>
         )}

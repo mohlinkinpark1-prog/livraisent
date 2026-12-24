@@ -19,8 +19,18 @@ import { createErrand } from '@/lib/orders/create-errand'
 import type { DeliveryFeeRange } from '@/lib/queries/settings'
 import { useT } from '@/components/i18n/LocaleProvider'
 
-const fieldClass = 'border bg-surface px-4 py-3 text-base'
+const fieldClass = 'border bg-field px-4 py-3 text-base'
 const PHONE_RE = /^0[5-7][0-9]{8}$/
+
+/** Titre d'une étape : son numéro dans un rond, puis ce qu'il faut remplir. */
+function StepTitle({ n, children }: { n: string; children: React.ReactNode }) {
+  return (
+    <h2 className="flex items-center gap-3 text-lg leading-tight font-bold">
+      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand text-base text-brand-fg tabular-nums">{n}</span>
+      {children}
+    </h2>
+  )
+}
 
 /** Livraison libre : un colis d'une adresse à une autre, sans boutique. */
 export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd, rewards, savedAddresses = null }: {
@@ -97,8 +107,8 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd, rewards, 
 
   return (
     <div className="flex flex-col gap-4">
-      <section className="flex flex-col gap-2">
-        <h2 className="font-medium">1. {withPurchase ? t('Où le livreur fait les achats') : t('Où le livreur récupère le colis')}</h2>
+      <section className="card flex flex-col gap-3 p-4">
+        <StepTitle n="1">{withPurchase ? t('Où le livreur fait les achats') : t('Où le livreur récupère le colis')}</StepTitle>
         <AddressBook saved={saved} value={pickup} onPick={setPickup} onSaved={setSaved}>
           <AddressPicker value={pickup} onChange={setPickup} label="Adresse de départ" markerLabel="Départ" summaryLabel="Départ :" mapFirst />
         </AddressBook>
@@ -108,8 +118,8 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd, rewards, 
         </label>
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="font-medium">{t('2. Où le livrer')}</h2>
+      <section className="card flex flex-col gap-3 p-4">
+        <StepTitle n="2">{t('2. Où le livrer').replace(/^\S+\s/, '')}</StepTitle>
         <AddressBook saved={saved} value={dropoff} place={place} onPick={pickSaved} onSaved={setSaved}>
           <AddressPicker value={dropoff} onChange={setDropoff} label="Adresse de livraison" markerLabel="Arrivée" summaryLabel="Arrivée :" mapFirst />
           {dropoff && <PlaceFields place={place} onChange={setPlace} />}
@@ -124,8 +134,8 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd, rewards, 
         </label>
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="font-medium">{t('3. Quoi livrer')}</h2>
+      <section className="card flex flex-col gap-3 p-4">
+        <StepTitle n="3">{t('3. Quoi livrer').replace(/^\S+\s/, '')}</StepTitle>
         <div role="radiogroup" aria-label={t('Type de course')} className="grid grid-cols-2 gap-2">
           {[
             { value: false, label: 'Transporter un colis' },
@@ -137,9 +147,7 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd, rewards, 
               role="radio"
               aria-checked={withPurchase === o.value}
               onClick={() => setWithPurchase(o.value)}
-              className={`min-h-11 rounded-xl border px-3 text-sm font-semibold transition ${
-                withPurchase === o.value ? 'border-brand bg-brand text-brand-fg' : 'border-transparent bg-surface shadow-soft'
-              }`}
+              className="chip px-3 text-center"
             >
               {t(o.label)}
             </button>
@@ -156,7 +164,7 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd, rewards, 
           />
         </label>
         {needsAccount && (
-          <div className="card flex flex-col gap-3 p-4 text-sm">
+          <div className="flex flex-col gap-3 rounded-2xl bg-brand-soft p-4 text-sm">
             <p>{t('Le livreur avance l’argent de vos achats : il faut un compte pour ce service. Pour transporter un colis, le compte n’est pas nécessaire.')}</p>
             <Link href="/signup?next=/envoyer" className="btn-primary">{t('Créer un compte')}</Link>
           </div>
@@ -194,8 +202,8 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd, rewards, 
         )}
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="font-medium">{t('4. Prix de la livraison')}</h2>
+      <section className="card flex flex-col gap-3 p-4">
+        <StepTitle n="4">{t('4. Prix de la livraison').replace(/^\S+\s/, '')}</StepTitle>
         <FeeField label={t('Votre proposition (DA)')} range={feeRange} km={km} value={feeInput} onChange={setFeeTyped} />
         <p className="text-sm text-zinc-500">
           {t('Vous payez le livreur en espèces et vous recevez un code à donner au destinataire.')}
@@ -203,8 +211,8 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd, rewards, 
         <PromoField promo={promo} onChange={setPromo} rewards={rewards} />
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="font-medium">{t('5. Quand')}</h2>
+      <section className="card flex flex-col gap-3 p-4">
+        <StepTitle n="5">{t('5. Quand').replace(/^\S+\s/, '')}</StepTitle>
         <div role="radiogroup" aria-label={t('Quand')} className="grid grid-cols-2 gap-2">
           {[
             { value: false, label: 'Dès maintenant' },
@@ -225,9 +233,7 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd, rewards, 
                 })
                 if (!whenInput) setWhenInput(toLocalInput(new Date(now + 60 * 60_000)))
               }}
-              className={`min-h-11 rounded-xl border px-3 text-sm font-semibold transition ${
-                scheduled === o.value ? 'border-brand bg-brand text-brand-fg' : 'border-transparent bg-surface shadow-soft'
-              }`}
+              className="chip px-3 text-center"
             >
               {t(o.label)}
             </button>
@@ -254,7 +260,7 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd, rewards, 
       </section>
 
       {error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
           {t(error)}
         </p>
       )}

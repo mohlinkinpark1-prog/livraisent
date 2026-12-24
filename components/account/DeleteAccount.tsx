@@ -44,7 +44,7 @@ export function DeleteAccount({ accountId }: { accountId?: string }) {
         >
           {pending ? t('Suppression…') : t('Supprimer pour toujours')}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className="px-3 text-sm underline">
+        <button type="button" onClick={() => setOpen(false)} className="text-action px-3">
           {t('Annuler')}
         </button>
       </div>

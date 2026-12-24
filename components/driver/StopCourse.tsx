@@ -59,7 +59,7 @@ export function StopCourse({ orderId, canRelease }: { orderId: string; canReleas
             fail()
           }}
         >
-          <h2 className="font-medium">{t('Que s’est-il passé ?')}</h2>
+          <h2 className="text-lg font-bold">{t('Que s’est-il passé ?')}</h2>
           <div className="flex flex-wrap gap-2">
             {REASONS.map((r) => (
               <button key={r} type="button" aria-pressed={reason === r} onClick={() => setReason(r)} className={`${secondaryButton} min-h-11 aria-pressed:border-link aria-pressed:font-semibold`}>

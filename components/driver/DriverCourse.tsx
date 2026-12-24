@@ -181,7 +181,7 @@ export function DriverCourse({
     return (
       <>
         <section className="flex flex-col gap-3 card p-4">
-          <h1 className="text-3xl font-bold">{t("Course livrée")}</h1>
+          <h1 className="text-3xl leading-tight font-bold text-balance">{t("Course livrée")}</h1>
           {errand ? (
             <p>
               {t("Vous gardez toute la somme encaissée :")}{" "}
@@ -233,7 +233,7 @@ export function DriverCourse({
   if (!active) {
     return (
       <section className="flex flex-col gap-3 card p-4">
-        <h1 className="text-3xl font-bold">
+        <h1 className="text-3xl leading-tight font-bold text-balance">
           {course.status === "failed" ? t("Livraison impossible") : t("Course annulée")}
         </h1>
         {course.cancel_reason && (
@@ -254,7 +254,7 @@ export function DriverCourse({
   return (
     <>
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold">
+        <h1 className="text-3xl leading-tight font-bold text-balance">
           {course.status === "assigned"
             ? t("Récupérer la commande")
             : t("Livrer le client")}
@@ -272,14 +272,14 @@ export function DriverCourse({
       </header>
 
       {active && !screenOn && !native && (
-        <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
+        <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm">
           {t("Gardez cette page ouverte pour que le client voie votre position.")}
         </p>
       )}
       {position && isApproximate(position.accuracy) && (
         <p
           role="note"
-          className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200"
+          className="rounded-xl bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200"
         >
           {t("Position approximative ({accuracy}). Activez le GPS de votre téléphone.", { accuracy: formatAccuracy(position.accuracy!, t) })}
         </p>
@@ -373,9 +373,9 @@ export function DriverCourse({
         </a>
       </section>
 
-      <dl className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1 rounded-xl bg-brand-soft p-4 text-sm">
+      <dl className="grid grid-cols-[1fr_auto] gap-x-2 items-baseline gap-y-1.5 card p-4">
         <dt>{t("À encaisser auprès du client")}</dt>
-        <dd className="text-end font-semibold tabular-nums">
+        <dd className="text-end text-2xl font-extrabold tabular-nums">
           {formatDzd(course.total_dzd, t)}
         </dd>
         {!errand && (
@@ -524,7 +524,7 @@ function DeliveryForm({
         });
       }}
     >
-      <h2 className="font-medium">{t("Livraison")}</h2>
+      <h2 className="text-lg font-bold">{t("Livraison")}</h2>
       <label className="btn-ghost w-full focus-within:outline-2">
         {photo === "done" ? <Check aria-hidden className="h-5 w-5" /> : <Camera aria-hidden className="h-5 w-5" />}
         {photo === "sending" ? t("Envoi de la photo…") : photo === "done" ? t("Photo ajoutée (reprendre)") : t("Photo de la commande remise")}
@@ -540,7 +540,7 @@ function DeliveryForm({
           }}
         />
       </label>
-      <p className="text-xs text-zinc-500">
+      <p className="text-sm text-zinc-500">
         {t("Montrez la commande devant la porte, sans photographier le client. Elle vous protège en cas de litige.")}
       </p>
       <label className="flex flex-col gap-1 text-sm">
@@ -555,7 +555,7 @@ function DeliveryForm({
           pattern="\d{4}"
           maxLength={4}
           required
-          className={`${inputClass} text-center font-mono text-2xl tracking-[0.5em]`}
+          className={`${inputClass} min-h-16 text-center font-mono text-3xl tracking-[0.5em]`}
         />
       </label>
       <label className="flex flex-col gap-1 text-sm">
@@ -579,7 +579,7 @@ function DeliveryForm({
         </p>
       )}
       {warned && photo !== "done" && (
-        <p role="alert" className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+        <p role="alert" className="rounded-xl bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
           {t("Pas de photo : en cas de litige, rien ne prouvera la livraison. Prenez-la, ou confirmez sans photo.")}
         </p>
       )}
@@ -594,7 +594,7 @@ function DeliveryForm({
             ? t("Confirmer sans photo")
             : t("Confirmer la livraison")}
       </button>
-      <p className="text-xs text-zinc-500">
+      <p className="text-sm text-zinc-500">
         {t("5 essais maximum.")}
       </p>
     </form>

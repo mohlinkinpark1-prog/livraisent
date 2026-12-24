@@ -36,7 +36,7 @@ export function OpeningHoursForm({ initial }: { initial: OpeningHours | null }) 
   return (
     <section className="card flex flex-col gap-3 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-medium">{t('Heures d’ouverture')}</h2>
+        <h2 className="text-lg font-bold">{t('Heures d’ouverture')}</h2>
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"

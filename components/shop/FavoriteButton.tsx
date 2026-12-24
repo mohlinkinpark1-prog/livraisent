@@ -27,11 +27,11 @@ export function FavoriteButton({ shopId, initial }: { shopId: string; initial: b
   return (
     <>
       <button type="button" onClick={toggle} disabled={pending} aria-pressed={favorite} className="btn-ghost">
-        <Heart aria-hidden className={`h-5 w-5 ${favorite ? 'fill-current text-link' : ''}`} />
+        <Heart aria-hidden className={`h-5 w-5 ${favorite ? 'fill-current text-accent-ink' : ''}`} />
         {t(favorite ? 'Dans vos favoris' : 'Ajouter aux favoris')}
       </button>
       {error && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-300">
+        <p role="alert" className="text-sm rounded-xl bg-red-50 px-3 py-2 text-red-800">
           {t(error)}
         </p>
       )}

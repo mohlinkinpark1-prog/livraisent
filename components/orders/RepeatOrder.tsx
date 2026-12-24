@@ -19,7 +19,7 @@ export function RepeatOrder({ orderId }: { orderId: string }) {
 
   if (done) {
     return (
-      <p role="status" className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
+      <p role="status" className="rounded-xl bg-brand-soft px-3 py-2 text-sm">
         {t('C’est noté : cette commande partira toute seule.')}{' '}
         <Link href="/orders" className="text-link underline">
           {t('Voir mes commandes répétées')}
@@ -37,7 +37,7 @@ export function RepeatOrder({ orderId }: { orderId: string }) {
   }
   return (
     <section aria-labelledby="repeter" className="card flex flex-col gap-3 p-4">
-      <h2 id="repeter" className="font-medium">
+      <h2 id="repeter" className="text-lg font-bold">
         {t('Répéter cette commande')}
       </h2>
       <RepeatFields value={value} onChange={setValue} />

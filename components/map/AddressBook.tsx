@@ -68,7 +68,7 @@ export function AddressBook({
                 type="button"
                 aria-pressed={same(a)}
                 onClick={() => onPick({ address: a.address, lat: a.lat, lng: a.lng }, placeOf(a))}
-                className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold ${same(a) ? 'bg-brand text-brand-fg' : 'neu-inset'}`}
+                className="chip"
               >
                 <MapPin aria-hidden className="h-4 w-4" />
                 <bdi>{SUGGESTED.includes(a.label) ? t(a.label) : a.label}</bdi>
@@ -79,13 +79,13 @@ export function AddressBook({
       )}
       {children}
       {value && !saved.some(same) && !naming && (
-        <button type="button" onClick={() => setNaming(true)} className="inline-flex min-h-11 items-center gap-2 self-start text-sm text-link underline">
+        <button type="button" onClick={() => setNaming(true)} className="text-action self-start">
           <Bookmark aria-hidden className="h-4 w-4" />
           {t('Enregistrer cette adresse')}
         </button>
       )}
       {current && placeChanged && (
-        <button type="button" onClick={() => save(current.label)} disabled={pending} className="inline-flex min-h-11 items-center gap-2 self-start text-sm text-link underline">
+        <button type="button" onClick={() => save(current.label)} disabled={pending} className="text-action self-start">
           <Bookmark aria-hidden className="h-4 w-4" />
           {pending ? t('Enregistrement…') : t('Garder ce repère pour la prochaine fois')}
         </button>
@@ -96,14 +96,14 @@ export function AddressBook({
         </p>
       )}
       {value && naming && !current && (
-        <div className="card flex flex-col gap-3 p-4 text-sm">
+        <div className="flex flex-col gap-3 rounded-2xl bg-brand-soft p-4 text-sm">
           <label className="flex flex-col gap-1">
             {t('Nom de l’adresse')}
-            <input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={40} className="border bg-surface px-4 py-2 text-base" />
+            <input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={40} className="border bg-field px-4 py-2 text-base" />
           </label>
           <div className="flex flex-wrap gap-2">
             {SUGGESTED.map((s) => (
-              <button key={s} type="button" onClick={() => setLabel(s)} className="neu-inset min-h-11 rounded-full px-4">
+              <button key={s} type="button" onClick={() => setLabel(s)} className="chip">
                 {t(s)}
               </button>
             ))}

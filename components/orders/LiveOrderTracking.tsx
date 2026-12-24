@@ -41,7 +41,7 @@ export function LiveOrderTracking({ initialOrder, shop, destination, initialPosi
 
   return (
     <section aria-labelledby="suivi" className="flex flex-col gap-3">
-      <h2 id="suivi" className={showMap ? 'sr-only' : 'font-medium'}>
+      <h2 id="suivi" className={showMap ? 'sr-only' : 'text-lg font-bold'}>
         {t('Suivi')}
       </h2>
       {showMap ? (
@@ -56,15 +56,17 @@ export function LiveOrderTracking({ initialOrder, shop, destination, initialPosi
             driverPhone={driverPhone}
             chatHref={chatHref}
           />
-          <details className="card p-4">
+          <details className="card px-4 py-1.5">
             <summary className="cursor-pointer font-medium">{t('Voir toutes les étapes')}</summary>
-            <div className="pt-4">
+            <div className="pt-3 pb-4">
               <OrderTimeline status={order.status} cancelReason={order.cancel_reason} kind={kind} />
             </div>
           </details>
         </>
       ) : (
-        <OrderTimeline status={order.status} cancelReason={order.cancel_reason} kind={kind} />
+        <div className="card p-4">
+          <OrderTimeline status={order.status} cancelReason={order.cancel_reason} kind={kind} />
+        </div>
       )}
     </section>
   )

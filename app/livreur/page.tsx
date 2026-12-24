@@ -5,6 +5,7 @@ import { CourseStops } from '@/components/driver/CourseStops'
 import { DriverDocumentsForm } from '@/components/driver/DriverDocumentsForm'
 import { DriverRegisterForm } from '@/components/driver/DriverRegisterForm'
 import { OnlineToggle } from '@/components/driver/OnlineToggle'
+import { RouteArt } from '@/components/layout/RouteArt'
 import { EnableNotifications } from '@/components/notifications/EnableNotifications'
 import { PointsCard } from '@/components/points/PointsCard'
 import { requireRole } from '@/lib/auth/require-role'
@@ -21,9 +22,9 @@ import { getT } from '@/lib/i18n/server'
 
 function Stat({ value, label }: { value: string | number; label: string }) {
   return (
-    <div className="card p-4">
-      <p className="text-2xl font-semibold tabular-nums">{value}</p>
-      <p className="text-sm text-zinc-500">{label}</p>
+    <div className="flex flex-col-reverse self-start">
+      <dt className="text-sm leading-tight text-brand-muted">{label}</dt>
+      <dd className="text-3xl leading-tight font-extrabold tabular-nums">{value}</dd>
     </div>
   )
 }
@@ -34,7 +35,7 @@ async function LivreurHome() {
   if (profile.role === 'client') {
     return (
       <>
-        <h1 className="text-3xl font-bold">{t('Devenir livreur')}</h1>
+        <h1 className="text-3xl leading-tight font-bold text-balance">{t('Devenir livreur')}</h1>
         <p className="text-zinc-600 dark:text-zinc-400">
           {t('Choisissez votre véhicule, puis envoyez vos documents.')}
         </p>
@@ -56,7 +57,7 @@ async function LivreurHome() {
   if (!driver || !driver.is_active) {
     return (
       <>
-        <h1 className="text-3xl font-bold">{t('Compte livreur suspendu')}</h1>
+        <h1 className="text-3xl leading-tight font-bold text-balance">{t('Compte livreur suspendu')}</h1>
         <p className="text-zinc-600 dark:text-zinc-400">{t('Contactez l’équipe Wassalli pour le réactiver.')}</p>
       </>
     )
@@ -67,12 +68,12 @@ async function LivreurHome() {
     return (
       <>
         <header>
-          <h1 className="text-3xl font-bold">{t('Bonjour')}{profile.full_name ? ` ${profile.full_name}` : ''}</h1>
+          <h1 className="text-3xl leading-tight font-bold text-balance">{t('Bonjour')}{profile.full_name ? ` ${profile.full_name}` : ''}</h1>
           <p className="text-sm text-zinc-500">{t('Véhicule :')} {t(VEHICLE_LABELS[driver.vehicle_type])}</p>
         </header>
         {driver.verification_status === 'pending' ? (
           <section className="card flex flex-col gap-1 p-4">
-            <h2 className="font-medium">{t('Documents en cours de vérification')}</h2>
+            <h2 className="text-lg font-bold">{t('Documents en cours de vérification')}</h2>
             <p className="text-sm text-zinc-600 dark:text-zinc-400">
               {t('Vous pourrez prendre des courses dès qu’ils seront validés.')}
             </p>
@@ -92,18 +93,20 @@ async function LivreurHome() {
 
   return (
     <>
-      <header>
-        <h1 className="text-3xl font-bold">{t('Bonjour')}{profile.full_name ? ` ${profile.full_name}` : ''}</h1>
-        <p className="text-sm text-zinc-500">{t('Véhicule :')} {t(VEHICLE_LABELS[driver.vehicle_type])}</p>
-      </header>
-      <OnlineToggle driverId={driver.id} isOnline={driver.is_online} />
-      {points && <PointsCard points={points} role="livreur" now={new Date()} t={t} />}
-      <EnableNotifications reason={t('Soyez prévenu dès qu’une course est prête près de vous.')} />
-      <section aria-label={t('Aujourd’hui')} className="grid grid-cols-3 gap-3">
-        <Stat value={stats.delivered} label={t(stats.delivered > 1 ? 'livrées aujourd’hui' : 'livrée aujourd’hui')} />
-        <Stat value={formatDzd(stats.earnedDzd, t)} label={t('gagnés aujourd’hui')} />
-        <Stat value={stats.inProgress} label={t('en cours')} />
+      <section aria-label={t('Aujourd’hui')} className="panel flex flex-col gap-5 p-5">
+        <RouteArt />
+        <header className="pe-20">
+          <h1 className="text-2xl leading-tight font-bold text-balance">{t('Bonjour')}{profile.full_name ? ` ${profile.full_name}` : ''}</h1>
+          <p className="text-sm text-brand-muted">{t('Véhicule :')} {t(VEHICLE_LABELS[driver.vehicle_type])}</p>
+        </header>
+        <dl className="grid grid-cols-[1.4fr_1fr_1fr] items-end gap-3">
+          <Stat value={formatDzd(stats.earnedDzd, t)} label={t('gagnés aujourd’hui')} />
+          <Stat value={stats.delivered} label={t(stats.delivered > 1 ? 'livrées aujourd’hui' : 'livrée aujourd’hui')} />
+          <Stat value={stats.inProgress} label={t('en cours')} />
+        </dl>
       </section>
+      <OnlineToggle driverId={driver.id} isOnline={driver.is_online} />
+      <EnableNotifications reason={t('Soyez prévenu dès qu’une course est prête près de vous.')} />
       {current.length > 1 && (
         <CourseStops
           courses={current}
@@ -118,14 +121,16 @@ async function LivreurHome() {
         </Link>
       )}
       {driver.is_online && current.length < 2 && (
-        <Link href="/livreur/offers" className="flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-link font-semibold text-link hover:bg-brand-soft">
+        <Link href="/livreur/offers" className="btn-ghost">
           <MapPinned aria-hidden className="h-5 w-5" />
           {current.length === 1 ? t('Ajouter une course sur mon trajet') : t('Voir les courses disponibles')}
         </Link>
       )}
       {dues.length > 0 && (
-        <Link href="/livreur/gains" className="card flex items-center gap-4 p-4 hover:bg-brand-soft/50">
-          <HandCoins aria-hidden className="h-6 w-6 shrink-0 text-link" />
+        <Link href="/livreur/gains" className="card flex items-center gap-4 p-4 transition hover:shadow-lift">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-soft text-link">
+            <HandCoins aria-hidden className="h-5 w-5" />
+          </span>
           <span className="flex-1">
             <span className="block font-semibold">{t('{amount} à remettre aux boutiques', { amount: formatDzd(totalDue(dues), t) })}</span>
             <span className="block text-sm text-zinc-500">{t('Voir ma caisse')}</span>
@@ -133,8 +138,11 @@ async function LivreurHome() {
           <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-zinc-500 rtl:rotate-180" />
         </Link>
       )}
-      <Link href="/livreur/avis" className="card flex items-center gap-4 p-4 hover:bg-brand-soft/50">
-        <MessageSquareText aria-hidden className="h-6 w-6 shrink-0 text-link" />
+      {points && <PointsCard points={points} role="livreur" now={new Date()} t={t} />}
+      <Link href="/livreur/avis" className="card flex items-center gap-4 p-4 transition hover:shadow-lift">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-soft text-link">
+            <MessageSquareText aria-hidden className="h-5 w-5" />
+          </span>
         <span className="flex-1">
           <span className="block font-semibold">{t('Mes avis')}</span>
           <span className="block text-sm text-zinc-500">{me ? formatRating(me, t) : t('Notes et commentaires des clients')}</span>

@@ -19,7 +19,7 @@ async function OrdersContent() {
   const t = translator(locale)
   if (entries.length === 0) {
     return (
-      <p className="text-zinc-600 dark:text-zinc-400">
+      <p className="card p-5 text-center">
         {t('Pas encore de commande.')}{' '}
         <Link href="/" className="text-link underline">
           {t('Voir les boutiques')}
@@ -44,7 +44,7 @@ export default async function OrdersPage() {
   const t = await getT()
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
-      <h1 className="text-3xl font-bold">{t('Mes commandes')}</h1>
+      <h1 className="text-3xl leading-tight font-bold text-balance">{t('Mes commandes')}</h1>
       <Suspense fallback={<p className="text-zinc-500">{t('Chargement…')}</p>}>
         <OrdersContent />
       </Suspense>

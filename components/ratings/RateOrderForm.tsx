@@ -59,7 +59,7 @@ export function RateOrderForm({ orderId, who, existing }: Props) {
         })
       }}
     >
-      <h2 className="font-medium">{t('Notez {who}', { who })}</h2>
+      <h2 className="text-lg font-bold">{t('Notez {who}', { who })}</h2>
       <div role="radiogroup" aria-label={t('Note sur 5')} className="flex gap-1">
         {LABELS.map((label, i) => {
           const value = i + 1

@@ -31,7 +31,7 @@ export function ChoiceDialog({
   }
 
   return (
-    <dialog ref={ref} onClose={onClose} aria-label={name} className="m-auto max-h-[85dvh] w-[min(26rem,calc(100vw-2rem))] overflow-y-auto rounded-3xl bg-surface p-5 text-start text-foreground backdrop:bg-black/50">
+    <dialog ref={ref} onClose={onClose} aria-label={name} className="m-auto max-h-[85dvh] w-[min(26rem,calc(100vw-2rem))] overflow-y-auto rounded-3xl bg-card p-5 text-start text-foreground backdrop:bg-black/50">
       <form
         className="flex flex-col gap-4"
         onSubmit={(e) => {
@@ -39,7 +39,7 @@ export function ChoiceDialog({
           if (resolved) onAdd(choices)
         }}
       >
-        <h2 className="text-xl font-bold"><bdi>{name}</bdi></h2>
+        <h2 className="text-2xl font-bold"><bdi>{name}</bdi></h2>
         {options.map((g) => (
           <fieldset key={g.name} className="flex flex-col">
             <legend className="mb-1 font-semibold">

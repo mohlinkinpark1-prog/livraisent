@@ -11,7 +11,7 @@ import { useT } from '@/components/i18n/LocaleProvider'
 export type AddressValue = { address: string; lat: number; lng: number }
 
 const input =
-  'w-full border bg-surface px-4 py-2 text-base'
+  'w-full border bg-field px-4 py-2 text-base'
 
 function pointLabel(p: LatLng): string {
   return `Point choisi sur la carte (${p.lat.toFixed(5)}, ${p.lng.toFixed(5)})`
@@ -127,7 +127,7 @@ export function AddressPicker({
       )}
 
       {geo.error && (
-        <p role="alert" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+        <p role="alert" className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
           {t(geo.error)}
         </p>
       )}
@@ -153,19 +153,19 @@ export function AddressPicker({
           </p>
         </>
       ) : (
-        <button type="button" onClick={() => setMapOpen(true)} className="self-start text-sm text-link underline">
+        <button type="button" onClick={() => setMapOpen(true)} className="text-action self-start">
           {t('Préciser sur la carte')}
         </button>
       )}
 
       {!showSearch && (
-        <button type="button" onClick={() => setSearchOpen(true)} className="self-start text-sm text-link underline">
+        <button type="button" onClick={() => setSearchOpen(true)} className="text-action self-start">
           {t('Je connais l’adresse, la saisir')}
         </button>
       )}
 
       {value && (
-        <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm text-link">
+        <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm text-link">
           {t(summaryLabel)} <bdi>{t(value.address)}</bdi>
         </p>
       )}

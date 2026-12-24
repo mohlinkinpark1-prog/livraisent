@@ -30,12 +30,12 @@ async function PointsAdmin() {
   return (
     <>
       {!paymentInfo && (
-        <p role="alert" className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+        <p role="alert" className="rounded-xl bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
           Indiquez d’abord où payer, en bas de cette page. Sans cela, personne ne sait où envoyer l’argent.
         </p>
       )}
       <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold">
+        <h2 className="text-lg font-bold">
           Recharges à confirmer <span className="text-base font-normal text-zinc-500">({requests.length})</span>
         </h2>
         {requests.length === 0 ? (
@@ -62,7 +62,7 @@ async function PointsAdmin() {
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold">
+        <h2 className="text-lg font-bold">
           Comptes <span className="text-base font-normal text-zinc-500">({accounts.length})</span>
         </h2>
         {accounts.length === 0 ? (
@@ -88,7 +88,7 @@ async function PointsAdmin() {
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold">Où payer</h2>
+        <h2 className="text-lg font-bold">Où payer</h2>
         <div className="card p-4">
           <PaymentInfoForm initial={paymentInfo} />
         </div>
@@ -101,7 +101,7 @@ export default function AdminPointsPage() {
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-3xl font-bold">Points</h1>
+        <h1 className="text-3xl leading-tight font-bold text-balance">Points</h1>
         <RefreshButton />
       </header>
       <Suspense fallback={<p className="text-zinc-500">Chargement…</p>}>

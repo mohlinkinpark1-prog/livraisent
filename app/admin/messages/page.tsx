@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { Suspense } from 'react'
 import { HandleWhatsappButton } from '@/components/admin/HandleWhatsappButton'
 import { ReplyWhatsapp } from '@/components/admin/ReplyWhatsapp'
-import { primaryButton, secondaryButton } from '@/components/shop/boutique-ui'
+import { secondaryButton } from '@/components/shop/boutique-ui'
 import { RefreshButton } from '@/components/shop/RefreshButton'
 import { requireRole } from '@/lib/auth/require-role'
 import CONTACT from '@/lib/contact.json'
@@ -27,10 +27,10 @@ async function Threads({ searchParams }: { searchParams: Promise<Search> }) {
   return (
     <>
       <nav aria-label="Messages à afficher" className="flex gap-2 text-sm">
-        <Link href="/admin/messages" aria-current={handled ? undefined : 'page'} className={handled ? secondaryButton : primaryButton}>
+        <Link href="/admin/messages" aria-current={handled ? undefined : 'page'} className="chip">
           À traiter
         </Link>
-        <Link href="/admin/messages?vue=traites" aria-current={handled ? 'page' : undefined} className={handled ? primaryButton : secondaryButton}>
+        <Link href="/admin/messages?vue=traites" aria-current={handled ? 'page' : undefined} className="chip">
           Traités
         </Link>
       </nav>
@@ -40,7 +40,7 @@ async function Threads({ searchParams }: { searchParams: Promise<Search> }) {
         <ul className="flex flex-col gap-3">
           {threads.map((t) => (
             <li key={t.phone ?? t.messages[0].id} className="card flex flex-col gap-3 p-4 text-sm">
-              <h2 className="font-medium">
+              <h2 className="text-lg font-bold">
                 <bdi>{t.name ?? 'Sans nom'}</bdi> <span className="font-normal text-zinc-500">{t.phone ? local(t.phone) : 'numéro caché'}</span>
               </h2>
               <ul className="flex flex-col gap-2">
@@ -81,7 +81,7 @@ export default function MessagesPage({ searchParams }: { searchParams: Promise<S
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-3xl font-bold">Messages</h1>
+        <h1 className="text-3xl leading-tight font-bold text-balance">Messages</h1>
         <RefreshButton />
       </header>
       <p className="text-sm text-zinc-500">

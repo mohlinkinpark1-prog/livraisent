@@ -74,7 +74,7 @@ export default function JournalPage({ searchParams }: { searchParams: Promise<Se
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
       <BackLink href="/admin" label="Administration" />
-      <h1 className="text-3xl font-bold">Journal</h1>
+      <h1 className="text-3xl leading-tight font-bold text-balance">Journal</h1>
       <p className="text-sm text-zinc-500">Tout ce que les admins ont changé, avec l’heure et l’auteur. Personne ne peut modifier ce journal.</p>
       <Suspense fallback={<p className="text-zinc-500">Chargement…</p>}>
         <Journal searchParams={searchParams} />

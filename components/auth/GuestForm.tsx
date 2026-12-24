@@ -5,7 +5,7 @@ import { continueAsGuest, type AuthState } from '@/app/(auth)/actions'
 import { useT } from '@/components/i18n/LocaleProvider'
 
 const input =
-  'w-full border bg-surface px-4 py-2 text-base'
+  'w-full border bg-field px-4 py-2 text-base'
 
 /** « Commander sans compte » : nom + téléphone, puis on revient à la commande. */
 export function GuestForm({ next }: { next: string }) {
@@ -15,7 +15,7 @@ export function GuestForm({ next }: { next: string }) {
   return (
     <form action={action} className="card flex w-full max-w-md flex-col gap-4 p-5 sm:p-6">
       <div>
-        <h2 className="text-lg font-semibold">{t('Commander sans compte')}</h2>
+        <h2 className="text-lg font-bold">{t('Commander sans compte')}</h2>
         <p className="text-sm text-zinc-500">{t('Le livreur vous appellera à ce numéro.')}</p>
       </div>
       <input type="hidden" name="next" value={next} />
@@ -28,7 +28,7 @@ export function GuestForm({ next }: { next: string }) {
         <input name="phone" type="tel" required inputMode="tel" placeholder="0555123456" autoComplete="tel" className={input} />
       </label>
       {state?.error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
           {t(state.error)}
         </p>
       )}

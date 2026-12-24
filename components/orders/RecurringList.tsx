@@ -15,7 +15,7 @@ export function RecurringList({ orders }: { orders: RecurringOrder[] }) {
   const t = useT()
   return (
     <section aria-labelledby="repetees" className="flex flex-col gap-3">
-      <h2 id="repetees" className="text-xl font-semibold">
+      <h2 id="repetees" className="text-lg font-bold">
         {t('Commandes répétées')}
       </h2>
       {orders.map((o) => (
@@ -58,7 +58,7 @@ function RecurringCard({ order }: { order: RecurringOrder }) {
         </p>
       </div>
       {order.last_error && (
-        <p role="note" className="rounded-lg bg-amber-100 px-3 py-2 text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+        <p role="note" className="rounded-xl bg-amber-100 px-3 py-2 text-amber-900 dark:bg-amber-950 dark:text-amber-200">
           {t('La dernière n’est pas partie :')} {t(order.last_error)}
         </p>
       )}

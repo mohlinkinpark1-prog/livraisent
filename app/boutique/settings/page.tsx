@@ -19,7 +19,7 @@ async function SettingsContent() {
   return (
     <>
       <header className="flex flex-col gap-3">
-        <h1 className="text-3xl font-bold">{t('Réglages de la boutique')}</h1>
+        <h1 className="text-3xl leading-tight font-bold text-balance">{t('Réglages de la boutique')}</h1>
       </header>
       {shop.is_active && <OpenToggle isOpen={shop.is_open} />}
       <OpeningHoursForm initial={shop.opening_hours ?? null} />

@@ -61,7 +61,7 @@ function useActive(links: NavLink[]) {
 function Badge({ count }: { count: number }) {
   if (count <= 0) return null
   return (
-    <span className="absolute -top-1 -end-2 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-bold text-accent-fg tabular-nums">
+    <span className="absolute -top-1 -end-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-bold text-accent-fg tabular-nums">
       {count}
     </span>
   )
@@ -105,7 +105,7 @@ export function BottomTabs({ links }: { links: NavLink[] }) {
   return (
     <nav
       aria-label={t('Menu')}
-      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex print:hidden justify-around rounded-[1.75rem] bg-surface/95 p-1.5 shadow-lift backdrop-blur-xl mx-auto max-w-xl lg:hidden"
+      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex print:hidden justify-around rounded-[1.75rem] bg-card p-1.5 shadow-lift mx-auto max-w-xl lg:hidden"
     >
       {links.map((l) => {
         const on = l.href === active
@@ -115,15 +115,15 @@ export function BottomTabs({ links }: { links: NavLink[] }) {
             key={l.href}
             href={l.href}
             aria-current={on ? 'page' : undefined}
-            className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-[1.25rem] text-[11px] font-semibold transition ${
-              on ? 'neu-inset text-link' : 'text-zinc-600 dark:text-zinc-400'
+            className={`group flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[1.25rem] text-[0.6875rem] font-semibold tracking-tight transition min-[375px]:text-xs min-[375px]:tracking-normal ${
+              on ? 'font-bold text-link' : 'text-zinc-500'
             }`}
           >
-            <span className="relative">
+            <span className={`relative grid h-8 w-12 place-items-center rounded-full transition ${on ? 'bg-brand text-brand-fg' : 'group-hover:bg-brand-soft'}`}>
               <Icon aria-hidden className="h-5 w-5" strokeWidth={on ? 2.4 : 2} />
               {l.href === '/cart' && <Badge count={count} />}
             </span>
-            {t(l.short ?? l.label)}
+            <span className="max-w-full truncate">{t(l.short ?? l.label)}</span>
           </Link>
         )
       })}

@@ -22,7 +22,7 @@ export const generateMetadata = pageTitle('Mon compte')
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="card flex flex-col gap-3 p-4">
-      <h2 className="text-lg font-semibold">{title}</h2>
+      <h2 className="text-lg font-bold">{title}</h2>
       {children}
     </section>
   )
@@ -41,7 +41,7 @@ async function AccountContent() {
   return (
     <>
       <BackLink href={homeFor(profile.role)} label={t('Retour')} />
-      <h1 className="text-3xl font-bold">{t('Mon compte')}</h1>
+      <h1 className="text-3xl leading-tight font-bold text-balance">{t('Mon compte')}</h1>
       <Section title={t('Mes informations')}>
         {email && (
           <p className="text-sm text-zinc-500">

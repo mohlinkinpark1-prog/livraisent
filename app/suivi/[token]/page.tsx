@@ -36,20 +36,20 @@ async function Tracking({ params }: Props) {
     <>
       {!isTerminal(parcel.status) && <AutoRefresh everyMs={moving ? 15_000 : 30_000} />}
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold">{t('Votre colis')}</h1>
+        <h1 className="text-3xl leading-tight font-bold text-balance">{t('Votre colis')}</h1>
         {parcel.sender && <p className="text-zinc-600 dark:text-zinc-400">{t('Envoyé par {name}', { name: parcel.sender })}</p>}
       </header>
       {parcel.scheduled_for && !parcel.driver && (
-        <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
+        <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm">
           {t('Course programmée pour {when}', { when: formatSchedule(parcel.scheduled_for, dateLocale(locale)) })}
         </p>
       )}
       {parcel.position && (
         <section aria-label={t('Position du livreur')} className="flex flex-col gap-3">
           {parcel.km_left !== null && (
-            <p role="status" className="card p-4">
-              <span className="block text-2xl font-bold">{t('Arrivée dans environ {time}', { time: formatDuration(minutesLeft(parcel.km_left) * 60, t) })}</span>
-              <span className="text-sm text-zinc-500">{t('Encore {km}', { km: formatKm(parcel.km_left, t) })}</span>
+            <p role="status" className="panel p-5">
+              <span className="block text-2xl leading-snug font-bold">{t('Arrivée dans environ {time}', { time: formatDuration(minutesLeft(parcel.km_left) * 60, t) })}</span>
+              <span className="text-brand-muted">{t('Encore {km}', { km: formatKm(parcel.km_left, t) })}</span>
             </p>
           )}
           {parcel.shared && <p className="text-sm text-zinc-500">{t('Le livreur fait aussi une autre livraison sur son trajet : il peut arriver un peu plus tard.')}</p>}
@@ -62,9 +62,11 @@ async function Tracking({ params }: Props) {
           {parcel.vehicle && ` · ${t(VEHICLE_LABELS[parcel.vehicle as VehicleType] ?? parcel.vehicle)}`}
         </p>
       )}
-      <OrderTimeline status={parcel.status} kind="errand" />
+      <div className="card p-4">
+        <OrderTimeline status={parcel.status} kind="errand" />
+      </div>
       {moving && (
-        <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
+        <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm">
           {t('Le livreur vous demandera un code à 4 chiffres : c’est l’expéditeur qui vous le donne.')}
         </p>
       )}

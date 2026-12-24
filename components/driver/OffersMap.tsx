@@ -91,7 +91,7 @@ export function OffersMap({ offers, position, zones, disabled, extraKm, freeTria
               type="button"
               aria-pressed={kind === f.kind}
               onClick={() => setKind(f.kind)}
-              className={`min-h-11 rounded-full px-4 text-sm font-semibold ${kind === f.kind ? 'bg-brand text-brand-fg' : 'neu-inset text-zinc-700 dark:text-zinc-300'}`}
+              className="chip"
             >
               {t(f.label)} · {f.kind ? offers.filter((o) => o.kind === f.kind).length : offers.length}
             </button>
@@ -115,7 +115,7 @@ export function OffersMap({ offers, position, zones, disabled, extraKm, freeTria
         )}
       </section>
       {selected && card(selected)}
-      {others.length > 0 && <h2 className="text-xl font-bold">{t('Autres courses')}</h2>}
+      {others.length > 0 && <h2 className="text-lg font-bold">{t('Autres courses')}</h2>}
       {others.map(card)}
     </>
   )

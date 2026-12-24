@@ -1,7 +1,10 @@
+import { Package, ReceiptText } from 'lucide-react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
+import { RouteArt } from '@/components/layout/RouteArt'
 import { EnableNotifications } from '@/components/notifications/EnableNotifications'
+import { CategoryIcon } from '@/components/shop/CategoryIcon'
 import { OpenToggle } from '@/components/shop/OpenToggle'
 import { ShopDetailsForm } from '@/components/shop/ShopDetailsForm'
 import { PointsCard } from '@/components/points/PointsCard'
@@ -20,7 +23,7 @@ async function BoutiqueHome() {
     return (
       <>
         <header>
-          <h1 className="text-3xl font-bold">{t('Ouvrir ma boutique')}</h1>
+          <h1 className="text-3xl leading-tight font-bold text-balance">{t('Ouvrir ma boutique')}</h1>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             {t('Un livreur vient chercher chaque commande et vous remet l’argent en espèces.')}
           </p>
@@ -41,29 +44,35 @@ async function BoutiqueHome() {
 
   return (
     <>
-      <header className="flex flex-col gap-3">
-        <h1 className="text-3xl font-bold"><bdi>{shop.name}</bdi></h1>
+      <header className="panel flex items-center gap-4 p-5">
+        <RouteArt />
+        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white text-[#24395c]">
+          <CategoryIcon category={shop.category} className="h-7 w-7" />
+        </span>
+        <h1 className="pe-14 text-2xl leading-tight font-bold text-balance"><bdi>{shop.name}</bdi></h1>
       </header>
       {!shop.is_active && (
-        <p role="alert" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+        <p role="alert" className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-300">
           {t('Votre boutique a été désactivée par l’équipe Wassalli. Contactez le support.')}
         </p>
       )}
       {shop.is_active && <OpenToggle isOpen={shop.is_open} />}
-      {points && <PointsCard points={points} role="boutique" now={new Date()} t={t} />}
       <EnableNotifications reason={t('Soyez prévenu à chaque nouvelle commande.')} />
       <section className="grid grid-cols-2 gap-3">
-        <Link href="/boutique/orders" className="rounded-xl border border-zinc-200 p-4 hover:bg-brand-soft dark:border-zinc-800">
-          <p className="text-3xl font-semibold">{pending}</p>
-          <p className="text-sm text-zinc-500">{t(pending > 1 ? 'commandes à traiter' : 'commande à traiter')}</p>
+        <Link href="/boutique/orders" className={`rounded-3xl p-4 transition ${pending > 0 ? 'bg-accent text-accent-fg hover:bg-accent-hover' : 'card hover:shadow-lift'}`}>
+          <ReceiptText aria-hidden className={`h-6 w-6 ${pending > 0 ? '' : 'text-link'}`} />
+          <p className="mt-3 text-4xl leading-none font-extrabold tabular-nums">{pending}</p>
+          <p className={`mt-1 text-sm ${pending > 0 ? 'font-semibold' : 'text-zinc-500'}`}>{t(pending > 1 ? 'commandes à traiter' : 'commande à traiter')}</p>
         </Link>
-        <Link href="/boutique/products" className="rounded-xl border border-zinc-200 p-4 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900">
-          <p className="text-3xl font-semibold">{products.onSale}</p>
-          <p className="text-sm text-zinc-500">
+        <Link href="/boutique/products" className="card p-4 transition hover:shadow-lift">
+          <Package aria-hidden className="h-6 w-6 text-link" />
+          <p className="mt-3 text-4xl leading-none font-extrabold tabular-nums">{products.onSale}</p>
+          <p className="mt-1 text-sm text-zinc-500">
             {t(products.onSale > 1 ? 'produits en vente sur {n}' : 'produit en vente sur {n}', { n: products.total })}
           </p>
         </Link>
       </section>
+      {points && <PointsCard points={points} role="boutique" now={new Date()} t={t} />}
       {products.total === 0 && (
         <p className="text-sm">
           {t('Commencez par')}{' '}

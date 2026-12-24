@@ -66,16 +66,16 @@ export function CourseOfferCard({
     <article className="flex flex-col gap-3 card p-4">
       <header className="flex items-baseline justify-between gap-2">
         <div>
-          <p className="text-2xl font-semibold tabular-nums text-link">{formatDzd(offer.delivery_fee_dzd, t)}</p>
-          <p className="text-xs text-zinc-500">{t('prix proposé par le client')}</p>
+          <p className="text-4xl leading-none font-extrabold tabular-nums">{formatDzd(offer.delivery_fee_dzd, t)}</p>
+          <p className="mt-1 text-sm text-zinc-500">{t('prix proposé par le client')}</p>
         </div>
-        <p className="text-sm text-zinc-500">
+        <p className="text-base font-semibold">
           {offer.tripKm !== null ? `${t('trajet')} ${formatKm(offer.tripKm, t)}` : ''}
         </p>
       </header>
 
       {extraKm !== undefined && (
-        <p className="flex items-center gap-2 rounded-lg bg-brand px-3 py-2 text-sm font-semibold text-brand-fg">
+        <p className="flex items-center gap-2 rounded-xl bg-brand px-3 py-2 text-sm font-semibold text-brand-fg">
           <Route aria-hidden className="h-5 w-5 shrink-0" />
           {extraKm < 0.1 ? t('Sur votre trajet, sans détour') : t('Sur votre trajet : {km} de plus', { km: formatKm(extraKm, t) })}
         </p>
@@ -84,14 +84,15 @@ export function CourseOfferCard({
       <PersonCard card={customer} fallback={t('Client')} compact />
       {offer.needs_confirmation && <UnconfirmedBadge />}
 
-      <ol className="flex flex-col gap-2 text-sm">
-        <li>
-          <span className="font-medium">
+      <ol className="flex flex-col gap-4 text-[0.9375rem]">
+        {/* départ puis arrivée, reliés par le trajet pointillé */}
+        <li className="relative ps-7 before:absolute before:start-1 before:top-1.5 before:h-3.5 before:w-3.5 before:rounded-full before:border-[3px] before:border-link after:absolute after:start-[0.625rem] after:top-7 after:-bottom-4 after:border-s-2 after:border-dotted after:border-field-line">
+          <span className="font-semibold">
             {offer.kind === 'errand' ? t('Retrait : point de départ') : `${t('Retrait :')} ${offer.pickup?.name ?? t('Boutique')}`}
           </span>
           {offer.toShopKm !== null && <span className="text-zinc-500"> · {t('à {km} de vous', { km: formatKm(offer.toShopKm, t) })}</span>}
           <br />
-          <span className="text-zinc-600 dark:text-zinc-400">{t(offer.pickup?.address ?? '')}</span>
+          <span className="text-zinc-600 dark:text-zinc-400"><bdi>{t(offer.pickup?.address ?? '')}</bdi></span>
           {offer.kind === 'errand' && offer.item_description && (
             <>
               <br />
@@ -99,7 +100,7 @@ export function CourseOfferCard({
               {offer.purchase_budget_dzd ? (
                 <>
                   <br />
-                  <span className="font-medium text-accent">
+                  <span className="font-medium text-accent-ink">
                     {t('Achats à avancer : jusqu’à {amount}, remboursés à la livraison (photo du ticket demandée)', { amount: formatDzd(offer.purchase_budget_dzd, t) })}
                   </span>
                 </>
@@ -107,19 +108,19 @@ export function CourseOfferCard({
             </>
           )}
         </li>
-        <li>
-          <span className="font-medium">{t('Livraison')}</span>
+        <li className="relative ps-7 before:absolute before:start-1 before:top-1.5 before:h-3.5 before:w-3.5 before:rounded-full before:bg-accent">
+          <span className="font-semibold">{t('Livraison')}</span>
           <br />
-          <span className="text-zinc-600 dark:text-zinc-400">{t(offer.delivery_address)}</span>
+          <span className="text-zinc-600 dark:text-zinc-400"><bdi>{t(offer.delivery_address)}</bdi></span>
         </li>
       </ol>
 
       {offer.scheduled_for && (
-        <p className="rounded-lg bg-amber-100 px-3 py-2 text-sm font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+        <p className="rounded-xl bg-amber-100 px-3 py-2 text-sm font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200">
           {t('Course programmée pour {when}', { when: formatSchedule(offer.scheduled_for, dateLocale(locale)) })}
         </p>
       )}
-      <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
+      <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm">
         {offer.kind === 'errand'
           ? t('Livraison libre : encaisser {total}, tout est pour vous', { total: formatDzd(offer.total_dzd, t) })
           : t('Encaisser {total} auprès du client · remettre {shop} à la boutique', { total: formatDzd(offer.total_dzd, t), shop: formatDzd(offer.shop_amount_dzd, t) })}
@@ -139,7 +140,7 @@ export function CourseOfferCard({
       </p>
 
       {waiting && (
-        <p role="status" className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+        <p role="status" className="rounded-xl bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
           {t('Vous proposez {fee} : en attente de la réponse du client.', { fee: formatDzd(myCounter!.fee_dzd, t) })}
         </p>
       )}
@@ -166,7 +167,7 @@ export function CourseOfferCard({
             }
           })
         }}
-        className={`${primaryButton} min-h-12 text-lg`}
+        className={`${primaryButton} min-h-14 text-lg`}
       >
         <Check aria-hidden className="h-5 w-5" />
         {pending ? t('Envoi…') : t('Accepter à {fee}', { fee: formatDzd(offer.delivery_fee_dzd, t) })}
@@ -190,7 +191,7 @@ export function CourseOfferCard({
           <button type="button" disabled={pending || disabled} onClick={sendCounter} className="btn-ghost min-h-12">
             {t('Envoyer')}
           </button>
-          <button type="button" onClick={() => setCounterOpen(false)} className="min-h-12 px-3 text-sm underline">
+          <button type="button" onClick={() => setCounterOpen(false)} className="text-action px-3">
             {t('Annuler')}
           </button>
         </div>

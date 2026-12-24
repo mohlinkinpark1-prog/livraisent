@@ -138,7 +138,7 @@ export function ProductImport({ shopName, products }: { shopName: string; produc
 
   return (
     <section aria-labelledby="import" className="card flex flex-col gap-3 p-4">
-      <h2 id="import" className="font-medium">
+      <h2 id="import" className="text-lg font-bold">
         {t('Importer ou sauvegarder mes produits')}
       </h2>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
