@@ -1148,7 +1148,7 @@ export const AR: Record<string, string> = {
   'Sur votre trajet : {km} de plus': 'على طريقك: {km} إضافية',
   'Vos deux courses, dans l’ordre': 'توصيلتاك بالترتيب',
   'Votre autre course': 'توصيلتك الأخرى',
-  'Récupérer': 'استلام',
+  'Récupérer': 'أستلم',
   'cette course': 'هذه التوصيلة',
   'Repère :': 'علامة مميزة:',
   'Photo de la porte': 'صورة الباب',
