@@ -73,7 +73,15 @@ async function AdminHome() {
     <>
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-3xl font-bold">Administration</h1>
-        <RefreshButton />
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/admin/promos" className={secondaryButton}>
+            Codes promo
+          </Link>
+          <Link href="/admin/journal" className={secondaryButton}>
+            Journal
+          </Link>
+          <RefreshButton />
+        </div>
       </header>
 
       <dl className="grid grid-cols-3 gap-3 text-center">

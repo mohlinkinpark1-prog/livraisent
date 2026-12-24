@@ -9,7 +9,7 @@ import { PersonCard } from '@/components/profile/PersonCard'
 import { errorBox, inputClass, primaryButton } from '@/components/shop/boutique-ui'
 import { formatKm } from '@/lib/geo/distance'
 import { formatDzd } from '@/lib/money'
-import { pointsCost } from '@/lib/points'
+import { pointsCost, promoPoints } from '@/lib/points'
 import type { CounterOffer } from '@/lib/queries/counter-offers'
 import type { CourseOffer } from '@/lib/queries/courses'
 import type { UserCard } from '@/lib/queries/user-cards'
@@ -63,7 +63,7 @@ export function CourseOfferCard({
     <article className="flex flex-col gap-3 card p-4">
       <header className="flex items-baseline justify-between gap-2">
         <div>
-          <p className="text-2xl font-semibold tabular-nums text-link">{formatDzd(offer.driver_amount_dzd)}</p>
+          <p className="text-2xl font-semibold tabular-nums text-link">{formatDzd(offer.delivery_fee_dzd)}</p>
           <p className="text-xs text-zinc-500">{t('prix proposé par le client')}</p>
         </div>
         <p className="text-sm text-zinc-500">
@@ -115,8 +115,17 @@ export function CourseOfferCard({
           : t('Encaisser {total} auprès du client · remettre {shop} à la boutique', { total: formatDzd(offer.total_dzd), shop: formatDzd(offer.shop_amount_dzd) })}
       </p>
 
+      {offer.delivery_discount_dzd > 0 && (
+        <p className="text-sm font-medium">
+          {t('Code promo : {cash} en espèces + {n} points pour votre livraison', {
+            cash: formatDzd(offer.delivery_fee_dzd - offer.delivery_discount_dzd),
+            n: promoPoints(offer.delivery_discount_dzd),
+          })}
+        </p>
+      )}
+
       <p className="text-sm text-zinc-500">
-        {t(freeTrial ? 'Coût : {n} points, gratuit pendant l’essai' : 'Coût : {n} points à la livraison', { n: pointsCost(offer.driver_amount_dzd) })}
+        {t(freeTrial ? 'Coût : {n} points, gratuit pendant l’essai' : 'Coût : {n} points à la livraison', { n: pointsCost(offer.delivery_fee_dzd) })}
       </p>
 
       {waiting && (
@@ -150,7 +159,7 @@ export function CourseOfferCard({
         className={`${primaryButton} min-h-12 text-lg`}
       >
         <Check aria-hidden className="h-5 w-5" />
-        {pending ? t('Envoi…') : t('Accepter à {fee}', { fee: formatDzd(offer.driver_amount_dzd) })}
+        {pending ? t('Envoi…') : t('Accepter à {fee}', { fee: formatDzd(offer.delivery_fee_dzd) })}
       </button>
 
       {counterOpen ? (

@@ -970,6 +970,19 @@ export const AR: Record<string, string> = {
   'Votre proposition pour {shop} (DA)': 'اقتراحك لـ {shop} (دج)',
   'Un livreur peut vous proposer un autre prix.': 'يمكن للموصّل أن يقترح عليك سعرًا آخر.',
   'Vous payez le livreur en espèces et vous recevez un code à donner au destinataire.': 'تدفع للموصّل نقدًا وتستلم رمزًا تعطيه للمستلم.',
+  'Code promo (facultatif)': 'رمز التخفيض (اختياري)',
+  'Appliquer': 'تطبيق',
+  'Retirer': 'إزالة',
+  'Code promo': 'رمز التخفيض',
+  'Code {code} : jusqu’à {amount} de réduction sur la livraison': 'الرمز {code}: تخفيض حتى {amount} على التوصيل',
+  'Code promo inconnu': 'رمز التخفيض غير معروف',
+  'Ce code promo est expiré': 'انتهت صلاحية رمز التخفيض',
+  'Ce code promo est épuisé': 'استُنفد رمز التخفيض',
+  'Vous avez déjà utilisé ce code promo': 'لقد استعملت رمز التخفيض هذا من قبل',
+  'Ce code promo est réservé à la première commande': 'رمز التخفيض هذا مخصص للطلب الأول',
+  'Code promo : {cash} en espèces + {n} points pour votre livraison': 'رمز تخفيض: {cash} نقدًا + {n} نقاط مقابل توصيلك',
+  'Code promo du client, rendu en points': 'رمز تخفيض الزبون، يُعاد لك نقاطًا',
+  'Code promo du client': 'رمز تخفيض الزبون',
 }
 
 /** Erreurs de la base qui contiennent une valeur : [texte français, traduction avec $1, $2]. */

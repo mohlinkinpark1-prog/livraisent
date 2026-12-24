@@ -13,6 +13,8 @@ export type CreateOrderInput = {
   notes?: string
   /** Prix de livraison proposé par le client (DA) ; absent = prix suggéré. */
   deliveryFeeDzd?: number
+  /** Code promo déjà vérifié à l'écran ; la base le revérifie. */
+  promoCode?: string
 }
 
 const schema = z.object({
@@ -31,6 +33,7 @@ const schema = z.object({
   lng: z.number({ error: 'Position de livraison invalide' }).min(-180, { error: 'Position de livraison invalide' }).max(180, { error: 'Position de livraison invalide' }),
   notes: z.string().trim().max(500, { error: 'Indications trop longues (500 caractères maximum)' }).optional(),
   deliveryFeeDzd: z.int({ error: 'Prix de livraison invalide' }).min(1, { error: 'Prix de livraison invalide' }).optional(),
+  promoCode: z.string().max(40, { error: 'Code promo inconnu' }).optional(),
 })
 
 /** Erreurs métier levées par create_order (raise exception) : déjà en français. */
@@ -40,13 +43,14 @@ const BUSINESS_ERROR = 'P0001'
 export async function createOrder(input: CreateOrderInput): Promise<{ orderId: string } | { error: string }> {
   const parsed = schema.safeParse(input)
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Commande invalide' }
-  const { shopId, items, address, lat, lng, notes, deliveryFeeDzd } = parsed.data
+  const { shopId, items, address, lat, lng, notes, deliveryFeeDzd, promoCode } = parsed.data
 
   const supabase = await createServerSupabase()
   const { data: auth } = await supabase.auth.getClaims()
   if (!auth?.claims?.sub) return { error: 'Connectez-vous pour commander' }
 
-  const { data, error } = await supabase.rpc('create_order', {
+  const { data, error } = await supabase.rpc(promoCode ? 'create_order_with_promo' : 'create_order', {
+    ...(promoCode && { p_promo_code: promoCode }),
     p_shop_id: shopId,
     p_items: items.map((i) => ({ product_id: i.productId, quantity: i.quantity })),
     p_address: address,
@@ -73,6 +77,7 @@ export type MultiOrderResult = {
 /**
  * Panier multi-boutiques : une commande par boutique, même adresse et même
  * prix proposé par défaut. Une commande refusée n'empêche pas les autres.
+ * Le code promo sert une fois : pour la première commande acceptée.
  */
 export async function createOrders(
   groups: Array<{ shopId: string; items: CreateOrderInput['items']; deliveryFeeDzd?: number }>,
@@ -83,7 +88,7 @@ export async function createOrders(
   if (new Set(groups.map((g) => g.shopId)).size !== groups.length) return { error: 'Commande invalide' }
   const result: MultiOrderResult = { created: [], failed: [] }
   for (const g of groups) {
-    const r = await createOrder({ ...common, shopId: g.shopId, items: g.items, deliveryFeeDzd: g.deliveryFeeDzd ?? common.deliveryFeeDzd })
+    const r = await createOrder({ ...common, shopId: g.shopId, items: g.items, deliveryFeeDzd: g.deliveryFeeDzd ?? common.deliveryFeeDzd, promoCode: result.created.length === 0 ? common.promoCode : undefined })
     if ('error' in r) result.failed.push({ shopId: g.shopId, error: r.error })
     else result.created.push({ shopId: g.shopId, orderId: r.orderId })
   }

@@ -18,6 +18,11 @@ export function pointsCost(amountDzd: number): number {
   return Math.max(1, Math.floor(amountDzd / 100))
 }
 
+/** Points reçus par le livreur pour la réduction d'un code promo (0037). */
+export function promoPoints(discountDzd: number): number {
+  return Math.ceil(discountDzd / 10)
+}
+
 export function onTrial(points: MyPoints, now: Date): boolean {
   return Date.parse(points.trialEndsAt) > now.getTime()
 }

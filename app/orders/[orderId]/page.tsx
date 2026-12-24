@@ -195,6 +195,12 @@ async function OrderContent({ params }: Props) {
           )}
           <dt>{t('Livraison')}</dt>
           <dd className="text-end">{formatDzd(order.delivery_fee_dzd)}</dd>
+          {(order.delivery_discount_dzd ?? 0) > 0 && (
+            <>
+              <dt>{t('Code promo')}</dt>
+              <dd className="text-end tabular-nums"><bdi>−{formatDzd(order.delivery_discount_dzd ?? 0)}</bdi></dd>
+            </>
+          )}
           <dt className="font-semibold">{t('Total à payer en espèces')}</dt>
           <dd className="text-end font-semibold">{formatDzd(order.total_dzd)}</dd>
         </dl>

@@ -97,6 +97,20 @@ describe('createOrders (panier multi-boutiques)', () => {
     expect(rpc).toHaveBeenCalledTimes(2)
   })
 
+  it('le code promo sert pour la première commande acceptée seulement', async () => {
+    rpc
+      .mockResolvedValueOnce({ data: null, error: { code: 'P0001', message: 'Boutique fermée' } })
+      .mockResolvedValueOnce({ data: { id: 'o2' }, error: null })
+      .mockResolvedValueOnce({ data: { id: 'o3' }, error: null })
+    const shops = ['1', '2', '3'].map((n) => ({ shopId: `00000000-0000-4000-8000-0000000002a${n}`, items: valid.items, deliveryFeeDzd: 200 + Number(n) }))
+    await createOrders(shops, { address: valid.address, lat: valid.lat, lng: valid.lng, promoCode: 'BIENVENUE' })
+    expect(rpc.mock.calls.map(([fn, p]) => [fn, p.p_promo_code, p.p_delivery_fee_dzd])).toEqual([
+      ['create_order_with_promo', 'BIENVENUE', 201],
+      ['create_order_with_promo', 'BIENVENUE', 202],
+      ['create_order', undefined, 203],
+    ])
+  })
+
   it('refuse plus de trois boutiques ou une boutique en double', async () => {
     const g = { shopId: valid.shopId, items: valid.items }
     const common = { address: valid.address, lat: valid.lat, lng: valid.lng }

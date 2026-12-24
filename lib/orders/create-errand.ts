@@ -18,6 +18,7 @@ export type CreateErrandInput = {
   whatsappPhone?: string
   /** Heure choisie (ISO) pour une course programmée ; absente = tout de suite. */
   scheduledFor?: string
+  promoCode?: string
 }
 
 /** Le livreur doit pouvoir appeler au départ et à l'arrivée : numéros obligatoires. */
@@ -44,6 +45,7 @@ const schema = z.object({
   purchaseBudgetDzd: z.int({ error: 'Budget d’achat invalide' }).min(1, { error: 'Budget d’achat invalide' }).optional(),
   whatsappPhone: z.string().trim().regex(/^0[5-7][0-9]{8}$/, { error: 'Votre numéro WhatsApp est obligatoire (ex. 0555123456)' }).optional(),
   scheduledFor: z.iso.datetime({ offset: true, error: 'Choisissez la date et l’heure' }).optional(),
+  promoCode: z.string().max(40, { error: 'Code promo inconnu' }).optional(),
 })
 
 /** Erreurs métier levées par create_errand (raise exception) : déjà en français. */
@@ -65,7 +67,8 @@ export async function createErrand(input: CreateErrandInput): Promise<{ orderId:
     if (phoneError) return { error: 'La demande n’a pas pu être envoyée, réessayez' }
   }
 
-  const { data, error } = await supabase.rpc('create_errand', {
+  const { data, error } = await supabase.rpc(d.promoCode ? 'create_errand_with_promo' : 'create_errand', {
+    ...(d.promoCode && { p_promo_code: d.promoCode }),
     p_pickup_address: d.pickup.address,
     p_pickup_lat: d.pickup.lat,
     p_pickup_lng: d.pickup.lng,

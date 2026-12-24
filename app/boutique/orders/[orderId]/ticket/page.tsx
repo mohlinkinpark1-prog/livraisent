@@ -19,6 +19,7 @@ type TicketOrder = {
   created_at: string
   subtotal_dzd: number
   delivery_fee_dzd: number
+  delivery_discount_dzd?: number
   total_dzd: number
   shop_amount_dzd: number
   delivery_address: string
@@ -34,7 +35,7 @@ async function Ticket({ params }: Props) {
   if (!shop || !/^[0-9a-f-]{36}$/i.test(orderId)) notFound()
   const { data } = await supabase
     .from('orders')
-    .select('id, created_at, subtotal_dzd, delivery_fee_dzd, total_dzd, shop_amount_dzd, delivery_address, notes, items:order_items(product_name, quantity, unit_price_dzd, line_total_dzd)')
+    .select('id, created_at, subtotal_dzd, delivery_fee_dzd, delivery_discount_dzd, total_dzd, shop_amount_dzd, delivery_address, notes, items:order_items(product_name, quantity, unit_price_dzd, line_total_dzd)')
     .eq('id', orderId)
     .eq('shop_id', shop.id)
     .maybeSingle()
@@ -81,6 +82,12 @@ async function Ticket({ params }: Props) {
           <dd className="text-end tabular-nums">{formatDzd(order.subtotal_dzd)}</dd>
           <dt>{t('Livraison')}</dt>
           <dd className="text-end tabular-nums">{formatDzd(order.delivery_fee_dzd)}</dd>
+          {(order.delivery_discount_dzd ?? 0) > 0 && (
+            <>
+              <dt>{t('Code promo')}</dt>
+              <dd className="text-end tabular-nums"><bdi>−{formatDzd(order.delivery_discount_dzd ?? 0)}</bdi></dd>
+            </>
+          )}
           <dt className="font-bold">{t('Total à encaisser')}</dt>
           <dd className="text-end font-bold tabular-nums">{formatDzd(order.total_dzd)}</dd>
           <dt>{t('Part boutique')}</dt>

@@ -69,11 +69,11 @@ export function messagesFor(event: OrderEvent, o: OrderInfo, driverIds: string[]
       ]
     case 'ready':
       return [
-        { to: driverIds, payload: { title: 'Nouvelle course', body: `${shopName} · ${formatDzd(o.driver_amount_dzd)} pour vous`, url: '/livreur/offers' } },
+        { to: driverIds, payload: { title: 'Nouvelle course', body: `${shopName} · ${formatDzd(o.delivery_fee_dzd ?? o.driver_amount_dzd)} pour vous`, url: '/livreur/offers' } },
       ]
     case 'reminder':
       return [
-        { to: driverIds, payload: { title: 'Course toujours disponible', body: `${shopName} · ${formatDzd(o.driver_amount_dzd)} pour vous, personne ne l’a encore prise`, url: '/livreur/offers' } },
+        { to: driverIds, payload: { title: 'Course toujours disponible', body: `${shopName} · ${formatDzd(o.delivery_fee_dzd ?? o.driver_amount_dzd)} pour vous, personne ne l’a encore prise`, url: '/livreur/offers' } },
       ]
     case 'expired':
       return [

@@ -7,6 +7,7 @@ import { AddressPicker, type AddressValue } from '@/components/map/AddressPicker
 import { useCart } from '@/hooks/useCart'
 import { cartGroups, cartTotal, loadCart, removeShop, saveCart } from '@/lib/cart'
 import { FeeField, parseFee } from '@/components/orders/FeeField'
+import { PromoField, type AppliedPromo } from '@/components/orders/PromoField'
 import { useDeliveryDistances } from '@/hooks/useDeliveryDistances'
 import { formatDzd } from '@/lib/money'
 import { suggestedFee } from '@/lib/orders/fee'
@@ -22,6 +23,7 @@ export function CheckoutForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
   const [notes, setNotes] = useState('')
   /** Prix modifiés par le client, par boutique ; sinon le prix conseillé pour la distance. */
   const [feeInputs, setFeeInputs] = useState<Record<string, string>>({})
+  const [promo, setPromo] = useState<AppliedPromo | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
   const groups = cart ? cartGroups(cart) : []
@@ -43,6 +45,8 @@ export function CheckoutForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
   const fees = groups.map((g, i) => parseFee(feeInput(g.shopId, i), feeRange))
   // Une livraison par boutique
   const deliveryFeeDzd = fees.reduce<number>((sum, fee, i) => sum + (fee ?? suggestedFee(feeRange, distances[i] ?? null)), 0)
+  // Le code sert pour une seule boutique
+  const discountDzd = Math.min(promo?.discountDzd ?? 0, fees[0] ?? 0)
 
   function submit() {
     if (!cart) return
@@ -58,7 +62,7 @@ export function CheckoutForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
     startTransition(async () => {
       const result = await createOrders(
         groups.map((g, i) => ({ shopId: g.shopId, deliveryFeeDzd: fees[i] ?? undefined, items: g.lines.map((l) => ({ productId: l.productId, quantity: l.quantity })) })),
-        { address: address.address, lat: address.lat, lng: address.lng, notes: notes.trim() || undefined },
+        { address: address.address, lat: address.lat, lng: address.lng, notes: notes.trim() || undefined, promoCode: promo?.code },
       )
       if ('error' in result) {
         setError(result.error)
@@ -143,6 +147,7 @@ export function CheckoutForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
           />
         ))}
         <p className="text-sm text-zinc-500">{t('Un livreur peut vous proposer un autre prix.')}</p>
+        <PromoField promo={promo} onChange={setPromo} />
       </section>
 
       <section className="flex flex-col gap-1 border-t border-zinc-200 pt-4 dark:border-zinc-800">
@@ -154,9 +159,15 @@ export function CheckoutForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
           <span>{groups.length > 1 ? t('Livraisons (proposées, × {n})', { n: groups.length }) : t('Livraison (proposée)')}</span>
           <span className="tabular-nums">{formatDzd(deliveryFeeDzd)}</span>
         </div>
+        {promo && (
+          <div className="flex justify-between text-link">
+            <span>{t('Code promo')}</span>
+            <span className="tabular-nums"><bdi>−{formatDzd(discountDzd)}</bdi></span>
+          </div>
+        )}
         <div className="flex justify-between text-lg font-semibold">
           <span>{t('Total à payer au livreur')}</span>
-          <span className="tabular-nums">{formatDzd(subtotal + deliveryFeeDzd)}</span>
+          <span className="tabular-nums">{formatDzd(subtotal + deliveryFeeDzd - discountDzd)}</span>
         </div>
         <p className="text-sm text-zinc-500">{t('Paiement en espèces à la livraison.')}</p>
       </section>

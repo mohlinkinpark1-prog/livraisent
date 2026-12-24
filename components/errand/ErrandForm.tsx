@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { AddressPicker, type AddressValue } from '@/components/map/AddressPicker'
 import { FeeField, parseFee } from '@/components/orders/FeeField'
+import { PromoField, type AppliedPromo } from '@/components/orders/PromoField'
 import { useDeliveryDistances } from '@/hooks/useDeliveryDistances'
 import { formatDzd } from '@/lib/money'
 import { scheduleError, SCHEDULE_MIN_MINUTES, SCHEDULE_MAX_DAYS, toLocalInput } from '@/lib/errand/schedule'
@@ -39,6 +40,7 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd }: {
   const [scheduled, setScheduled] = useState(false)
   const [whenInput, setWhenInput] = useState('')
   const [whenBounds, setWhenBounds] = useState({ min: '', max: '' })
+  const [promo, setPromo] = useState<AppliedPromo | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
@@ -77,6 +79,7 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd }: {
         purchaseBudgetDzd: withPurchase ? budget : undefined,
         whatsappPhone: withPurchase && !myPhone ? whatsappPhone.trim() : undefined,
         scheduledFor: when ? when.toISOString() : undefined,
+        promoCode: promo?.code,
       })
       if ('error' in result) setError(result.error)
       else router.push(`/orders/${result.orderId}`)
@@ -183,6 +186,7 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd }: {
         <p className="text-sm text-zinc-500">
           {t('Vous payez le livreur en espèces et vous recevez un code à donner au destinataire.')}
         </p>
+        <PromoField promo={promo} onChange={setPromo} />
       </section>
 
       <section className="flex flex-col gap-2">
@@ -242,7 +246,7 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd }: {
       )}
 
       <button type="button" onClick={submit} disabled={pending} className="btn-primary min-h-14 text-lg">
-        {pending ? t('Envoi…') : `${t('Trouver un livreur')} · ${fee !== null ? formatDzd(fee) : '…'}${withPurchase ? ` + ${t('achats')}` : ''}`}
+        {pending ? t('Envoi…') : `${t('Trouver un livreur')} · ${fee !== null ? formatDzd(fee - Math.min(promo?.discountDzd ?? 0, fee)) : '…'}${withPurchase ? ` + ${t('achats')}` : ''}`}
       </button>
     </div>
   )
