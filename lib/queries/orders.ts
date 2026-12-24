@@ -31,6 +31,8 @@ export type OrderDetail = {
   scheduled_for?: string | null
   /** Client pas encore confirmé par WhatsApp (0029, 0030). */
   needs_confirmation?: boolean
+  /** La boutique attend la réponse du client sur un produit manquant (0042). */
+  missing_asked_at?: string | null
 }
 export type OrderItem = {
   id: string
@@ -38,10 +40,11 @@ export type OrderItem = {
   unit_price_dzd: number
   quantity: number
   line_total_dzd: number
+  missing?: boolean
 }
 
 const ORDER_COLUMNS =
-  'id, customer_id, shop_id, kind, pickup_address, pickup_lat, pickup_lng, pickup_phone, recipient_phone, item_description, purchase_budget_dzd, purchase_amount_dzd, receipt_path, driver_id, status, subtotal_dzd, delivery_fee_dzd, delivery_discount_dzd, total_dzd, delivery_address, delivery_lat, delivery_lng, notes, cancel_reason, created_at, ready_at, scheduled_for, needs_confirmation'
+  'id, customer_id, shop_id, kind, pickup_address, pickup_lat, pickup_lng, pickup_phone, recipient_phone, item_description, purchase_budget_dzd, purchase_amount_dzd, receipt_path, driver_id, status, subtotal_dzd, delivery_fee_dzd, delivery_discount_dzd, total_dzd, delivery_address, delivery_lat, delivery_lng, notes, cancel_reason, created_at, ready_at, scheduled_for, needs_confirmation, missing_asked_at'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const FINAL: OrderStatus[] = ['delivered', 'failed', 'cancelled']
 
@@ -75,7 +78,7 @@ export async function getOrderDetail(
   const showCode = isCustomer && !FINAL.includes(order.status)
 
   const [itemsRes, shopRes, codeRes, trackRes] = await Promise.all([
-    supabase.from('order_items').select('id, product_name, unit_price_dzd, quantity, line_total_dzd').eq('order_id', orderId),
+    supabase.from('order_items').select('id, product_name, unit_price_dzd, quantity, line_total_dzd, missing').eq('order_id', orderId),
     order.shop_id
       ? supabase.from('shops').select('name, lat, lng').eq('id', order.shop_id).maybeSingle<{ name: string; lat: number; lng: number }>()
       : Promise.resolve({ data: null }),

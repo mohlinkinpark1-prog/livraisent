@@ -6,7 +6,7 @@ import { Suspense } from 'react'
 import { BackLink } from '@/components/layout/BackLink'
 import { CartLineRow } from '@/components/cart/CartLineRow'
 import { useCart } from '@/hooks/useCart'
-import { cartGroups, cartTotal, saveCart, setQuantity } from '@/lib/cart'
+import { cartGroups, cartTotal, lineKey, saveCart, setQuantity } from '@/lib/cart'
 import { formatDzd } from '@/lib/money'
 import { useT } from '@/components/i18n/LocaleProvider'
 
@@ -55,7 +55,7 @@ export default function CartPage() {
           </div>
           <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
             {g.lines.map((line) => (
-              <CartLineRow key={line.productId} line={line} onQuantity={(q) => saveCart(setQuantity(cart, line.productId, q))} />
+              <CartLineRow key={lineKey(line)} line={line} onQuantity={(q) => saveCart(setQuantity(cart, lineKey(line), q))} />
             ))}
           </ul>
         </section>

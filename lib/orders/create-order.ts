@@ -1,12 +1,13 @@
 'use server'
 
 import { z } from 'zod'
+import type { Choices } from '@/lib/shop/options'
 import { notifyLater } from '@/lib/notifications/later'
 import { createServerSupabase } from '@/lib/supabase/server'
 
 export type CreateOrderInput = {
   shopId: string
-  items: Array<{ productId: string; quantity: number }>
+  items: Array<{ productId: string; quantity: number; choices?: Choices }>
   address: string
   lat: number
   lng: number
@@ -24,6 +25,7 @@ const schema = z.object({
       z.object({
         productId: z.uuid({ error: 'Produit invalide' }),
         quantity: z.int({ error: 'Quantité invalide' }).min(1, { error: 'Quantité invalide' }).max(99, { error: 'Quantité invalide' }),
+        choices: z.record(z.string().max(40), z.array(z.string().max(40)).max(20)).optional(),
       }),
     )
     .min(1, { error: 'Panier vide' })
@@ -52,7 +54,7 @@ export async function createOrder(input: CreateOrderInput): Promise<{ orderId: s
   const { data, error } = await supabase.rpc(promoCode ? 'create_order_with_promo' : 'create_order', {
     ...(promoCode && { p_promo_code: promoCode }),
     p_shop_id: shopId,
-    p_items: items.map((i) => ({ product_id: i.productId, quantity: i.quantity })),
+    p_items: items.map((i) => ({ product_id: i.productId, quantity: i.quantity, ...(i.choices && { choices: i.choices }) })),
     p_address: address,
     p_lat: lat,
     p_lng: lng,

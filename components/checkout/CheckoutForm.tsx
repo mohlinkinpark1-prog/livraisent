@@ -3,24 +3,28 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
+import { AddressBook } from '@/components/map/AddressBook'
 import { AddressPicker, type AddressValue } from '@/components/map/AddressPicker'
 import { useCart } from '@/hooks/useCart'
-import { cartGroups, cartTotal, loadCart, removeShop, saveCart } from '@/lib/cart'
+import { cartGroups, cartTotal, lineKey, loadCart, removeShop, saveCart } from '@/lib/cart'
 import { FeeField, parseFee } from '@/components/orders/FeeField'
 import { PromoField, type AppliedPromo } from '@/components/orders/PromoField'
 import type { Reward } from '@/lib/queries/referral'
+import { useOutOfZone } from '@/hooks/useOutOfZone'
 import { useDeliveryDistances } from '@/hooks/useDeliveryDistances'
 import { formatDzd } from '@/lib/money'
+import type { SavedAddress } from '@/lib/queries/addresses'
 import { suggestedFee } from '@/lib/orders/fee'
 import { createOrders } from '@/lib/orders/create-order'
 import type { DeliveryFeeRange } from '@/lib/queries/settings'
 import { useT } from '@/components/i18n/LocaleProvider'
 
-export function CheckoutForm({ feeRange, rewards }: { feeRange: DeliveryFeeRange; rewards?: Reward[] }) {
+export function CheckoutForm({ feeRange, rewards, savedAddresses = null }: { feeRange: DeliveryFeeRange; rewards?: Reward[]; savedAddresses?: SavedAddress[] | null }) {
   const t = useT()
   const cart = useCart()
   const router = useRouter()
   const [address, setAddress] = useState<AddressValue | null>(null)
+  const [saved, setSaved] = useState(savedAddresses)
   const [notes, setNotes] = useState('')
   /** Prix modifiés par le client, par boutique ; sinon le prix conseillé pour la distance. */
   const [feeInputs, setFeeInputs] = useState<Record<string, string>>({})
@@ -29,6 +33,7 @@ export function CheckoutForm({ feeRange, rewards }: { feeRange: DeliveryFeeRange
   const [pending, startTransition] = useTransition()
   const groups = cart ? cartGroups(cart) : []
   const distances = useDeliveryDistances(groups.length > 0 ? groups.map((g) => g.shopId) : null, address)
+  const tooFar = useOutOfZone(groups.map((g) => g.shopId), address)
 
   if (!cart || cart.lines.length === 0) {
     return (
@@ -62,7 +67,7 @@ export function CheckoutForm({ feeRange, rewards }: { feeRange: DeliveryFeeRange
     setError(null)
     startTransition(async () => {
       const result = await createOrders(
-        groups.map((g, i) => ({ shopId: g.shopId, deliveryFeeDzd: fees[i] ?? undefined, items: g.lines.map((l) => ({ productId: l.productId, quantity: l.quantity })) })),
+        groups.map((g, i) => ({ shopId: g.shopId, deliveryFeeDzd: fees[i] ?? undefined, items: g.lines.map((l) => ({ productId: l.productId, quantity: l.quantity, choices: l.choices })) })),
         { address: address.address, lat: address.lat, lng: address.lng, notes: notes.trim() || undefined, promoCode: promo?.code },
       )
       if ('error' in result) {
@@ -105,7 +110,7 @@ export function CheckoutForm({ feeRange, rewards }: { feeRange: DeliveryFeeRange
             <h3 className="text-sm font-semibold">{g.shopName}</h3>
             <ul className="flex flex-col gap-1 text-sm">
               {g.lines.map((l) => (
-                <li key={l.productId} className="flex justify-between gap-2">
+                <li key={lineKey(l)} className="flex justify-between gap-2">
                   <span>
                     {l.quantity} × {l.name}
                   </span>
@@ -122,7 +127,14 @@ export function CheckoutForm({ feeRange, rewards }: { feeRange: DeliveryFeeRange
 
       <section className="flex flex-col gap-2">
         <h2 className="font-medium">{t('Adresse de livraison')}</h2>
-        <AddressPicker value={address} onChange={setAddress} />
+        <AddressBook saved={saved} value={address} onPick={setAddress} onSaved={setSaved}>
+          <AddressPicker value={address} onChange={setAddress} />
+        </AddressBook>
+        {groups.filter((g) => tooFar.includes(g.shopId)).map((g) => (
+          <p key={g.shopId} role="alert" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+            <bdi>{g.shopName}</bdi> : {t('Cette boutique ne livre pas aussi loin')}
+          </p>
+        ))}
         <label className="flex flex-col gap-1 text-sm">
           {t('Indications pour le livreur (bâtiment, étage, repère…)')}
           <textarea
@@ -182,7 +194,7 @@ export function CheckoutForm({ feeRange, rewards }: { feeRange: DeliveryFeeRange
       <button
         type="button"
         onClick={submit}
-        disabled={pending}
+        disabled={pending || (tooFar.length > 0 && tooFar.length === groups.length)}
         className="btn-primary min-h-14 text-lg"
       >
         {pending ? t('Envoi de la commande…') : groups.length > 1 ? t('Commander dans {n} boutiques', { n: groups.length }) : t('Commander')}

@@ -3,9 +3,11 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
+import { AddressBook } from '@/components/map/AddressBook'
 import { AddressPicker, type AddressValue } from '@/components/map/AddressPicker'
 import { FeeField, parseFee } from '@/components/orders/FeeField'
 import { PromoField, type AppliedPromo } from '@/components/orders/PromoField'
+import type { SavedAddress } from '@/lib/queries/addresses'
 import type { Reward } from '@/lib/queries/referral'
 import { useDeliveryDistances } from '@/hooks/useDeliveryDistances'
 import { formatDzd } from '@/lib/money'
@@ -19,9 +21,10 @@ const fieldClass = 'border bg-surface px-4 py-3 text-base'
 const PHONE_RE = /^0[5-7][0-9]{8}$/
 
 /** Livraison libre : un colis d'une adresse à une autre, sans boutique. */
-export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd, rewards }: {
+export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd, rewards, savedAddresses = null }: {
   feeRange: DeliveryFeeRange
   rewards?: Reward[]
+  savedAddresses?: SavedAddress[] | null
   myPhone?: string
   /** Plafond d'achats de ce client ; 0 = invité, il lui faut un compte. Absent = maximum général. */
   purchaseLimitDzd?: number
@@ -30,6 +33,7 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd, rewards }
   const router = useRouter()
   const [pickup, setPickup] = useState<AddressValue | null>(null)
   const [dropoff, setDropoff] = useState<AddressValue | null>(null)
+  const [saved, setSaved] = useState(savedAddresses)
   const [description, setDescription] = useState('')
   const [pickupPhone, setPickupPhone] = useState(myPhone)
   const [recipientPhone, setRecipientPhone] = useState('')
@@ -92,7 +96,9 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd, rewards }
     <div className="flex flex-col gap-4">
       <section className="flex flex-col gap-2">
         <h2 className="font-medium">1. {withPurchase ? t('Où le livreur fait les achats') : t('Où le livreur récupère le colis')}</h2>
-        <AddressPicker value={pickup} onChange={setPickup} label="Adresse de départ" markerLabel="Départ" summaryLabel="Départ :" mapFirst />
+        <AddressBook saved={saved} value={pickup} onPick={setPickup} onSaved={setSaved}>
+          <AddressPicker value={pickup} onChange={setPickup} label="Adresse de départ" markerLabel="Départ" summaryLabel="Départ :" mapFirst />
+        </AddressBook>
         <label className="flex flex-col gap-1 text-sm">
           {t('Téléphone au départ')}
           <input type="tel" inputMode="tel" required autoComplete="tel" value={pickupPhone} onChange={(e) => setPickupPhone(e.target.value)} placeholder="0555123456" className={fieldClass} />
@@ -101,7 +107,9 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd, rewards }
 
       <section className="flex flex-col gap-2">
         <h2 className="font-medium">{t('2. Où le livrer')}</h2>
-        <AddressPicker value={dropoff} onChange={setDropoff} label="Adresse de livraison" markerLabel="Arrivée" summaryLabel="Arrivée :" mapFirst />
+        <AddressBook saved={saved} value={dropoff} onPick={setDropoff} onSaved={setSaved}>
+          <AddressPicker value={dropoff} onChange={setDropoff} label="Adresse de livraison" markerLabel="Arrivée" summaryLabel="Arrivée :" mapFirst />
+        </AddressBook>
         <label className="flex flex-col gap-1 text-sm">
           {t('Téléphone du destinataire')}
           <input type="tel" inputMode="tel" required value={recipientPhone} onChange={(e) => setRecipientPhone(e.target.value)} placeholder="0555123456" className={fieldClass} />

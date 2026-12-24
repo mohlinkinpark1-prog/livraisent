@@ -13,6 +13,17 @@ const ROAD_FACTOR = 1.3
 
 export type DeliveryOrigin = string | { lat: number; lng: number }
 
+/** Boutiques qui ne livrent pas jusque-là. Même calcul que create_order (0043), qui décide. */
+export async function shopsOutOfZone(shopIds: string[], to: { lat: number; lng: number }): Promise<string[]> {
+  const parsed = schema.safeParse({ from: shopIds, to })
+  if (!parsed.success) return []
+  const supabase = await createServerSupabase()
+  const { data } = await supabase.from('shops').select('id, lat, lng, max_distance_km').in('id', shopIds).not('max_distance_km', 'is', null)
+  return ((data ?? []) as Array<{ id: string; lat: number; lng: number; max_distance_km: number }>)
+    .filter((s) => distanceKm(s, parsed.data.to) * ROAD_FACTOR > s.max_distance_km)
+    .map((s) => s.id)
+}
+
 /**
  * Km par la route entre chaque départ (boutique ou point) et l'adresse de
  * livraison. Sans itinéraire, estimation à partir de la ligne droite ; null si le

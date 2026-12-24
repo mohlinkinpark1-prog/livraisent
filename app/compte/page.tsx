@@ -3,6 +3,7 @@ import { LogOut } from 'lucide-react'
 import Link from 'next/link'
 import { Suspense, type ReactNode } from 'react'
 import { signOut } from '@/app/(auth)/actions'
+import { AddressList } from '@/components/account/AddressList'
 import { DeleteAccount } from '@/components/account/DeleteAccount'
 import { PasswordForm } from '@/components/account/PasswordForm'
 import { ProfileForm } from '@/components/account/ProfileForm'
@@ -13,6 +14,7 @@ import { requireRole } from '@/lib/auth/require-role'
 import { homeFor } from '@/lib/auth/roles'
 import { getT } from '@/lib/i18n/server'
 import { getMyDriver } from '@/lib/queries/driver'
+import { getSavedAddresses } from '@/lib/queries/addresses'
 import { getMyReferral, getMyRewards } from '@/lib/queries/referral'
 import { createServerSupabase } from '@/lib/supabase/server'
 
@@ -35,6 +37,7 @@ async function AccountContent() {
   const email = data?.claims?.email
   const driver = profile.role === 'livreur' ? await getMyDriver(supabase, profile.id) : null
   const [referral, rewards] = profile.role === 'client' ? await Promise.all([getMyReferral(supabase), getMyRewards(supabase)]) : [null, []]
+  const addresses = (await getSavedAddresses(supabase)) ?? []
 
   return (
     <>
@@ -51,6 +54,11 @@ async function AccountContent() {
       {referral && (
         <Section title={t('Parrainer un ami')}>
           <ReferralCard referral={referral} rewards={rewards} t={t} />
+        </Section>
+      )}
+      {addresses.length > 0 && (
+        <Section title={t('Mes adresses')}>
+          <AddressList addresses={addresses} />
         </Section>
       )}
       {driver?.is_active && (

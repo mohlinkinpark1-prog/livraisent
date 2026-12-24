@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/app/actions/promo', () => ({ checkPromoCode: vi.fn() }))
+vi.mock('@/app/actions/addresses', () => ({ saveAddress: vi.fn() }))
 vi.mock('@/lib/orders/delivery-distance', () => ({ deliveryDistances: async () => [] }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }))
 vi.mock('@/lib/orders/create-errand', () => ({ createErrand: vi.fn() }))

@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { isValidHours, type OpeningHours } from '@/lib/shop/hours'
+import { optionsSchema, type OptionGroup } from '@/lib/shop/options'
 import { IMAGE_EXTENSIONS as IMAGE_TYPES, MAX_IMAGE_BYTES } from '@/lib/shop/images'
 import { address, description, lat, lng, name, phone, shopSettingsSchema, type ShopSettingsInput } from '@/lib/shop/settings'
 import { createServerSupabase } from '@/lib/supabase/server'
@@ -297,6 +298,33 @@ export async function setOpeningHours(hours: OpeningHours | null): Promise<Resul
   if (error || !data || data.length === 0) return { error: 'Les horaires n’ont pas pu être enregistrés, réessayez' }
   revalidateCatalog(shop.id)
   revalidatePath('/')
+  return {}
+}
+
+/** Tailles, couleurs, suppléments d'un produit ; liste vide = aucun choix. */
+export async function setProductOptions(id: string, options: OptionGroup[]): Promise<Result> {
+  if (!productId.safeParse(id).success) return { error: 'Produit introuvable' }
+  const parsed = optionsSchema.safeParse(options)
+  if (!parsed.success) return { error: firstIssue(parsed.error, 'Choix invalides') }
+  const supabase = await createServerSupabase()
+  const shop = await getOwnShop(supabase)
+  if (!shop) return { error: 'Boutique introuvable' }
+  const { data, error } = await supabase.from('products').update({ options: parsed.data }).eq('id', id).eq('shop_id', shop.id).select('id')
+  if (error) return { error: error.code === BUSINESS_ERROR ? error.message : 'Le produit n’a pas pu être modifié, réessayez' }
+  if (!data || data.length === 0) return { error: 'Produit introuvable' }
+  revalidateCatalog(shop.id)
+  return {}
+}
+
+/** Distance maximum de livraison, en km (null = pas de limite). */
+export async function setMaxDistance(km: number | null): Promise<Result> {
+  if (km !== null && !z.int().min(1).max(200).safeParse(km).success) return { error: 'Distance entre 1 et 200 km' }
+  const supabase = await createServerSupabase()
+  const shop = await getOwnShop(supabase)
+  if (!shop) return { error: 'Boutique introuvable' }
+  const { data, error } = await supabase.from('shops').update({ max_distance_km: km }).eq('id', shop.id).select('id')
+  if (error || !data || data.length === 0) return { error: 'Les réglages n’ont pas pu être enregistrés, réessayez' }
+  revalidateCatalog(shop.id)
   return {}
 }
 

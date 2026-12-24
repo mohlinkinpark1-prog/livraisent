@@ -21,10 +21,10 @@ export async function reorder(orderId: string): Promise<{ cart: Cart; missing: s
     .maybeSingle<{ shop_id: string | null; shop: { id: string; name: string; is_active: boolean } | null }>()
   if (!order?.shop || !order.shop.is_active) return { error: 'Cette boutique n’est plus disponible' }
 
-  const { data: items } = await supabase.from('order_items').select('product_id, product_name, quantity').eq('order_id', orderId)
+  const { data: items } = await supabase.from('order_items').select('product_id, product_name, quantity, choices').eq('order_id', orderId)
   const ids = ((items ?? []) as PastItem[]).map((i) => i.product_id).filter((id): id is string => !!id)
   const { data: products } = ids.length
-    ? await supabase.from('products').select('id, name, price_dzd, is_available, promo_price_dzd, promo_ends_at').in('id', ids)
+    ? await supabase.from('products').select('id, name, price_dzd, is_available, promo_price_dzd, promo_ends_at, options').in('id', ids)
     : { data: [] }
 
   const { cart, missing } = buildReorderCart(order.shop, (items ?? []) as PastItem[], (products ?? []) as CurrentProduct[])

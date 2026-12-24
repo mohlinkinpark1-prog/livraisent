@@ -54,6 +54,7 @@ async function ShopContent({ params }: Props) {
             <MapPin aria-hidden className="h-4 w-4 shrink-0" />
             {shop.address}
           </p>
+          {shop.max_distance_km && <p className="text-sm text-zinc-500">{t('Livre jusqu’à {n} km', { n: shop.max_distance_km })}</p>}
           {shop.description && <p className="text-zinc-600 dark:text-zinc-400">{shop.description}</p>}
           <div className="mt-2 flex min-h-11 flex-col items-start gap-1">
             <Suspense fallback={null}>

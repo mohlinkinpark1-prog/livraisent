@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import { OpenToggle } from '@/components/shop/OpenToggle'
 import { OpeningHoursForm } from '@/components/shop/OpeningHoursForm'
+import { MaxDistanceForm } from '@/components/shop/MaxDistanceForm'
 import { ShopDetailsForm } from '@/components/shop/ShopDetailsForm'
 import { requireRole } from '@/lib/auth/require-role'
 import { getMyShop } from '@/lib/queries/boutique'
@@ -22,6 +23,7 @@ async function SettingsContent() {
       </header>
       {shop.is_active && <OpenToggle isOpen={shop.is_open} />}
       <OpeningHoursForm initial={shop.opening_hours ?? null} />
+      <MaxDistanceForm initial={shop.max_distance_km ?? null} />
       <ShopDetailsForm shop={shop} />
     </>
   )
