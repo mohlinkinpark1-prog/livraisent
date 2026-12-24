@@ -1,5 +1,8 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 
+/** Meta n'accepte une réponse libre que dans les 24 h après le dernier message reçu. */
+export const REPLY_WINDOW_MS = 24 * 60 * 60 * 1000
+
 export type IncomingConfirmation = { phone: string; refs: string[] }
 
 /** Le corps vient-il bien de Meta ? (en-tête X-Hub-Signature-256, clé secrète de l'app) */
@@ -50,6 +53,11 @@ export function localMobile(phone: unknown): string | null {
 /** Numéros de commande cités dans un message. */
 export function refsIn(body: string): string[] {
   return [...new Set(body.toLowerCase().match(/\b[0-9a-f]{8}\b/g) ?? [])].slice(0, 5)
+}
+
+/** La personne a-t-elle oublié son mot de passe ? En français ou en arabe. */
+export function asksPassword(body: string): boolean {
+  return /mot de passe|كلمة (المرور|السر)/i.test(body)
 }
 
 /** Numéro partagé avec notre bouton ; une carte de contact envoyée à la main ne prouve rien. */
