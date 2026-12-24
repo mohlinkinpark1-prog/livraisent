@@ -12,9 +12,9 @@ vi.mock('@/lib/notifications/whatsapp', () => ({ notifyWhatsappMessage }))
 vi.mock('@/lib/notifications/later', () => ({ notifyLater }))
 
 const { GET, POST } = await import('@/app/api/whatsapp/route')
-const { messagesIn } = await import('@/lib/whatsapp-webhook')
+const { messagesIn, summaryOf } = await import('@/lib/whatsapp-webhook')
 
-const WASSALLI = '213671777134'
+const WASSALLI = { whatsapp: '213671777134', metaId: '1538208236043922' }
 const confirmationsIn = (payload: unknown) => messagesIn(payload, WASSALLI).flatMap((m) => m.confirmation ?? [])
 const URL_ = 'https://x.dz/api/whatsapp'
 const message = (from: string | undefined, body: string) => ({ entry: [{ changes: [{ value: { messages: [{ from, type: 'text', text: { body } }] } }] }] })
@@ -106,6 +106,20 @@ describe('webhook WhatsApp', () => {
     await post(full({ type: 'reaction' }))
     await post(full({ type: 'text', text: { body: 'Privé' } }, '213549000000'))
     expect(upsert).not.toHaveBeenCalled()
+  })
+
+  it('reconnaît le numéro de Wassalli à son identifiant Meta', async () => {
+    const payload = full({ type: 'text', text: { body: 'Bonjour' } }, '0671777134')
+    Object.assign(payload.entry[0].changes[0].value.metadata, { phone_number_id: WASSALLI.metaId })
+    await post(payload)
+    expect(upsert).toHaveBeenCalledOnce()
+  })
+
+  it('résume un appel sans texte ni numéro de client', () => {
+    const line = summaryOf(full({ type: 'text', text: { body: 'Secret' } }), WASSALLI)
+    expect(line).toBe('[whatsapp] vers …7134 (Wassalli) : 1 message(s), 0 statut(s)')
+    expect(summaryOf(full({}, '213549000000'), WASSALLI)).toContain('…0000 (autre numéro)')
+    expect(summaryOf(null, WASSALLI)).toBe('[whatsapp] rien de lisible')
   })
 
   it('nomme un message sans texte et accepte un numéro caché', () => {

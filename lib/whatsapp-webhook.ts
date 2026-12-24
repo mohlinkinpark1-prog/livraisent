@@ -11,9 +11,10 @@ export function validSignature(body: string, header: string | null, secret: stri
 
 type Message = { id?: unknown; from?: unknown; timestamp?: unknown; type?: unknown; text?: { body?: unknown } }
 type Value = {
-  metadata?: { display_phone_number?: unknown }
+  metadata?: { display_phone_number?: unknown; phone_number_id?: unknown }
   contacts?: Array<{ wa_id?: unknown; profile?: { name?: unknown } }>
   messages?: Message[]
+  statuses?: unknown[]
 }
 type Payload = { entry?: Array<{ changes?: Array<{ value?: Value }> }> }
 
@@ -30,6 +31,26 @@ function confirmationOf(m: Message): IncomingConfirmation | null {
   if (typeof m?.from !== 'string' || !/^213[5-7]\d{8}$/.test(m.from) || typeof m.text?.body !== 'string') return null
   const refs = [...new Set(m.text.body.toLowerCase().match(/\b[0-9a-f]{8}\b/g) ?? [])].slice(0, 5)
   return refs.length ? { phone: `0${m.from.slice(3)}`, refs } : null
+}
+
+/** Le contact de Wassalli : son numéro, et son identifiant chez Meta. */
+export type InboxNumber = { whatsapp: string; metaId: string }
+
+/** L'identifiant suffit : Meta ne garantit pas la forme du numéro affiché. */
+function isFor(v: Value, inbox: InboxNumber): boolean {
+  return v.metadata?.phone_number_id === inbox.metaId || String(v.metadata?.display_phone_number ?? '').replace(/\D/g, '') === inbox.whatsapp
+}
+
+/**
+ * Ce que Meta a envoyé, pour les journaux de Vercel : jamais le texte, ni le
+ * numéro du client, seulement la fin du numéro qui a reçu le message.
+ */
+export function summaryOf(payload: unknown, inbox: InboxNumber): string {
+  const parts = valuesIn(payload).map((v) => {
+    const to = String(v.metadata?.display_phone_number ?? '').replace(/\D/g, '').slice(-4) || '?'
+    return `vers …${to} (${isFor(v, inbox) ? 'Wassalli' : 'autre numéro'}) : ${v.messages?.length ?? 0} message(s), ${v.statuses?.length ?? 0} statut(s)`
+  })
+  return `[whatsapp] ${parts.join(' | ') || 'rien de lisible'}`
 }
 
 export type InboxMessage = { id: string; phone: string | null; name: string | null; body: string; sent_at: string }
@@ -49,11 +70,11 @@ const KINDS: Record<string, string> = {
 /**
  * Messages reçus : la confirmation de commande qu'ils contiennent, et ce qu'il
  * faut garder pour l'admin. Seuls les messages envoyés au contact de Wassalli
- * (`inboxNumber`) sont gardés, jamais ceux d'un autre numéro relié à la même app.
+ * (`inbox`) sont gardés, jamais ceux d'un autre numéro relié à la même app.
  */
-export function messagesIn(payload: unknown, inboxNumber: string): IncomingMessage[] {
+export function messagesIn(payload: unknown, inbox: InboxNumber): IncomingMessage[] {
   return valuesIn(payload).flatMap((v) => {
-    const forInbox = String(v.metadata?.display_phone_number ?? '').replace(/\D/g, '') === inboxNumber
+    const forInbox = isFor(v, inbox)
     return (v.messages ?? []).map((m) => {
       const confirmation = confirmationOf(m)
       if (!forInbox || typeof m?.id !== 'string' || m.type === 'reaction') return { confirmation, inbox: null }

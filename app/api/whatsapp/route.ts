@@ -2,7 +2,7 @@ import CONTACT from '@/lib/contact.json'
 import { notifyLater } from '@/lib/notifications/later'
 import { notifyWhatsappMessage } from '@/lib/notifications/whatsapp'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { messagesIn, validSignature } from '@/lib/whatsapp-webhook'
+import { messagesIn, summaryOf, validSignature } from '@/lib/whatsapp-webhook'
 
 /** Vérification demandée par Meta au moment de relier le numéro. */
 export async function GET(request: Request) {
@@ -31,8 +31,9 @@ export async function POST(request: Request) {
   } catch {
     return new Response('Illisible', { status: 400 })
   }
+  console.info(summaryOf(payload, CONTACT))
   const admin = createAdminClient()
-  for (const { confirmation, inbox } of messagesIn(payload, CONTACT.whatsapp)) {
+  for (const { confirmation, inbox } of messagesIn(payload, CONTACT)) {
     let confirmed = false
     if (confirmation) {
       const { data, error } = await admin.rpc('confirm_client_by_whatsapp', { p_phone: confirmation.phone, p_refs: confirmation.refs })
