@@ -145,7 +145,8 @@ body {
     accent-color: var(--accent);
   }
   /* Liste dépliante : ligne haute comme un doigt, chevron au bout */
-  summary {
+  /* pas le bouton « i » de la carte (MapLibre) : il a son propre style */
+  summary:not([class*="maplibregl"]) {
     display: flex;
     min-height: 2.75rem;
     align-items: center;
@@ -169,7 +170,7 @@ body {
       transition: rotate 150ms;
     }
   }
-  details[open] > summary::after {
+  details[open] > summary:not([class*="maplibregl"])::after {
     rotate: 225deg;
   }
   button,
