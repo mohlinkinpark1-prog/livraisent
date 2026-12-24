@@ -71,6 +71,8 @@ export const AR: Record<string, string> = {
   'Appeler le client': 'الاتصال بالزبون',
   '5 essais maximum.': '5 محاولات كحد أقصى.',
   'Arrivée': 'الوصول',
+  'La boutique n\'a pas répondu à temps': 'لم يرد المتجر في الوقت المحدد',
+  'Sans réponse de la boutique en 30 minutes, la commande est annulée.': 'إذا لم يرد المتجر خلال 30 دقيقة، يُلغى الطلب.',
   'Aucun livreur n\'a pris la course à temps': 'لم يقبل أي موصّل التوصيلة في الوقت المحدد',
   'Aucun livreur n’a pris la course à temps': 'لم يقبل أي موصّل التوصيلة في الوقت المحدد',
   'Aucun livreur vérifié pour le moment.': 'لا يوجد موصّل موثّق حاليًا.',

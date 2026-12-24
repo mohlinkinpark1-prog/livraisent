@@ -19,6 +19,7 @@ export type OrderEvent =
   | 'admin_cancelled'
   | 'reminder'
   | 'expired'
+  | 'no_answer'
   | 'released'
   | 'failed'
   | 'client_cancelled'
@@ -86,6 +87,11 @@ export function messagesFor(event: OrderEvent, o: OrderInfo, driverIds: string[]
           to: [...client, ...owner],
           payload: { title: 'Commande annulée', body: 'Aucun livreur n’a pris la course à temps. Vous pouvez la repasser.', url: clientUrl },
         },
+      ]
+    case 'no_answer':
+      return [
+        { to: client, payload: { title: 'Commande annulée', body: `${shopName} n’a pas répondu à temps. Vous pouvez commander ailleurs.`, url: clientUrl } },
+        { to: owner, payload: { title: 'Commande annulée, sans réponse', body: `${formatDzd(o.total_dzd)} : acceptez les commandes dans les 30 minutes`, url: '/boutique/orders' } },
       ]
     case 'released':
       return [
