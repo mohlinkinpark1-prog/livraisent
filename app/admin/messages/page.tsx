@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { HandleWhatsappButton } from '@/components/admin/HandleWhatsappButton'
+import { ReplyWhatsapp } from '@/components/admin/ReplyWhatsapp'
 import { primaryButton, secondaryButton } from '@/components/shop/boutique-ui'
 import { RefreshButton } from '@/components/shop/RefreshButton'
 import { requireRole } from '@/lib/auth/require-role'
@@ -45,6 +46,7 @@ async function Threads({ searchParams }: { searchParams: Promise<Search> }) {
               <ul className="flex flex-col gap-2">
                 {t.messages.map((m) => (
                   <li key={m.id}>
+                    {m.outgoing && <p className="text-xs font-medium text-link">Votre réponse</p>}
                     <p dir="auto" className="whitespace-pre-wrap break-words">
                       {m.body}
                     </p>
@@ -54,16 +56,16 @@ async function Threads({ searchParams }: { searchParams: Promise<Search> }) {
                   </li>
                 ))}
               </ul>
+              {t.canReply ? (
+                <ReplyWhatsapp ids={t.messages.map((m) => m.id)} name={t.name ?? 'cette personne'} />
+              ) : (
+                <p className="text-zinc-500">Plus de 24 h depuis son message : WhatsApp ne permet plus de répondre d’ici.</p>
+              )}
               <div className="flex flex-wrap gap-2">
                 {t.phone && (
-                  <>
-                    <a href={`https://wa.me/${t.phone}`} target="_blank" rel="noopener noreferrer" className={primaryButton}>
-                      Répondre sur WhatsApp
-                    </a>
-                    <a href={`tel:+${t.phone}`} className={secondaryButton}>
-                      Appeler
-                    </a>
-                  </>
+                  <a href={`tel:+${t.phone}`} className={secondaryButton}>
+                    Appeler
+                  </a>
                 )}
                 {!handled && <HandleWhatsappButton ids={t.messages.map((m) => m.id)} />}
               </div>
@@ -83,8 +85,8 @@ export default function MessagesPage({ searchParams }: { searchParams: Promise<S
         <RefreshButton />
       </header>
       <p className="text-sm text-zinc-500">
-        Messages WhatsApp reçus sur le {CONTACT.affichage}. « Répondre » ouvre le WhatsApp de votre téléphone : le client verra ce numéro-là. Les messages sont
-        effacés après 90 jours.
+        Messages WhatsApp reçus sur le {CONTACT.affichage}. Vos réponses partent de ce numéro, dans les 24 heures après le message du client. Tout est effacé après
+        90 jours.
       </p>
       <Suspense fallback={<p className="text-zinc-500">Chargement…</p>}>
         <Threads searchParams={searchParams} />

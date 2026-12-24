@@ -37,9 +37,26 @@ dans « Traités ». Tout est effacé après 90 jours.
 avec le numéro. Chaque appel de Meta laisse une ligne `[whatsapp]` dans les journaux de
 Vercel, sans le texte ni le numéro du client.
 
-« Répondre » ouvre le WhatsApp de l'admin : c'est gratuit, mais le client voit le
-numéro de l'admin. L'API de Meta permettrait de répondre depuis le numéro de Wassalli :
-1 000 réponses gratuites par mois, payantes ensuite.
+L'admin répond dans la page, depuis le numéro de Wassalli (`WHATSAPP_ACCESS_TOKEN`) :
+1 000 réponses gratuites par mois, et seulement dans les 24 h après le dernier message
+du client. Au-delà, il faut l'appeler.
+
+## Mot de passe oublié
+
+Un message qui parle de « mot de passe » (ou « كلمة المرور ») reçoit un lien vers
+`/nouveau-mot-de-passe`, envoyé au numéro WhatsApp qui écrit, si un compte actif a ce
+numéro. Trois demandes par jour et par numéro, jamais pour un admin : dans les autres cas
+le message attend l'admin. Il faut `WHATSAPP_ACCESS_TOKEN`. Pas d'e-mail : le service
+d'e-mail inclus dans Supabase n'écrit qu'aux membres de l'équipe.
+
+## Suivi de commande
+
+Un client qui nous a écrit il y a moins de 24 h reçoit sur WhatsApp : acceptée, en route,
+livrée, et une annulation ou un échec (`lib/whatsapp-tracking.ts`). Pour une livraison
+libre, aussi le moment où un livreur la prend. Le bouton « Suivre ma commande sur
+WhatsApp » ouvre ces 24 h ; Wassalli répond aussitôt avec l'étape en cours, dix fois par
+jour et par numéro. Rien ne part si le numéro WhatsApp n'est pas celui du compte. Chaque
+étape compte dans les 1 000 réponses gratuites du mois.
 
 ## Numéro caché
 

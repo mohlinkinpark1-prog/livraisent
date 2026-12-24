@@ -69,6 +69,11 @@ export function AuthForm({ mode, next, intent = 'client' }: { mode: 'login' | 's
           className={input}
         />
       </label>
+      {mode === 'login' && (
+        <Link href="/mot-de-passe-oublie" className="self-start text-sm text-link underline">
+          {t('Mot de passe oublié ?')}
+        </Link>
+      )}
       {mode === 'signup' && (
         <label className="flex flex-col gap-1 text-sm">
           {t('Téléphone (facultatif)')}
