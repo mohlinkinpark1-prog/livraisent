@@ -21,6 +21,8 @@ import { formatSchedule } from "@/lib/errand/schedule";
 import { dateLocale } from "@/lib/i18n/core";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import { formatAccuracy, isApproximate } from "@/lib/geo/accuracy";
+import type { MapMarker } from "@/lib/geo/map-markers";
+import { remainingRoute } from "@/lib/geo/movement";
 import { formatKm } from "@/lib/geo/distance";
 import { defaultPositionSource } from "@/lib/geo/position-source";
 import { useNativeApp } from "@/lib/native/app";
@@ -130,20 +132,23 @@ export function DriverCourse({
   }, [active, course.status, target.lat, target.lng, vehicle]);
 
   const markers = useMemo(() => {
-    const list = [
+    const list: MapMarker[] = [
       {
         ...client,
+        id: "home",
+        icon: "home",
         label: `${t("Client :")} ${t(course.delivery_address)}`,
-        color: "#1d4ed8",
       },
     ];
     if (shop)
       list.push({
         ...shop,
+        id: "shop",
+        icon: "shop",
+        caption: errand ? t("Départ") : course.pickup?.name,
         label: errand
           ? `${t("Départ :")} ${t(course.pickup?.address ?? "")}`
           : `${t("Boutique :")} ${course.pickup?.name ?? ""}`,
-        color: "#15803d",
       });
     if (position) {
       const label = isApproximate(position.accuracy)
@@ -153,12 +158,19 @@ export function DriverCourse({
         lat: position.lat,
         lng: position.lng,
         label,
-        color: "#ea580c",
+        id: "driver",
+        icon: "driver",
       });
     }
     return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- shop et client viennent de la course, stable
   }, [position, course.id]);
+
+  // Le livreur et sa prochaine étape ; une position très imprécise ne dézoome pas la carte
+  const nearTarget = position && !isApproximate(position.accuracy) ? position : null;
+  const fit = nearTarget ? [nearTarget, target] : shop ? [shop, client] : [client];
+  const line =
+    route && nearTarget ? remainingRoute(route.geometry, nearTarget) : (route?.geometry ?? null);
 
   if (course.status === "delivered") {
     return (
@@ -276,8 +288,9 @@ export function DriverCourse({
       <MapView
         center={position ?? target}
         markers={markers}
-        route={route?.geometry ?? null}
-        className="h-72 sm:h-96"
+        route={line}
+        fit={fit}
+        className="h-[45svh] min-h-72 rounded-3xl!"
       />
 
       <PersonCard card={customer} fallback={t("Client")} compact />

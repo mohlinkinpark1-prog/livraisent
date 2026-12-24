@@ -40,6 +40,8 @@ export type Course = {
   pickup: Pickup | null
 }
 
+export type DemandZone = Point & { orders: number }
+
 export type Pickup = { name: string; address: string; lat: number; lng: number; phone: string | null }
 
 type CourseRow = Omit<Course, 'pickup'> & {
@@ -121,4 +123,10 @@ export async function getCurrentCourse(supabase: SupabaseClient, driverId: strin
     .limit(1)
     .maybeSingle()
   return data ? withCustomerPhone(supabase, withPickup(data as unknown as CourseRow)) : null
+}
+
+/** Où partent le plus de commandes (0045) : des totaux par carré d'1 km. Vide si indisponible. */
+export async function getDemandZones(supabase: SupabaseClient): Promise<DemandZone[]> {
+  const { data, error } = await supabase.rpc('get_demand_zones')
+  return error ? [] : ((data ?? []) as DemandZone[])
 }

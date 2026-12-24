@@ -83,7 +83,7 @@ export function OrderChat({ orderId, userId, role, initialMessages }: Props) {
 
   return (
     <section aria-labelledby="chat" className="card flex flex-col gap-3 p-4">
-      <h2 id="chat" className="font-medium">
+      <h2 id="chat" className="scroll-mt-24 font-medium">
         {role === 'driver' ? t('Messages avec le client') : t('Messages avec le livreur')}
       </h2>
 

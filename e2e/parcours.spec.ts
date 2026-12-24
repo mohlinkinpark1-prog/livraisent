@@ -76,6 +76,14 @@ test.describe('client', () => {
     await expect(page.getByText(/\b(AM|PM)\b/)).toHaveCount(0) // heures en 24 h
   })
 
+  test('appelle son livreur et lui écrit depuis la carte', async ({ page }) => {
+    await page.goto(`/orders/${ORDERS.picked_up}`)
+    await expect(page.getByText('Karim apporte votre commande')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Appeler le livreur' })).toHaveAttribute('href', 'tel:0770556677')
+    await page.getByRole('link', { name: 'Écrire au livreur' }).click()
+    await expect(page.getByRole('heading', { name: 'Messages avec le livreur' })).toBeInViewport()
+  })
+
   test('voit le classement des livreurs depuis l’accueil', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByRole('heading', { name: 'Classement des livreurs' })).toBeVisible()
@@ -112,6 +120,12 @@ test.describe('livreur', () => {
   test('peut appeler le client pendant sa course', async ({ page }) => {
     await page.goto(`/livreur/course/${ORDERS.picked_up}`)
     await expect(page.getByRole('link', { name: /Appeler le client/ })).toHaveAttribute('href', 'tel:0550112233')
+  })
+
+  test('voit les courses prêtes, même sans carte', async ({ page }) => {
+    await page.goto('/livreur/offers')
+    await expect(page.getByRole('region', { name: 'Carte des courses' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Accepter à 150 DA' }).first()).toBeVisible()
   })
 
   test('lit ses avis sans savoir qui les a laissés', async ({ page }) => {
