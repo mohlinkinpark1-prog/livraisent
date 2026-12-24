@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(21);
+select plan(24);
 
 create function pg_temp.login(p_id uuid) returns void language plpgsql as $$
 begin
@@ -65,6 +65,15 @@ select lives_ok($$ select driver_release_order('00000000-0000-0000-0000-00000000
 select is((select count(*)::int from orders where driver_id = auth.uid()), 1, 'Il garde la première');
 reset role;
 select is((select count(*)::int from orders where shared_course), 0, 'Plus de trajet partagé');
+
+-- Une deuxième course reste interdite sur sa propre commande, même par un autre compte au même numéro (0064)
+update profiles set phone = '0550000058' where id = '00000000-0000-0000-0000-000000005803';
+select pg_temp.login('00000000-0000-0000-0000-000000005803');
+select is((select count(*)::int from my_second_courses()), 0, 'Sa propre commande n''est pas proposée');
+select throws_ok($$ select driver_accept_order('00000000-0000-0000-0000-0000000058c2') $$, 'P0001', 'Vous ne pouvez pas livrer votre propre commande', 'Ni acceptée');
+reset role;
+update profiles set phone = null where id = '00000000-0000-0000-0000-000000005803';
+select is((select count(*)::int from pg_trigger where tgrelid = 'public.orders'::regclass and tgfoid = 'private.guard_driver_assignment()'::regprocedure), 1, 'Le contrôle de 0064 est toujours actif');
 
 -- Position ancienne et commande déjà récupérée : impossible de juger
 select pg_temp.login('00000000-0000-0000-0000-000000005803');

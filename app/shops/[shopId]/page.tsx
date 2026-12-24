@@ -1,4 +1,4 @@
-import { Heart, MapPin } from 'lucide-react'
+import { Heart, MapPin, Search } from 'lucide-react'
 import { io } from 'next/cache'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -10,12 +10,15 @@ import { FavoriteButton } from '@/components/shop/FavoriteButton'
 import { ProductCard } from '@/components/shop/ProductCard'
 import { CategoryIcon } from '@/components/shop/CategoryIcon'
 import { isFavorite } from '@/lib/queries/favorites'
-import { getShopWithProducts } from '@/lib/queries/shops'
+import { getShopWithProducts, SHOP_PAGE_SIZE } from '@/lib/queries/shops'
 import { DAY_NAMES, openingLabel, WEEK_ORDER, withinHours } from '@/lib/shop/hours'
 import { getT } from '@/lib/i18n/server'
 import { createServerSupabase } from '@/lib/supabase/server'
 
-type Props = { params: Promise<{ shopId: string }> }
+type Search = { q?: string | string[]; n?: string | string[] }
+type Props = { params: Promise<{ shopId: string }>; searchParams: Promise<Search> }
+
+const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)
 
 /** Le cœur ; sans compte, il mène à la connexion puis revient ici. */
 async function Favorite({ shopId }: { shopId: string }) {
@@ -31,12 +34,16 @@ async function Favorite({ shopId }: { shopId: string }) {
   )
 }
 
-async function ShopContent({ params }: Props) {
+async function ShopContent({ params, searchParams }: Props) {
   const t = await getT()
   const { shopId } = await params
-  const result = await getShopWithProducts(shopId)
+  const search = await searchParams
+  const query = first(search.q)?.trim().slice(0, 80) ?? ''
+  const limit = Number.parseInt(first(search.n) ?? '', 10) || SHOP_PAGE_SIZE
+  const result = await getShopWithProducts(shopId, undefined, { limit, query })
   if (!result) notFound()
-  const { shop, products } = result
+  const { shop, products, hasMore } = result
+  const moreHref = `/shops/${shop.id}?${new URLSearchParams({ ...(query && { q: query }), n: String(products.length + SHOP_PAGE_SIZE) })}`
   await io()
   const now = new Date()
   const canOrder = shop.is_open && withinHours(shop.opening_hours, now)
@@ -87,10 +94,27 @@ async function ShopContent({ params }: Props) {
         </details>
       )}
 
+      {(hasMore || query || products.length > SHOP_PAGE_SIZE) && (
+        <form action={`/shops/${shop.id}`} method="get" role="search" className="flex gap-2">
+          <input
+            type="search"
+            name="q"
+            defaultValue={query}
+            maxLength={80}
+            aria-label={t('Chercher dans cette boutique')}
+            placeholder={t('Chercher dans cette boutique')}
+            className="min-w-0 flex-1 rounded-full border bg-surface px-4 py-3 text-base text-foreground"
+          />
+          <button type="submit" aria-label={t('Chercher')} className="btn-primary min-h-11">
+            <Search aria-hidden className="h-5 w-5" />
+          </button>
+        </form>
+      )}
+
       {products.length === 0 ? (
-        <p className="text-zinc-500">{t('Aucun produit disponible.')}</p>
+        <p className="text-zinc-500">{query ? t('Aucun produit trouvé pour « {q} »', { q: query }) : t('Aucun produit disponible.')}</p>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {products.map((product) => (
             <li key={product.id}>
               <ProductCard
@@ -103,11 +127,16 @@ async function ShopContent({ params }: Props) {
           ))}
         </ul>
       )}
+      {hasMore && (
+        <Link href={moreHref} scroll={false} className="btn-ghost self-center">
+          {t('Voir plus de produits')}
+        </Link>
+      )}
     </>
   )
 }
 
-export default async function ShopPage({ params }: Props) {
+export default async function ShopPage({ params, searchParams }: Props) {
   const t = await getT()
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
@@ -116,7 +145,7 @@ export default async function ShopPage({ params }: Props) {
         <CartLink />
       </div>
       <Suspense fallback={<p className="text-zinc-500">{t('Chargement…')}</p>}>
-        <ShopContent params={params} />
+        <ShopContent params={params} searchParams={searchParams} />
       </Suspense>
     </main>
   )

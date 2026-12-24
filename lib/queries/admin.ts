@@ -1,5 +1,6 @@
 import { REPLY_WINDOW_MS } from '@/lib/whatsapp-webhook'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { allRows } from '@/lib/queries/all-rows'
 import { dashboardSince, summarizeDashboard, type Dashboard, type DashOrder } from '@/lib/admin/dashboard'
 import { DRIVER_DOCS_BUCKET, documentPath, requiredDocuments, type DocumentType } from '@/lib/driver/documents'
 import type { OrderStatus, Role } from '@/lib/types'
@@ -143,16 +144,22 @@ export async function getPendingDriverReviews(supabase: SupabaseClient): Promise
 export async function getAdminDashboard(supabase: SupabaseClient, now: Date): Promise<Dashboard> {
   const since = dashboardSince(now)
   const [orders, users, recharges] = await Promise.all([
-    supabase
-      .from('orders')
-      .select('status, kind, created_at, total_dzd, shop_id, driver_id, shop:shops(name)')
-      .gte('created_at', since)
-      .limit(10000),
+    allRows<DashOrder>((from, to) =>
+      supabase
+        .from('orders')
+        .select('status, kind, created_at, total_dzd, shop_id, driver_id, shop:shops(name)')
+        .gte('created_at', since)
+        .order('created_at')
+        .order('id')
+        .range(from, to),
+    ),
     supabase.from('profiles').select('id', { count: 'exact', head: true }).gte('created_at', since),
-    supabase.from('points_entries').select('amount_dzd').eq('kind', 'recharge').gte('created_at', since).limit(10000),
+    allRows<{ amount_dzd: number | null }>((from, to) =>
+      supabase.from('points_entries').select('amount_dzd').eq('kind', 'recharge').gte('created_at', since).order('created_at').order('id').range(from, to),
+    ),
   ])
-  const rechargesDzd = ((recharges.data ?? []) as { amount_dzd: number | null }[]).reduce((s, r) => s + (r.amount_dzd ?? 0), 0)
-  return summarizeDashboard((orders.data ?? []) as unknown as DashOrder[], users.count ?? 0, now, rechargesDzd)
+  const rechargesDzd = recharges.data.reduce((s, r) => s + (r.amount_dzd ?? 0), 0)
+  return summarizeDashboard(orders.data, users.count ?? 0, now, rechargesDzd)
 }
 
 export type AdminReport = {

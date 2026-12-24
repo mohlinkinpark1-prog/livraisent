@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { getOpenShops, getShopWithProducts } from '@/lib/queries/shops'
+import { getOpenShops, getShopWithProducts, searchWords } from '@/lib/queries/shops'
 
 type Row = Record<string, unknown>
 
@@ -13,6 +13,14 @@ function fakeClient(tables: Record<string, Row[]>) {
         select: () => q,
         eq: (col: string, val: unknown) => {
           rows = rows.filter((r) => r[col] === val)
+          return q
+        },
+        ilike: (col: string, pattern: string) => {
+          rows = rows.filter((r) => String(r[col]).includes(pattern.replaceAll('%', '')))
+          return q
+        },
+        range: (from: number, to: number) => {
+          rows = rows.slice(from, to + 1)
           return q
         },
         order: (col: string) => {
@@ -54,8 +62,28 @@ describe('getShopWithProducts', () => {
     expect(result?.products.map((p) => p.id)).toEqual(['p1'])
   })
 
+  it('s’arrête à 60 produits et dit qu’il en reste', async () => {
+    const many = Array.from({ length: 70 }, (_, i) => ({ ...products[0], id: `m${i}`, name: `P${String(i).padStart(2, '0')}`, search_name: `p${i}` }))
+    const start = await getShopWithProducts('s1', fakeClient({ shops, products: many }))
+    expect([start?.products.length, start?.hasMore]).toEqual([60, true])
+    const all = await getShopWithProducts('s1', fakeClient({ shops, products: many }), { limit: 120 })
+    expect([all?.products.length, all?.hasMore]).toEqual([70, false])
+    const one = await getShopWithProducts('s1', fakeClient({ shops, products: many }), { query: 'P69' })
+    expect(one?.products.map((p) => p.id)).toEqual(['m69'])
+  })
+
   it('renvoie null pour une boutique désactivée ou inconnue', async () => {
     expect(await getShopWithProducts('s3', fakeClient({ shops, products }))).toBeNull()
     expect(await getShopWithProducts('zzz', fakeClient({ shops, products }))).toBeNull()
   })
+})
+
+describe('searchWords', () => {
+  it('ignore les accents latins et les majuscules', () => {
+    expect(searchWords('CAFÉ  Moulu Œuf')).toEqual(['cafe', 'moulu', 'oeuf'])
+  })
+  it('ne touche pas aux lettres arabes', () => {
+    expect(searchWords('أرز')).toEqual(['أرز'.normalize('NFC')])
+  })
+  it('échappe les jokers', () => expect(searchWords('50%')).toEqual(['50\\%']))
 })

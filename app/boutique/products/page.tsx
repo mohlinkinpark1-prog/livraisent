@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
-import { ProductAdminRow } from '@/components/shop/ProductAdminRow'
+import { ProductAdminList } from '@/components/shop/ProductAdminList'
 import { ProductForm } from '@/components/shop/ProductForm'
 import { ProductImport } from '@/components/shop/ProductImport'
 import { requireRole } from '@/lib/auth/require-role'
@@ -44,11 +44,7 @@ async function ProductsContent() {
         {products.length === 0 ? (
           <p className="text-sm text-zinc-500">{t('Aucun produit pour l’instant.')}</p>
         ) : (
-          <ul className="flex flex-col gap-2">
-            {products.map((p) => (
-              <ProductAdminRow key={p.id} product={p} />
-            ))}
-          </ul>
+          <ProductAdminList products={products} />
         )}
       </section>
     </>

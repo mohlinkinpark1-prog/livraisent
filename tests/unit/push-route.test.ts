@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('server-only', () => ({}))
-const insert = vi.fn()
+const rpc = vi.fn()
 let claims: { sub: string } | null = { sub: 'u1' }
 vi.mock('@/lib/supabase/server', () => ({
   createServerSupabase: async () => ({
     auth: { getClaims: async () => ({ data: claims ? { claims } : null }) },
-    from: () => ({ insert }),
+    rpc,
   }),
 }))
 
@@ -17,13 +17,13 @@ const req = (body: unknown) => new Request('http://localhost/api/push/subscribe'
 describe('POST /api/push/subscribe', () => {
   beforeEach(() => {
     claims = { sub: 'u1' }
-    insert.mockReset().mockResolvedValue({ error: null })
+    rpc.mockReset().mockResolvedValue({ error: null })
   })
 
   it('401 si non connecté', async () => {
     claims = null
     expect((await POST(req(valid))).status).toBe(401)
-    expect(insert).not.toHaveBeenCalled()
+    expect(rpc).not.toHaveBeenCalled()
   })
 
   it('400 sans endpoint', async () => {
@@ -34,11 +34,13 @@ describe('POST /api/push/subscribe', () => {
   it('enregistre l’abonnement et répond 204', async () => {
     const res = await POST(req(valid))
     expect(res.status).toBe(204)
-    expect(insert).toHaveBeenCalledWith({ user_id: 'u1', endpoint: valid.endpoint, keys: valid.keys })
+    expect(rpc).toHaveBeenCalledWith('register_push_device', { p_endpoint: valid.endpoint, p_keys: valid.keys })
   })
 
-  it('déjà enregistré → 204 aussi', async () => {
-    insert.mockResolvedValueOnce({ error: { code: '23505', message: 'duplicate' } })
-    expect((await POST(req(valid))).status).toBe(204)
+  it('adresse refusée par la base → 400, autre erreur → 500', async () => {
+    rpc.mockResolvedValueOnce({ error: { code: '23514', message: 'check' } })
+    expect((await POST(req(valid))).status).toBe(400)
+    rpc.mockResolvedValueOnce({ error: { code: '42501', message: 'refus' } })
+    expect((await POST(req(valid))).status).toBe(500)
   })
 })

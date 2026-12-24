@@ -99,21 +99,25 @@ begin
 end;
 $$;
 
-create function private.guard_second_course() returns trigger
+-- Le contrôle de 0064 reste : jamais sa propre commande, un seul livreur à la fois au même
+-- instant. Seule la règle « une course à la fois » laisse passer une deuxième sur le trajet.
+create or replace function private.guard_driver_assignment() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  perform private.check_second_course(new.driver_id, new.id);
-  return new;
-exception when raise_exception then
-  if auth.uid() is distinct from new.driver_id then
-    raise exception 'Ce livreur n''est plus disponible'; -- vu par le client (contre-offre)
+  if private.same_person(new.driver_id, new.customer_id) then
+    raise exception 'Vous ne pouvez pas livrer votre propre commande';
   end if;
-  raise;
+  begin
+    perform private.check_second_course(new.driver_id, new.id);
+  exception when raise_exception then
+    if auth.uid() is distinct from new.driver_id then
+      raise exception 'Ce livreur n''est plus disponible'; -- vu par le client (contre-offre)
+    end if;
+    raise;
+  end;
+  return new;
 end;
 $$;
-create trigger orders_guard_second_course before update of driver_id on public.orders
-  for each row when (old.driver_id is null and new.driver_id is not null)
-  execute function private.guard_second_course();
 
 create function private.guard_second_counter_offer() returns trigger
 language plpgsql security definer set search_path = '' as $$
@@ -125,7 +129,7 @@ $$;
 create trigger fee_counter_offers_guard_second before insert on public.fee_counter_offers
   for each row execute function private.guard_second_counter_offer();
 
--- 0008, sans « une course à la fois » : le déclencheur ci-dessus décide
+-- 0008, sans « une course à la fois » : guard_driver_assignment décide
 create or replace function public.driver_accept_order(p_order_id uuid) returns public.orders
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -190,6 +194,7 @@ language sql stable security definer set search_path = '' as $$
     from mine, public.orders o
     where cardinality(mine.ids) = 1 and private.is_active_driver()
       and o.status = 'ready' and o.driver_id is null and o.ready_at <= now()
+      and not private.same_person(auth.uid(), o.customer_id)
     order by o.ready_at limit 50
   ) c
   where c.km is not null;
@@ -235,7 +240,7 @@ create trigger order_tracking_share_position after insert or update on public.or
   for each row when (pg_trigger_depth() = 0) execute function private.share_driver_position();
 
 revoke all on function private.second_course_km(uuid, uuid, uuid), private.check_second_course(uuid, uuid),
-  private.guard_second_course(), private.guard_second_counter_offer(), private.mark_shared_courses(),
+  private.guard_second_counter_offer(), private.mark_shared_courses(),
   private.share_driver_position() from public, anon, authenticated;
 revoke all on function public.my_second_courses() from public, anon;
 grant execute on function public.my_second_courses() to authenticated;

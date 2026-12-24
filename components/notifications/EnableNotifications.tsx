@@ -31,6 +31,15 @@ function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
   return out
 }
 
+async function saveDevice(sub: PushSubscription): Promise<void> {
+  const res = await fetch('/api/push/subscribe', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(sub.toJSON()),
+  })
+  if (!res.ok) throw new Error('Appareil non enregistré')
+}
+
 /**
  * Bouton « Activer les notifications » : demande la permission, abonne
  * l'appareil et l'enregistre côté serveur. Sur iPhone pas installé, explique
@@ -48,8 +57,11 @@ export function EnableNotifications({ reason }: { reason: string }) {
     navigator.serviceWorker.ready
       .then((reg) => reg.pushManager.getSubscription())
       .then((sub) => {
-        if (Notification.permission === 'denied') setState('denied')
-        else setState(sub && Notification.permission === 'granted' ? 'on' : 'off')
+        if (Notification.permission === 'denied') return setState('denied')
+        if (!sub || Notification.permission !== 'granted') return setState('off')
+        setState('on')
+        // Le compte a pu changer sur cet appareil : on le rattache à la personne connectée
+        void saveDevice(sub).catch(() => {})
       })
       .catch(() => setState('off'))
   }, [support])
@@ -87,12 +99,7 @@ export function EnableNotifications({ reason }: { reason: string }) {
       const sub =
         (await reg.pushManager.getSubscription()) ??
         (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY!) }))
-      const res = await fetch('/api/push/subscribe', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(sub.toJSON()),
-      })
-      if (!res.ok) throw new Error()
+      await saveDevice(sub)
       setState('on')
     } catch {
       setError((await isBrave()) ? BRAVE_PUSH_HELP : 'Impossible d’activer les notifications sur cet appareil, réessayez.')

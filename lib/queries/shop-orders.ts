@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { OrderStatus } from '@/lib/types'
+import { allRows } from '@/lib/queries/all-rows'
 import { statsSince, summarizeShopStats, type ShopStats, type StatOrder } from '@/lib/shop/stats'
 
 export type ShopOrder = {
@@ -53,24 +54,28 @@ export function groupShopOrders(orders: ShopOrder[]): ShopOrderGroups {
  */
 export async function getShopOrders(supabase: SupabaseClient, shopId: string, now: Date): Promise<ShopOrderGroups> {
   const since = startOfDayAlgiers(now)
-  const { data, error } = await supabase
-    .from('orders')
-    .select(COLUMNS)
-    .eq('shop_id', shopId)
-    .or(`status.in.(${OPEN.join(',')}),created_at.gte.${since}`)
-    .order('created_at', { ascending: true })
-    .limit(200)
+  const mine = () => supabase.from('orders').select(COLUMNS).eq('shop_id', shopId).order('created_at', { ascending: true }).order('id')
+  const [open, done] = await Promise.all([
+    allRows<ShopOrder>((from, to) => mine().in('status', OPEN).range(from, to)),
+    // Une commande d'hier soir livrée ce matin compte aujourd'hui
+    allRows<ShopOrder>((from, to) => mine().or(`delivered_at.gte.${since},cancelled_at.gte.${since}`).range(from, to)),
+  ])
+  const error = open.error ?? done.error
   if (error) throw new Error(`Impossible de charger les commandes : ${error.message}`)
-  return groupShopOrders((data ?? []) as ShopOrder[])
+  return groupShopOrders([...open.data, ...done.data])
 }
 
 /** Commandes des 30 derniers jours pour les statistiques (RLS : la boutique). */
 export async function getShopStats(supabase: SupabaseClient, shopId: string, now: Date): Promise<ShopStats> {
-  const { data } = await supabase
-    .from('orders')
-    .select('status, created_at, shop_amount_dzd, items:order_items(product_name, quantity, line_total_dzd)')
-    .eq('shop_id', shopId)
-    .gte('created_at', statsSince(now))
-    .limit(2000)
-  return summarizeShopStats((data ?? []) as StatOrder[], now)
+  const { data } = await allRows<StatOrder>((from, to) =>
+    supabase
+      .from('orders')
+      .select('status, created_at, shop_amount_dzd, items:order_items(product_name, quantity, line_total_dzd)')
+      .eq('shop_id', shopId)
+      .gte('created_at', statsSince(now))
+      .order('created_at')
+      .order('id')
+      .range(from, to),
+  )
+  return summarizeShopStats(data, now)
 }

@@ -85,13 +85,14 @@ export function rankOffers(courses: Course[], driver: Point | null): CourseOffer
     })
 }
 
-/** Courses prêtes sans livreur (RLS : visibles des seuls livreurs actifs). */
-export async function getOpenCourses(supabase: SupabaseClient, driver: Point | null): Promise<CourseOffer[]> {
+/** Courses prêtes sans livreur, sauf ses propres commandes (RLS : visibles des seuls livreurs actifs). */
+export async function getOpenCourses(supabase: SupabaseClient, driver: Point | null, driverId: string): Promise<CourseOffer[]> {
   const { data, error } = await supabase
     .from('orders')
     .select(COLUMNS)
     .eq('status', 'ready')
     .is('driver_id', null)
+    .neq('customer_id', driverId)
     .lte('ready_at', new Date().toISOString()) // courses programmées : visibles 30 min avant
     .order('ready_at', { ascending: true })
     .limit(50)

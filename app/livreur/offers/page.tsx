@@ -34,7 +34,7 @@ async function OffersContent() {
   const position = driver.current_lat !== null && driver.current_lng !== null ? { lat: driver.current_lat, lng: driver.current_lng } : null
   const [current, open, myCounters, points, zones] = await Promise.all([
     getCurrentCourses(supabase, profile.id),
-    getOpenCourses(supabase, position),
+    getOpenCourses(supabase, position, profile.id),
     getMyCounterOffers(supabase, profile.id),
     getMyPoints(supabase),
     getDemandZones(supabase),
