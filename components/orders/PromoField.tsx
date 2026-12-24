@@ -26,11 +26,11 @@ export function PromoField({
 
   if (promo) {
     return (
-      <p className="flex items-center justify-between gap-3 rounded-lg bg-brand-soft px-3 py-2 text-sm">
+      <p className="flex items-center justify-between gap-3 rounded-xl bg-brand-soft px-3 py-2 text-sm">
         <span>
           {t('Code {code} : jusqu’à {amount} de réduction sur la livraison', { code: promo.code, amount: formatDzd(promo.discountDzd, t) })}
         </span>
-        <button type="button" onClick={() => onChange(null)} className="min-h-11 px-2 text-link underline">
+        <button type="button" onClick={() => onChange(null)} className="text-action px-3">
           {t('Retirer')}
         </button>
       </p>
@@ -74,7 +74,7 @@ export function PromoField({
           autoCapitalize="characters"
           autoComplete="off"
           aria-invalid={error !== null}
-          className="min-w-0 flex-1 border bg-surface px-4 py-3 text-base uppercase"
+          className="min-w-0 flex-1 border bg-field px-4 py-3 text-base uppercase"
         />
         <button type="button" onClick={apply} disabled={pending || !code.trim()} className="btn-ghost">
           {pending ? '…' : t('Appliquer')}

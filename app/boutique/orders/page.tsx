@@ -21,7 +21,7 @@ async function Group({ title, orders, empty, freeTrial }: { title: string; order
   if (orders.length === 0 && !empty) return null
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-medium">
+      <h2 className="text-lg font-bold">
         {t(title)} <span className="text-zinc-500">({orders.length})</span>
       </h2>
       {orders.length === 0 ? (
@@ -39,7 +39,7 @@ async function MoneyToReceive({ dues, drivers }: { dues: Due[]; drivers: Record<
   if (dues.length === 0) return null
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-medium">{t('Argent à recevoir')}</h2>
+      <h2 className="text-lg font-bold">{t('Argent à recevoir')}</h2>
       <ul className="flex flex-col gap-3">
         {dues.map((d) => (
           <li key={d.driverId} className="card flex flex-wrap items-center justify-between gap-3 p-4">
@@ -78,14 +78,14 @@ async function OrdersContent() {
   return (
     <>
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-3xl font-bold">{t('Commandes')}</h1>
+        <h1 className="text-3xl leading-tight font-bold text-balance">{t('Commandes')}</h1>
         <div className="flex items-center gap-3">
           <RefreshButton />
         </div>
       </header>
       {points && !points.canAccept && <PointsCard points={points} role="boutique" now={now} t={t} />}
       {!shop.is_open && (
-        <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
+        <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm">
           {t('Votre boutique est fermée : vous ne recevez pas de nouvelle commande.')}
         </p>
       )}

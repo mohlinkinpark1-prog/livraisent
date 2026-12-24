@@ -30,7 +30,7 @@ export function PointsWeek({ days, trial, t, locale }: { days: PointsDay[]; tria
   return (
     <section className="card flex flex-col gap-3 p-4">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="font-medium">{t('Points utilisés, 7 jours')}</h2>
+        <h2 className="text-lg font-bold">{t('Points utilisés, 7 jours')}</h2>
         <bdi className="text-xl font-bold tabular-nums">{total}</bdi>
       </div>
       {trial && <p className="-mt-2 text-sm text-zinc-500">{t('Gratuits pendant l’essai : voici ce qu’ils auraient coûté.')}</p>}

@@ -27,7 +27,7 @@ export function ReferralCard({ referral, rewards, t }: { referral: Referral; rew
         {t('Amis parrainés : {n}', { n: referral.friends })}
       </p>
       {rewards.length > 0 && (
-        <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
+        <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm">
           {t('Réductions à utiliser : {n}. Elles vous sont proposées quand vous commandez.', { n: rewards.length })}
         </p>
       )}

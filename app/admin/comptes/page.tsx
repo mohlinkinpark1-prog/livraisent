@@ -91,7 +91,7 @@ async function Accounts({ searchParams }: { searchParams: Promise<Search> }) {
 export default function AccountsPage({ searchParams }: { searchParams: Promise<Search> }) {
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
-      <h1 className="text-3xl font-bold">Comptes</h1>
+      <h1 className="text-3xl leading-tight font-bold text-balance">Comptes</h1>
       <Suspense fallback={<p className="text-zinc-500">Chargement…</p>}>
         <Accounts searchParams={searchParams} />
       </Suspense>

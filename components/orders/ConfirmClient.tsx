@@ -8,7 +8,7 @@ import { useT } from '@/components/i18n/LocaleProvider'
 import { errorBox, primaryButton, secondaryButton } from '@/components/shop/boutique-ui'
 import { AUTO_CONFIRM, confirmUrl, orderRef, whatsappUrl } from '@/lib/whatsapp'
 
-const notice = 'rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200'
+const notice = 'rounded-xl bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200'
 
 /** Rappel court sur une carte de course ou de commande. */
 export function UnconfirmedBadge() {
@@ -22,7 +22,7 @@ export function ConfirmByWhatsApp({ orderId, phone }: { orderId: string; phone: 
   const text = t('Bonjour Wassalli, je confirme ma commande n° {ref}. Mon numéro : {phone}', { ref: orderRef(orderId), phone: phone ?? '' })
   return (
     <section aria-labelledby="confirmer" className="card flex flex-col gap-3 p-4">
-      <h2 id="confirmer" className="text-lg font-semibold">
+      <h2 id="confirmer" className="text-lg font-bold">
         {t('Confirmez votre commande sur WhatsApp')}
       </h2>
       <p className="text-sm">
@@ -66,7 +66,7 @@ export function DriverConfirmClient({ orderId, phone }: { orderId: string; phone
   const text = t('Bonjour, je suis votre livreur Wassalli. Confirmez-vous votre commande n° {ref} ? Répondez OUI et je m’en occupe.', { ref: orderRef(orderId) })
   return (
     <section aria-labelledby="confirmer" className="card flex flex-col gap-3 p-4">
-      <h2 id="confirmer" className="text-lg font-semibold">
+      <h2 id="confirmer" className="text-lg font-bold">
         {t('Client pas encore confirmé')}
       </h2>
       <p className={notice}>{t('N’achetez rien et ne récupérez rien avant sa réponse. S’il ne répond pas, rendez la course.')}</p>

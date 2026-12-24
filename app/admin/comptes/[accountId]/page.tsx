@@ -35,7 +35,7 @@ async function Account({ params }: Props) {
   return (
     <>
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold">
+        <h1 className="text-3xl leading-tight font-bold text-balance">
           <bdi>{account.full_name || 'Sans nom'}</bdi>
         </h1>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
@@ -50,27 +50,27 @@ async function Account({ params }: Props) {
       </header>
 
       <section className="card flex flex-col gap-3 p-4">
-        <h2 className="text-lg font-semibold">Personne</h2>
+        <h2 className="text-lg font-bold">Personne</h2>
         <ProfileForm fullName={account.full_name} phone={account.phone} accountId={account.id} />
       </section>
 
       {driver && (
         <section className="card flex flex-col gap-3 p-4">
-          <h2 className="text-lg font-semibold">Véhicule</h2>
+          <h2 className="text-lg font-bold">Véhicule</h2>
           <VehicleForm vehicle={driver.vehicle_type} plate={driver.plate_number} accountId={account.id} />
         </section>
       )}
 
       {shop && (
         <section className="card flex flex-col gap-3 p-4">
-          <h2 className="text-lg font-semibold">Boutique</h2>
+          <h2 className="text-lg font-bold">Boutique</h2>
           <ShopDetailsForm shop={shop} adminOwnerId={account.id} />
         </section>
       )}
 
       {account.role !== 'admin' && (
         <section className="card flex flex-col items-start gap-3 p-4">
-          <h2 className="text-lg font-semibold">{account.is_active ? 'Bloquer ou supprimer' : 'Compte bloqué'}</h2>
+          <h2 className="text-lg font-bold">{account.is_active ? 'Bloquer ou supprimer' : 'Compte bloqué'}</h2>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             Un compte désactivé ne peut plus rien faire, mais vous pouvez le réactiver. Une suppression est définitive.
           </p>

@@ -15,7 +15,7 @@ export function DriverRegisterForm() {
 
   return (
     <form
-      className="flex flex-col gap-4"
+      className="card flex flex-col gap-4 p-4"
       onSubmit={(e) => {
         e.preventDefault()
         setError(null)
@@ -31,8 +31,8 @@ export function DriverRegisterForm() {
           {VEHICLE_TYPES.map((v) => (
             <label
               key={v}
-              className={`flex min-h-12 cursor-pointer items-center justify-center rounded-xl border px-3 font-medium ${
-                vehicle === v ? 'border-link bg-brand-soft text-link' : 'border-zinc-300 dark:border-zinc-700'
+              className={`flex min-h-14 cursor-pointer items-center justify-center rounded-2xl border px-3 font-semibold has-focus-visible:outline-2 ${
+                vehicle === v ? 'border-brand bg-brand text-brand-fg' : 'border-field-line bg-card'
               }`}
             >
               <input type="radio" name="vehicle" value={v} checked={vehicle === v} onChange={() => setVehicle(v)} className="sr-only" />

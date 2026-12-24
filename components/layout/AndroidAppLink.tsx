@@ -13,9 +13,11 @@ export function AndroidAppLink() {
     // <a> et non <Link> : /decouvrir est une page statique hors de l'app
     <a
       href={`${locale === 'ar' ? '/decouvrir/ar' : '/decouvrir'}#application`}
-      className="card flex w-full items-center gap-4 p-4 transition hover:shadow-lift"
+      className="card flex w-full items-center gap-4 px-4 py-3 transition hover:shadow-lift"
     >
-      <Smartphone aria-hidden className="h-6 w-6 shrink-0 text-link" />
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-soft text-link">
+        <Smartphone aria-hidden className="h-5 w-5" />
+      </span>
       <span className="flex-1">
         <span className="block font-semibold">{t('Application Android')}</span>
         <span className="block text-sm text-zinc-500">{t('À télécharger et installer sur votre téléphone')}</span>

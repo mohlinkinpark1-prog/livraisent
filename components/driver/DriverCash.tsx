@@ -7,7 +7,7 @@ import { formatDzd } from '@/lib/money'
 export function DriverCash({ cashTodayDzd, dues, t }: { cashTodayDzd: number; dues: Due[]; t: T }) {
   return (
     <section className="card flex flex-col gap-3 p-4">
-      <h2 className="font-medium">{t('Ma caisse')}</h2>
+      <h2 className="text-lg font-bold">{t('Ma caisse')}</h2>
       <dl className="grid grid-cols-2 gap-3">
         <div>
           <dt className="text-sm text-zinc-500">{t('Encaissé aujourd’hui')}</dt>

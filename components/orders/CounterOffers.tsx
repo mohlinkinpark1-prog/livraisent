@@ -115,7 +115,7 @@ export function CounterOffers({ orderId, subtotalDzd, proposedFeeDzd, discountDz
 
   return (
     <section aria-labelledby="contre-offres" className="flex flex-col gap-2 card p-4">
-      <h2 id="contre-offres" className="font-medium">
+      <h2 id="contre-offres" className="text-lg font-bold">
         {t('Des livreurs proposent un autre prix')}
       </h2>
       <p className="text-sm text-zinc-500">{t('Vous aviez proposé {fee}.', { fee: formatDzd(proposedFeeDzd, t) })}</p>

@@ -1,67 +1,100 @@
 @import "tailwindcss";
 
 /*
- * Thème Wassalli « Neumorphism » (règle 60-30-10, le même pour tous les espaces) :
- *   60 % --surface (gris bleuté doux, fond des pages ET des cartes)
- *   30 % --brand   (ardoise : menu actif, liens, titres mis en avant)
- *   10 % --accent  (orange : boutons d'action principaux seulement)
- * Les cartes ne sont pas blanches : elles sortent du fond grâce à deux ombres,
- * une claire en haut à gauche et une sombre en bas à droite ; les champs sont
- * « creusés » avec les mêmes ombres à l'intérieur.
- * L'orange #C94218 garde 4,9:1 avec le texte blanc.
+ * Thème Wassalli « relief doux » (règle 60-30-10, le même pour tous les espaces) :
+ *   60 % --surface / --card (gris bleuté pour la page, presque blanc pour les cartes)
+ *   30 % --brand  (bleu nuit : panneaux de tête, onglet actif, choix sélectionnés)
+ *   10 % --accent (orange : l'action principale, les prix en promo, l'étape en cours)
+ * Trois niveaux se lisent d'un coup d'œil : la page, la carte posée dessus, et le
+ * champ à remplir (blanc avec un vrai contour, 3:1 au moins sur la carte).
+ * Vert, ambre et rouge ne servent qu'aux états (ouvert, attention, erreur).
+ * Couleur du texte orange : --accent-ink, jamais --accent (illisible en sombre).
+ * tests/unit/theme-contrast.test.ts vérifie ces contrastes.
  */
 :root {
-  --background: #e4e9f0;
-  --foreground: #1f2937;
+  --background: #e9eef5;
+  --foreground: #17212f;
 
-  --surface: #e4e9f0;
+  --surface: #e9eef5;
+  --card: #fbfcfe;
+  --field: #ffffff;
+  --line: #d5dde9;
+  --field-line: #7f8ca1;
   --neu-light: #ffffff;
-  --neu-dark: #b9c3d2;
-  --brand: #2d3a4f;
+  --neu-dark: #c2ccdb;
+  --brand: #1f2e47;
   --brand-fg: #ffffff;
-  --brand-soft: #d5dce7;
-  --link: #2d3a4f;
+  --brand-muted: #c3cee0;
+  --brand-soft: #dae3f0;
+  --link: #24395c;
   --accent: #c94218;
   --accent-hover: #a9360f;
   --accent-fg: #ffffff;
-  /* Texte secondaire : ≥ 4,5:1 sur --surface et --brand-soft (WCAG AA) */
-  --muted: #565c6a;
+  --accent-soft: #fde7dd;
+  --accent-ink: #b0370f;
+  /* Orange vif du logo : dessin seulement, jamais du texte */
+  --flame: #ff5a1f;
+  /* Texte secondaire : ≥ 4,5:1 sur --surface, --card et --brand-soft (WCAG AA) */
+  --muted: #535d6e;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-field: var(--field);
+  --color-line: var(--line);
+  --color-field-line: var(--field-line);
   --color-brand: var(--brand);
   --color-brand-fg: var(--brand-fg);
+  --color-brand-muted: var(--brand-muted);
   --color-brand-soft: var(--brand-soft);
   --color-link: var(--link);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-flame: var(--flame);
+  /* Gris bleutés, de la même famille que la page */
+  --color-zinc-100: #eef2f7;
+  --color-zinc-200: #d5dde9;
+  --color-zinc-300: #b9c4d5;
+  --color-zinc-400: #a5b0c1;
+  --color-zinc-600: #475265;
+  --color-zinc-700: #364155;
+  --color-zinc-800: #2f3949;
+  --color-zinc-900: #1a212b;
   /* text-zinc-500 suit le thème : lisible en clair comme en sombre */
   --color-zinc-500: var(--muted);
   --font-sans: var(--font-cairo);
   --font-display: var(--font-cairo);
   --font-mono: var(--font-geist-mono);
   --radius-4xl: 2rem;
-  /* Relief neumorphique : sortie (soft, lift) et creux (inset) */
-  --shadow-soft: 6px 6px 14px var(--neu-dark), -6px -6px 14px var(--neu-light);
-  --shadow-lift: 10px 10px 24px var(--neu-dark), -10px -10px 24px var(--neu-light);
-  --shadow-inset: inset 4px 4px 9px var(--neu-dark), inset -4px -4px 9px var(--neu-light);
+  /* Relief doux : posé (soft), soulevé (lift) et creusé (inset) */
+  --shadow-soft: 0 0 0 1px var(--line), 5px 6px 14px color-mix(in srgb, var(--neu-dark) 55%, transparent), -4px -4px 10px var(--neu-light);
+  --shadow-lift: 0 0 0 1px var(--line), 8px 10px 24px color-mix(in srgb, var(--neu-dark) 85%, transparent), -4px -4px 12px var(--neu-light);
+  --shadow-inset: inset 2px 2px 5px color-mix(in srgb, var(--neu-dark) 60%, transparent), inset -2px -2px 4px var(--neu-light);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #1f242c;
-    --foreground: #e8ecf2;
-    --surface: #1f242c;
-    --neu-light: #2b323d;
-    --neu-dark: #13161b;
-    --brand: #3a4a63;
-    --brand-soft: #2b323d;
-    --link: #ff9a76;
-    --muted: #9aa3b2;
+    --background: #12171f;
+    --foreground: #e9eef6;
+    --surface: #12171f;
+    --card: #1b222d;
+    --field: #12171f;
+    --line: #2f3949;
+    --field-line: #6d7a90;
+    --neu-light: transparent;
+    --neu-dark: #06080b;
+    --brand: #2c4061;
+    --brand-soft: #273245;
+    --link: #c9d8f0;
+    --accent-soft: #3d2319;
+    --accent-ink: #ff9a76;
+    --muted: #a0abbc;
   }
 }
 
@@ -73,8 +106,7 @@ body {
 }
 
 /* ---------------------------------------------------------------------------
- * Socle visuel « haut de gamme » : titres en police d'affichage, champs et
- * cartes arrondis, ombres douces. Les couleurs restent celles du rôle.
+ * Socle visuel : titres, champs, cases à cocher et listes dépliantes.
  * ------------------------------------------------------------------------- */
 @layer base {
   h1,
@@ -90,17 +122,55 @@ body {
   textarea {
     border-radius: 0.875rem;
     min-height: 3rem;
-    border-color: transparent;
-    background-color: var(--surface);
-    box-shadow: var(--shadow-inset);
+    border: 1px solid var(--field-line);
+    background-color: var(--field);
     transition: border-color 150ms, box-shadow 150ms;
   }
   input:not([type="radio"], [type="checkbox"], [type="hidden"], [type="range"], [type="file"]):focus,
   select:focus,
   textarea:focus {
-    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-    box-shadow: var(--shadow-inset), 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent);
+    border-color: var(--accent-ink);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
     outline: none;
+  }
+  ::placeholder {
+    color: var(--muted);
+    opacity: 0.85;
+  }
+  input[type="radio"],
+  input[type="checkbox"] {
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--accent);
+  }
+  /* Liste dépliante : ligne haute comme un doigt, chevron au bout */
+  summary {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    list-style: none;
+    font-weight: 600;
+    cursor: pointer;
+    &::-webkit-details-marker {
+      display: none;
+    }
+    &::after {
+      content: "";
+      width: 0.5rem;
+      height: 0.5rem;
+      margin-inline-end: 0.25rem;
+      flex-shrink: 0;
+      border: solid currentColor;
+      border-width: 0 2px 2px 0;
+      rotate: 45deg;
+      transition: rotate 150ms;
+    }
+  }
+  details[open] > summary::after {
+    rotate: 225deg;
   }
   button,
   [role="button"],
@@ -116,52 +186,114 @@ body {
   }
 }
 
-/* Carte : même couleur que le fond, sortie en relief par deux ombres */
+/* Carte : plus claire que la page, posée dessus par un contour fin et une ombre douce */
 @utility card {
-  background-color: var(--surface);
+  background-color: var(--card);
   border-radius: var(--radius-3xl);
   box-shadow: var(--shadow-soft);
 }
 
-/* Zone creusée (barres de progression, groupes de choix, compteurs) */
+/* Panneau de tête bleu nuit : le premier regard de la page */
+@utility panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-4xl);
+  background-color: var(--brand);
+  background-image: linear-gradient(135deg, color-mix(in srgb, #4d6da3 32%, var(--brand)), var(--brand) 62%);
+  color: var(--brand-fg);
+  box-shadow: 0 12px 28px -12px color-mix(in srgb, var(--brand) 70%, transparent);
+}
+
+/* Zone creusée : pastille d'icône, compteur, bloc dans une carte */
 @utility neu-inset {
-  background-color: var(--surface);
+  background-color: var(--brand-soft);
   box-shadow: var(--shadow-inset);
 }
 
-/* Bouton d'action principal (10 % accent) */
+/* Pastille de choix ; celle qui est choisie passe en bg-brand */
+@utility chip {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  background-color: var(--card);
+  color: var(--foreground);
+  box-shadow: inset 0 0 0 1px var(--field-line);
+  transition: background-color 150ms, color 150ms;
+  &:hover:not(:disabled) {
+    background-color: var(--brand-soft);
+  }
+  &:is([aria-current="page"], [aria-pressed="true"], [aria-checked="true"]) {
+    background-color: var(--brand);
+    color: var(--brand-fg);
+    box-shadow: none;
+  }
+}
+
+/* Lien souligné qui se touche facilement */
+@utility text-action {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Bouton d'action principal (10 % accent) : un seul par écran ou par carte */
 @utility btn-primary {
   display: inline-flex;
   min-height: 3rem;
+  padding-block: 0.375rem;
+  line-height: 1.25;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   border-radius: 9999px;
   padding-inline: 1.5rem;
-  font-weight: 600;
+  font-weight: 700;
   background-color: var(--accent);
-  background-image: linear-gradient(145deg, color-mix(in srgb, #fff 14%, var(--accent)), var(--accent));
   color: var(--accent-fg);
-  box-shadow: 5px 5px 12px var(--neu-dark), -5px -5px 12px var(--neu-light);
+  box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--accent) 75%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.22);
   transition: transform 150ms, background-color 150ms, box-shadow 150ms;
   &:hover:not(:disabled) {
     background-color: var(--accent-hover);
-    background-image: none;
-    transform: translateY(-1px);
   }
   &:active:not(:disabled) {
-    transform: translateY(0);
-    box-shadow: inset 3px 3px 7px rgb(0 0 0 / 0.3), inset -2px -2px 6px rgb(255 255 255 / 0.15);
+    transform: scale(0.98);
+    box-shadow: inset 2px 3px 7px rgb(0 0 0 / 0.3);
   }
+  /* Pas encore possible : gris et lisible, plutôt qu'un orange pâli */
   &:disabled {
-    opacity: 0.6;
+    background-color: var(--color-zinc-200);
+    color: var(--color-zinc-600);
+    box-shadow: none;
+    @media (prefers-color-scheme: dark) {
+      background-color: var(--color-zinc-800);
+      color: var(--color-zinc-400);
+    }
   }
 }
 
-/* Bouton secondaire : contour de la couleur du rôle */
+/* Bouton secondaire, sur la page ou dans une carte */
 @utility btn-ghost {
   display: inline-flex;
   min-height: 3rem;
+  padding-block: 0.375rem;
+  line-height: 1.25;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
@@ -169,14 +301,38 @@ body {
   padding-inline: 1.25rem;
   font-weight: 600;
   color: var(--link);
-  background-color: var(--surface);
-  box-shadow: var(--shadow-soft);
-  transition: box-shadow 150ms;
+  background-color: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--field-line);
+  transition: background-color 150ms, transform 150ms;
   &:hover:not(:disabled) {
-    box-shadow: var(--shadow-lift);
+    background-color: var(--brand-soft);
   }
   &:active:not(:disabled) {
-    box-shadow: var(--shadow-inset);
+    transform: scale(0.98);
+  }
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+/* Petite action dans une carte (modifier, imprimer, annuler…) */
+@utility btn-soft {
+  display: inline-flex;
+  min-height: 2.75rem;
+  padding-block: 0.375rem;
+  line-height: 1.25;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--link);
+  background-color: var(--brand-soft);
+  transition: background-color 150ms;
+  &:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--field-line) 30%, var(--brand-soft));
   }
   &:disabled {
     opacity: 0.6;
@@ -208,7 +364,7 @@ body {
   place-items: center;
   border: 3px solid #fff;
   border-radius: 9999px;
-  background: #2d3a4f;
+  background: #1f2e47;
   color: #fff;
   box-shadow: 0 4px 10px rgb(0 0 0 / 0.3);
   & svg {
@@ -225,7 +381,7 @@ body {
     position: absolute;
     bottom: 0;
     border: 7px solid transparent;
-    border-top: 9px solid #2d3a4f;
+    border-top: 9px solid #1f2e47;
     border-bottom: 0;
   }
 }

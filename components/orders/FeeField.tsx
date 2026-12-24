@@ -40,7 +40,7 @@ export function FeeField({ label, range, km, value, onChange }: {
           value={value}
           onChange={(e) => onChange(e.target.value)}
           aria-invalid={parseFee(value, range) === null}
-          className="border bg-surface px-4 py-3 text-base tabular-nums"
+          className="border bg-field px-4 py-3 text-base tabular-nums"
         />
       </label>
       <p className="text-sm text-zinc-500">

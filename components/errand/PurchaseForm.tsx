@@ -53,7 +53,7 @@ export function PurchaseForm({ orderId, budgetDzd, list }: { orderId: string; bu
 
   return (
     <section aria-labelledby="achats" className="card flex flex-col gap-3 p-4">
-      <h2 id="achats" className="font-semibold">{t('Achats à faire · budget {budget}', { budget: formatDzd(budgetDzd, t) })}</h2>
+      <h2 id="achats" className="text-lg font-bold">{t('Achats à faire · budget {budget}', { budget: formatDzd(budgetDzd, t) })}</h2>
       {list && <p className="text-sm">{list}</p>}
       <p className="text-sm text-zinc-500">
         {t('Prenez le ticket en photo et notez le montant. Le client vous rembourse à la livraison.')}
@@ -72,11 +72,11 @@ export function PurchaseForm({ orderId, budgetDzd, list }: { orderId: string; bu
           max={budgetDzd}
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
-          className="border bg-surface px-4 py-3 text-base tabular-nums"
+          className="border bg-field px-4 py-3 text-base tabular-nums"
         />
       </label>
       {error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
           {t(error)}
         </p>
       )}

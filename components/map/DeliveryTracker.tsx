@@ -123,7 +123,7 @@ export function DeliveryTracker({ status, shop, destination, driverPosition, kin
         fit={fit}
         className="map-under-panel h-[48svh] min-h-72 rounded-none! sm:rounded-3xl!"
       />
-      <div className="relative z-10 -mt-6 flex flex-col gap-3 rounded-t-3xl bg-surface p-4 shadow-[0_-8px_20px_rgb(0_0_0/0.12)] sm:rounded-3xl">
+      <div className="relative z-10 -mt-6 flex flex-col gap-3 rounded-t-3xl bg-card p-4 pb-5 shadow-[0_-8px_20px_rgb(0_0_0/0.12)] sm:rounded-3xl">
         <div className="flex flex-wrap items-center justify-between gap-2">
           {route && live ? (
             <p>
@@ -131,7 +131,7 @@ export function DeliveryTracker({ status, shop, destination, driverPosition, kin
                 {t(status === 'assigned' ? (errand ? 'Arrivée au départ' : 'Arrivée à la boutique') : errand ? 'Arrivée à destination' : 'Arrivée chez vous')}{' '}
                 {t('dans environ')}
               </span>
-              <strong className="block text-3xl leading-tight tabular-nums">{formatDuration(route.durationSeconds, t)}</strong>
+              <strong className="block text-4xl leading-tight font-extrabold tabular-nums">{formatDuration(route.durationSeconds, t)}</strong>
             </p>
           ) : (
             onTheWay && !fresh && <p className="text-zinc-500">{t('En attente de la position du livreur…')}</p>
@@ -140,7 +140,7 @@ export function DeliveryTracker({ status, shop, destination, driverPosition, kin
             <span
               role="status"
               className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium ${
-                fresh.live ? 'bg-brand-soft text-link' : 'bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
+                fresh.live ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200' : 'bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
               }`}
             >
               <span aria-hidden className={`h-2 w-2 rounded-full ${fresh.live ? 'animate-pulse bg-green-600 motion-reduce:animate-none' : 'bg-zinc-500'}`} />
@@ -149,20 +149,20 @@ export function DeliveryTracker({ status, shop, destination, driverPosition, kin
           )}
         </div>
         {onTheWay && approximate && driverPosition?.accuracyM && (
-          <p role="note" className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+          <p role="note" className="rounded-xl bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
             {t('Position approximative du livreur ({accuracy})', { accuracy: formatAccuracy(driverPosition.accuracyM, t) })}
           </p>
         )}
         <div>
           <div aria-hidden className="flex gap-1.5">
             {steps.map((step, i) => (
-              <span key={step.status} className={`h-1.5 flex-1 rounded-full ${i < current ? 'bg-brand' : i === current ? 'bg-accent' : 'bg-zinc-300 dark:bg-zinc-700'}`} />
+              <span key={step.status} className={`h-2 flex-1 rounded-full ${i < current ? 'bg-link' : i === current ? 'bg-accent' : 'bg-zinc-300 dark:bg-zinc-700'}`} />
             ))}
           </div>
-          {onTheWay && <p className="mt-2 font-medium">{t(sentence, { name })}</p>}
+          {onTheWay && <p className="mt-3 text-lg leading-snug font-bold">{t(sentence, { name })}</p>}
         </div>
         {onTheWay && (
-          <div className="flex items-center gap-3 rounded-2xl bg-brand-soft/60 p-3">
+          <div className="flex items-center gap-3 rounded-2xl bg-brand-soft p-3">
             <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-lg font-bold text-brand-fg">
               {name.trim().charAt(0).toUpperCase()}
             </span>
@@ -174,7 +174,7 @@ export function DeliveryTracker({ status, shop, destination, driverPosition, kin
               {driver && <span className="block text-zinc-600 dark:text-zinc-400">{formatRating(driver, t)}</span>}
             </span>
             {chatHref && (
-              <a href={chatHref} aria-label={t('Écrire au livreur')} className="grid size-12 shrink-0 place-items-center rounded-full bg-surface text-link">
+              <a href={chatHref} aria-label={t('Écrire au livreur')} className="grid size-12 shrink-0 place-items-center rounded-full bg-card text-link shadow-soft">
                 <MessageCircle aria-hidden className="h-5 w-5" />
               </a>
             )}

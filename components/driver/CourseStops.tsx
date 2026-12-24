@@ -10,7 +10,7 @@ export function CourseStops({ courses, position, currentId, t }: { courses: Cour
   const stops = planStops(position, courses)
   return (
     <section aria-labelledby="arrets" className="card flex flex-col gap-2 p-4">
-      <h2 id="arrets" className="font-semibold">
+      <h2 id="arrets" className="text-lg font-bold">
         {courses.length > 1 ? t('Vos deux courses, dans l’ordre') : t('Votre autre course')}
       </h2>
       <ol className="flex flex-col gap-2">

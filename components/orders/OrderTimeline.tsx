@@ -55,14 +55,14 @@ export function OrderTimeline({ status, cancelReason, kind = 'shop' }: Props) {
             {!last && (
               <span
                 aria-hidden="true"
-                className={`absolute start-[0.6875rem] top-6 bottom-0 w-0.5 ${index < current ? 'bg-brand' : 'bg-zinc-300 dark:bg-zinc-700'}`}
+                className={`absolute start-[0.6875rem] top-6 bottom-0 w-0.5 ${index < current ? 'bg-link' : 'bg-zinc-300 dark:bg-zinc-700'}`}
               />
             )}
             <span aria-hidden="true" className="relative grid h-6 w-6 shrink-0 place-items-center">
               {now && <span className="absolute inset-0 animate-ping rounded-full bg-accent/30 motion-reduce:animate-none" />}
               <span
-                className={`relative grid place-items-center rounded-full text-[0.625rem] font-bold text-white ${
-                  past ? 'h-5 w-5 bg-brand' : now ? 'h-6 w-6 bg-accent ring-4 ring-accent/20' : 'h-3 w-3 border-2 border-zinc-300 dark:border-zinc-600'
+                className={`relative grid place-items-center rounded-full text-[0.625rem] font-bold ${
+                  past ? 'h-5 w-5 bg-link text-card' : now ? 'h-6 w-6 bg-accent ring-4 ring-accent/20' : 'h-3 w-3 border-2 border-zinc-300 dark:border-zinc-600'
                 }`}
               >
                 {past && '✓'}

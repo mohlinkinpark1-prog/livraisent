@@ -19,11 +19,11 @@ export function SearchForm({ t, defaultValue = '', className = '' }: { t: T; def
           autoComplete="off"
           enterKeyHint="search"
           maxLength={80}
-          className="w-full rounded-full border bg-surface py-3 ps-12 pe-4 text-base text-foreground"
+          className="w-full min-h-13 rounded-full border bg-field py-3 ps-12 pe-4 text-base text-foreground"
         />
       </label>
       {/* mobile : une flèche, pour laisser la place au texte d'exemple */}
-      <button type="submit" aria-label={t('Chercher')} className="btn-primary min-h-12 shrink-0 px-4 sm:px-6">
+      <button type="submit" aria-label={t('Chercher')} className="btn-primary min-h-13 shrink-0 px-4.5 sm:px-6">
         <ArrowRight aria-hidden className="h-5 w-5 rtl:rotate-180 sm:hidden" />
         <span aria-hidden className="hidden sm:inline">{t('Chercher')}</span>
       </button>

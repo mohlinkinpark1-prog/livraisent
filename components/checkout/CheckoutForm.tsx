@@ -100,10 +100,10 @@ export function CheckoutForm({ feeRange, rewards, savedAddresses = null }: { fee
 
   return (
     <div className="flex flex-col gap-4">
-      <section className="flex flex-col gap-2">
-        <h2 className="font-medium">{t('Votre commande')}</h2>
+      <section className="card flex flex-col gap-3 p-4">
+        <h2 className="text-lg font-bold">{t('Votre commande')}</h2>
         {groups.length > 1 && (
-          <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
+          <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm">
             {t('{n} boutiques : vous payez une livraison par boutique.', { n: groups.length })}
           </p>
         )}
@@ -122,19 +122,19 @@ export function CheckoutForm({ feeRange, rewards, savedAddresses = null }: { fee
             </ul>
           </div>
         ))}
-        <Link href="/cart" className="text-sm text-link underline">
+        <Link href="/cart" className="text-action self-start">
           {t('Modifier le panier')}
         </Link>
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="font-medium">{t('Adresse de livraison')}</h2>
+      <section className="card flex flex-col gap-3 p-4">
+        <h2 className="text-lg font-bold">{t('Adresse de livraison')}</h2>
         <AddressBook saved={saved} value={address} place={place} onPick={pickSaved} onSaved={setSaved}>
           <AddressPicker value={address} onChange={chooseAddress} />
           {address && <PlaceFields place={place} onChange={setPlace} />}
         </AddressBook>
         {groups.filter((g) => tooFar.includes(g.shopId)).map((g) => (
-          <p key={g.shopId} role="alert" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+          <p key={g.shopId} role="alert" className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
             <bdi>{g.shopName}</bdi> : {t('Cette boutique ne livre pas aussi loin')}
           </p>
         ))}
@@ -145,13 +145,13 @@ export function CheckoutForm({ feeRange, rewards, savedAddresses = null }: { fee
             onChange={(e) => setNotes(e.target.value)}
             maxLength={500}
             rows={2}
-            className="border bg-surface px-4 py-3 text-base"
+            className="border bg-field px-4 py-3 text-base"
           />
         </label>
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="font-medium">{t('Prix de la livraison')}</h2>
+      <section className="card flex flex-col gap-3 p-4">
+        <h2 className="text-lg font-bold">{t('Prix de la livraison')}</h2>
         {groups.map((g, i) => (
           <FeeField
             key={g.shopId}
@@ -166,7 +166,7 @@ export function CheckoutForm({ feeRange, rewards, savedAddresses = null }: { fee
         <PromoField promo={promo} onChange={setPromo} rewards={rewards} />
       </section>
 
-      <section className="flex flex-col gap-1 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+      <section className="card flex flex-col gap-2 p-4">
         <div className="flex justify-between">
           <span>{t('Sous-total')}</span>
           <span className="tabular-nums">{formatDzd(subtotal, t)}</span>
@@ -176,20 +176,20 @@ export function CheckoutForm({ feeRange, rewards, savedAddresses = null }: { fee
           <span className="tabular-nums">{formatDzd(deliveryFeeDzd, t)}</span>
         </div>
         {promo && (
-          <div className="flex justify-between text-link">
+          <div className="flex justify-between font-semibold text-emerald-800 dark:text-emerald-400">
             <span>{t('Code promo')}</span>
             <span className="tabular-nums"><bdi>{'\u200e'}−{formatDzd(discountDzd, t)}</bdi></span>
           </div>
         )}
-        <div className="flex justify-between text-lg font-semibold">
+        <div className="flex items-baseline justify-between gap-3 border-t border-line pt-3 text-xl font-bold">
           <span>{t('Total à payer au livreur')}</span>
-          <span className="tabular-nums">{formatDzd(subtotal + deliveryFeeDzd - discountDzd, t)}</span>
+          <span className="whitespace-nowrap tabular-nums">{formatDzd(subtotal + deliveryFeeDzd - discountDzd, t)}</span>
         </div>
         <p className="text-sm text-zinc-500">{t('Paiement en espèces à la livraison.')}</p>
       </section>
 
       {error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
           {t(error)}
         </p>
       )}

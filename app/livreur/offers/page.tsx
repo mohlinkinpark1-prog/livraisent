@@ -22,7 +22,7 @@ async function OffersContent() {
   if (!driver?.is_online) {
     return (
       <>
-        <h1 className="text-3xl font-bold">{t('Courses disponibles')}</h1>
+        <h1 className="text-3xl leading-tight font-bold text-balance">{t('Courses disponibles')}</h1>
         <p className="text-zinc-600 dark:text-zinc-400">{t('Vous êtes hors ligne : passez en ligne pour voir les courses.')}</p>
         <Link href="/livreur" className="text-link underline">
           {t('Aller à mon espace')}
@@ -47,17 +47,17 @@ async function OffersContent() {
   return (
     <>
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-3xl font-bold">{t('Courses disponibles')}</h1>
+        <h1 className="text-3xl leading-tight font-bold text-balance">{t('Courses disponibles')}</h1>
         <RefreshButton />
       </header>
       {current.length > 0 && (
-        <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
+        <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm">
           {current.length > 1
             ? t('Vous avez déjà deux courses : livrez-en une avant d’en prendre une autre.')
             : second.size > 0
               ? t('Vous avez une course en cours. Vous pouvez en ajouter une, sur le même trajet.')
               : t('Vous avez une course en cours. Aucune autre n’est sur votre trajet pour le moment.')}{' '}
-          <Link href={`/livreur/course/${current[0].id}`} className="font-medium text-link underline">
+          <Link href={`/livreur/course/${current[0].id}`} className="text-action -my-2 inline-flex">
             {t('La reprendre')}
           </Link>
         </p>

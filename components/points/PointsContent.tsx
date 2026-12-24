@@ -84,7 +84,7 @@ export async function PointsContent({ role }: { role: 'boutique' | 'livreur' }) 
       {week.some((d) => d.points > 0) && <PointsWeek days={week} trial={state.kind === 'trial'} t={t} locale={locale} />}
 
       <section className="card flex flex-col gap-2 p-4 text-sm">
-        <h2 className="text-base font-medium">{t('Comment ça marche')}</h2>
+        <h2 className="text-lg font-bold">{t('Comment ça marche')}</h2>
         <ul className="list-disc ps-5">
           <li>{role === 'boutique' ? t('1 point par tranche de 100 DA de produits, sans la livraison.') : t('1 point par tranche de 100 DA de livraison, sans les produits.')}</li>
           <li>{role === 'boutique' ? t('Exemple : 1 450 DA de produits = 14 points.') : t('Exemple : 250 DA de livraison = 2 points.')}</li>
@@ -96,7 +96,7 @@ export async function PointsContent({ role }: { role: 'boutique' | 'livreur' }) 
       <RechargeForm packs={packs} paymentInfo={paymentInfo} last={last} />
 
       <section className="card flex flex-col gap-2 p-4">
-        <h2 className="font-medium">{t('Historique des points')}</h2>
+        <h2 className="text-lg font-bold">{t('Historique des points')}</h2>
         {entries.length === 0 ? (
           <p className="text-sm text-zinc-500">{t('Aucun mouvement pour le moment.')}</p>
         ) : (

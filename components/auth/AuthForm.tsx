@@ -13,7 +13,7 @@ const INTENTS: Array<{ value: SignupIntent; title: string; text: string }> = [
 ]
 
 const input =
-  'w-full border bg-surface px-4 py-2 text-base'
+  'w-full border bg-field px-4 py-2 text-base'
 
 export function AuthForm({ mode, next, intent = 'client' }: { mode: 'login' | 'signup'; next: string; intent?: SignupIntent }) {
   const t = useT()
@@ -25,7 +25,7 @@ export function AuthForm({ mode, next, intent = 'client' }: { mode: 'login' | 's
   return (
     <form action={action} className="card flex w-full max-w-md flex-col gap-4 p-5 sm:p-6">
       <div>
-        <h1 className="text-3xl font-bold">{mode === 'login' ? t('Bon retour') : t('Créer un compte')}</h1>
+        <h1 className="text-3xl leading-tight font-bold text-balance">{mode === 'login' ? t('Bon retour') : t('Créer un compte')}</h1>
         <p className="mt-1 text-sm text-zinc-500">{mode === 'login' ? t('Connectez-vous pour continuer.') : t('C’est gratuit et ça prend une minute.')}</p>
       </div>
       <input type="hidden" name="next" value={next} />
@@ -37,11 +37,11 @@ export function AuthForm({ mode, next, intent = 'client' }: { mode: 'login' | 's
             {INTENTS.map((i) => (
               <label
                 key={i.value}
-                className="flex min-h-20 cursor-pointer flex-col justify-center rounded-2xl bg-surface p-2 text-center shadow-soft transition has-checked:shadow-inset has-checked:bg-brand-soft has-checked:ring-2 has-checked:ring-link has-focus-visible:ring-2 has-focus-visible:ring-link"
+                className="flex min-h-20 cursor-pointer flex-col justify-center rounded-2xl border border-field-line p-2 text-center transition has-checked:border-brand has-checked:bg-brand has-checked:text-brand-fg has-checked:[&_span]:text-brand-fg has-focus-visible:ring-2 has-focus-visible:ring-link"
               >
                 <input type="radio" name="intent" value={i.value} defaultChecked={i.value === intent} className="sr-only" />
                 <span className="text-sm font-semibold sm:text-base">{t(i.title)}</span>
-                <span className="text-[11px] leading-tight text-zinc-500">{t(i.text)}</span>
+                <span className="text-xs leading-tight text-zinc-500">{t(i.text)}</span>
               </label>
             ))}
           </div>
@@ -70,7 +70,7 @@ export function AuthForm({ mode, next, intent = 'client' }: { mode: 'login' | 's
         />
       </label>
       {mode === 'login' && (
-        <Link href="/mot-de-passe-oublie" className="self-start text-sm text-link underline">
+        <Link href="/mot-de-passe-oublie" className="text-action -my-2 self-start">
           {t('Mot de passe oublié ?')}
         </Link>
       )}
@@ -82,12 +82,12 @@ export function AuthForm({ mode, next, intent = 'client' }: { mode: 'login' | 's
       )}
 
       {state?.error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
           {t(state.error)}
         </p>
       )}
       {state?.info && (
-        <p role="status" className="rounded-lg bg-brand-soft px-3 py-2 text-sm text-link">
+        <p role="status" className="rounded-xl bg-brand-soft px-3 py-2 text-sm text-link">
           {t(state.info)}
         </p>
       )}

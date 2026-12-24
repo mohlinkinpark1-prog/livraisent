@@ -19,10 +19,10 @@ async function ProductsContent() {
   return (
     <>
       <header className="flex flex-col gap-3">
-        <h1 className="text-3xl font-bold">{t('Mes produits')}</h1>
+        <h1 className="text-3xl leading-tight font-bold text-balance">{t('Mes produits')}</h1>
       </header>
-      <section aria-labelledby="ajout" className="flex flex-col gap-2 rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
-        <h2 id="ajout" className="font-medium">
+      <section aria-labelledby="ajout" className="card flex flex-col gap-3 p-4">
+        <h2 id="ajout" className="text-lg font-bold">
           {t('Ajouter un produit')}
         </h2>
         <ProductForm />
@@ -38,7 +38,7 @@ async function ProductsContent() {
         }))}
       />
       <section aria-labelledby="liste" className="flex flex-col gap-2">
-        <h2 id="liste" className="font-medium">
+        <h2 id="liste" className="text-lg font-bold">
           {products.length > 1 ? t('{n} produits', { n: products.length }) : t('{n} produit', { n: products.length })}
         </h2>
         {products.length === 0 ? (

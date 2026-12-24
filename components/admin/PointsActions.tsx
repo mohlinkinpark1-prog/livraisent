@@ -46,7 +46,7 @@ export function RechargeReview({ requestId, amountDzd, name }: { requestId: stri
             <button type="button" disabled={pending} onClick={() => run(() => reviewRecharge(requestId, false, note))} className={secondaryButton}>
               Confirmer le refus
             </button>
-            <button type="button" onClick={() => setRejecting(false)} className="px-3 text-sm underline">
+            <button type="button" onClick={() => setRejecting(false)} className="text-action px-3">
               Retour
             </button>
           </div>

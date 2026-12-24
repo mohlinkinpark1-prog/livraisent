@@ -27,7 +27,7 @@ export function RecipientLink({ orderId, url, phone, code }: { orderId: string; 
 
   return (
     <section aria-labelledby="destinataire" className="card flex flex-col gap-3 p-4">
-      <h2 id="destinataire" className="font-medium">
+      <h2 id="destinataire" className="text-lg font-bold">
         {t('Prévenir le destinataire')}
       </h2>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
@@ -37,7 +37,7 @@ export function RecipientLink({ orderId, url, phone, code }: { orderId: string; 
         <MessageCircle aria-hidden className="h-5 w-5" />
         {t('Envoyer le suivi sur WhatsApp')}
       </a>
-      <button type="button" onClick={renew} disabled={pending} className="inline-flex min-h-11 items-center gap-2 self-start text-sm text-link underline">
+      <button type="button" onClick={renew} disabled={pending} className="text-action self-start">
         <RotateCcw aria-hidden className="h-4 w-4" />
         {pending ? t('Enregistrement…') : t('Envoyé à la mauvaise personne ? Changer le lien')}
       </button>

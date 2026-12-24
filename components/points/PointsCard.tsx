@@ -24,11 +24,13 @@ export function PointsCard({ points, role, now, t }: { points: MyPoints; role: '
   return (
     <Link
       href={`/${role}/points`}
-      className={`flex items-center gap-4 rounded-2xl p-4 ${
-        alert ? 'bg-amber-100 text-amber-950 hover:bg-amber-200 dark:bg-amber-950 dark:text-amber-100' : 'card hover:bg-brand-soft/50'
+      className={`flex items-center gap-4 rounded-3xl p-4 transition ${
+        alert ? 'bg-amber-100 text-amber-950 hover:bg-amber-200 dark:bg-amber-950 dark:text-amber-100' : 'card hover:shadow-lift'
       }`}
     >
-      <Coins aria-hidden className={`h-6 w-6 shrink-0 ${alert ? '' : 'text-link'}`} />
+      <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl ${alert ? 'bg-white/60 dark:bg-black/25' : 'bg-brand-soft text-link'}`}>
+        <Coins aria-hidden className="h-5 w-5" />
+      </span>
       <span className="flex-1">
         <span className="block font-semibold tabular-nums">{title}</span>
         <span className={`block text-sm ${alert ? '' : 'text-zinc-500'}`}>{text}</span>

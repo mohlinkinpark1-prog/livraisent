@@ -1,5 +1,6 @@
 'use client'
 
+import { ShoppingBag } from 'lucide-react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Suspense } from 'react'
@@ -16,7 +17,7 @@ function MissingNotice() {
   const missing = useSearchParams().get('indisponibles')
   if (!missing) return null
   return (
-    <p role="status" className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+    <p role="status" className="rounded-xl bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
       {t('Plus disponibles aujourd’hui : {items}', { items: missing })}
     </p>
   )
@@ -29,7 +30,10 @@ export default function CartPage() {
   if (!cart || cart.lines.length === 0) {
     return (
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center gap-4 p-4 text-center">
-        <h1 className="text-3xl font-bold">{t('Votre panier est vide')}</h1>
+        <span className="grid h-24 w-24 place-items-center rounded-full bg-accent-soft text-accent-ink">
+          <ShoppingBag aria-hidden className="h-10 w-10" />
+        </span>
+        <h1 className="text-3xl leading-tight font-bold text-balance">{t('Votre panier est vide')}</h1>
         <Link href="/" className="btn-primary">
           {t('Voir les boutiques')}
         </Link>
@@ -40,20 +44,20 @@ export default function CartPage() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
       <BackLink href="/" label={t('Toutes les boutiques')} />
-      <h1 className="text-3xl font-bold">{t('Panier')}</h1>
+      <h1 className="text-3xl leading-tight font-bold text-balance">{t('Panier')}</h1>
       <Suspense fallback={null}>
         <MissingNotice />
       </Suspense>
 
       {cartGroups(cart).map((g) => (
-        <section key={g.shopId} className="flex flex-col gap-1">
-          <div className="flex items-baseline justify-between gap-2">
-            <h2 className="font-semibold">{g.shopName}</h2>
-            <Link href={`/shops/${g.shopId}`} className="text-sm text-link underline">
+        <section key={g.shopId} className="card flex flex-col px-4 pt-3 pb-1">
+          <div className="flex flex-wrap items-center justify-between gap-x-3">
+            <h2 className="text-lg font-bold">{g.shopName}</h2>
+            <Link href={`/shops/${g.shopId}`} className="text-action">
               {t('Ajouter des produits')}
             </Link>
           </div>
-          <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+          <ul className="divide-y divide-line border-t border-line">
             {g.lines.map((line) => (
               <CartLineRow key={lineKey(line)} line={line} onQuantity={(q) => saveCart(setQuantity(cart, lineKey(line), q))} />
             ))}
@@ -64,9 +68,10 @@ export default function CartPage() {
         <p className="text-sm text-zinc-500">{t('Une livraison par boutique.')}</p>
       )}
 
-      <div className="flex items-center justify-between border-t border-zinc-200 pt-4 text-lg dark:border-zinc-800">
+      <section className="card flex flex-col gap-3 p-4">
+      <div className="flex items-baseline justify-between text-lg">
         <span>{t('Sous-total')}</span>
-        <span className="font-semibold tabular-nums">{formatDzd(cartTotal(cart), t)}</span>
+        <span className="text-2xl font-bold tabular-nums">{formatDzd(cartTotal(cart), t)}</span>
       </div>
       <p className="text-sm text-zinc-500">
         {t('La livraison s’ajoute à l’étape suivante. Paiement en espèces.')}
@@ -75,18 +80,19 @@ export default function CartPage() {
       <div className="flex flex-col gap-2 sm:flex-row-reverse">
         <Link
           href="/checkout"
-          className="btn-primary sm:flex-1"
+          className="btn-primary min-h-14 text-lg sm:flex-1"
         >
           {t('Commander')}
         </Link>
         <button
           type="button"
           onClick={() => saveCart(null)}
-          className="inline-flex min-h-12 items-center justify-center rounded-full px-5 font-semibold text-zinc-600 ring-1 ring-black/10 transition hover:text-red-600 hover:ring-red-300 dark:text-zinc-300 dark:ring-white/15"
+          className="inline-flex min-h-12 items-center justify-center rounded-full px-5 font-semibold text-red-700 transition hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-950"
         >
           {t('Vider le panier')}
         </button>
       </div>
+      </section>
     </main>
   )
 }

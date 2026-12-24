@@ -49,7 +49,7 @@ async function StatementContent({ searchParams }: Props) {
   return (
     <>
       <header>
-        <h1 className="text-3xl font-bold">{t('Relevé du mois')}</h1>
+        <h1 className="text-3xl leading-tight font-bold text-balance">{t('Relevé du mois')}</h1>
         <p className="text-zinc-500">
           <bdi>{shop.name}</bdi> · {monthName}
         </p>

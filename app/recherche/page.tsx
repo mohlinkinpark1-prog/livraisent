@@ -39,7 +39,7 @@ async function Results({ searchParams }: Props) {
           <ul className="flex flex-wrap gap-2">
             {shops.map((s) => (
               <li key={s.id}>
-                <Link href={`/shops/${s.id}`} className="btn-ghost min-h-10 text-sm">
+                <Link href={`/shops/${s.id}`} className="chip">
                   <bdi>{s.name}</bdi> <ChevronRight aria-hidden className="inline h-4 w-4 rtl:rotate-180" />
                 </Link>
               </li>
@@ -73,7 +73,7 @@ async function Results({ searchParams }: Props) {
                     now={now}
                     action={
                       <span className="flex flex-col items-end gap-1">
-                        <Link href={`/shops/${p.shop.id}`} className="text-xs font-semibold text-link hover:underline">
+                        <Link href={`/shops/${p.shop.id}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-link hover:underline">
                           <bdi>{p.shop.name}</bdi> <ChevronRight aria-hidden className="inline h-4 w-4 rtl:rotate-180" />
                         </Link>
                         <AddToCartButton product={p} shopName={p.shop.name} disabled={!canOrder} />
@@ -98,7 +98,7 @@ export default async function SearchPage({ searchParams }: Props) {
         <BackLink href="/" label={t('Toutes les boutiques')} />
         <CartLink />
       </div>
-      <h1 className="text-3xl font-bold">{t('Recherche')}</h1>
+      <h1 className="text-3xl leading-tight font-bold text-balance">{t('Recherche')}</h1>
       <Suspense fallback={<p className="text-zinc-500">{t('Recherche…')}</p>}>
         <Results searchParams={searchParams} />
       </Suspense>

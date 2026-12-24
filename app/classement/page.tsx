@@ -27,9 +27,9 @@ async function RankingContent() {
       <ol className="card divide-y divide-zinc-200 dark:divide-zinc-800">
         {drivers.map((d) => (
           <li key={d.id} className="flex items-center gap-4 p-4">
-            <span className={`w-8 text-center text-xl font-bold tabular-nums ${d.rank <= 3 ? 'text-link' : 'text-zinc-500'}`}>{d.rank}</span>
+            <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-lg font-bold tabular-nums ${d.rank === 1 ? 'bg-brand text-brand-fg' : 'bg-brand-soft text-link'}`}>{d.rank}</span>
             <span className="flex flex-col text-sm">
-              <span className="font-medium">
+              <span className="text-base font-semibold">
                 {d.first_name ?? t('Livreur')} <span className="font-normal text-zinc-500">· {t(d.vehicle_type)}</span>
               </span>
               {d.rating_avg !== null && <Stars value={d.rating_avg} label={t('{n} sur 5', { n: d.rating_avg })} />}
@@ -49,7 +49,7 @@ export default async function RankingPage() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
       <header>
-        <h1 className="text-3xl font-bold">{t('Classement des livreurs')}</h1>
+        <h1 className="text-3xl leading-tight font-bold text-balance">{t('Classement des livreurs')}</h1>
         <p className="text-sm text-zinc-500">{t('Par note des clients')}</p>
       </header>
       <Suspense fallback={<p className="text-zinc-500">{t('Chargement…')}</p>}>

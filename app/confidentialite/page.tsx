@@ -84,12 +84,12 @@ export default async function PrivacyPage() {
       {texts.map((x) => (
         <article key={x.lang} lang={x.lang} dir={x.lang === 'ar' ? 'rtl' : 'ltr'} className="flex flex-col gap-6">
           <header className="flex flex-col gap-2">
-            <h1 className="text-3xl font-bold">{x.title}</h1>
+            <h1 className="text-3xl leading-tight font-bold text-balance">{x.title}</h1>
             <p>{x.intro}</p>
           </header>
           {x.sections.map(([title, lines]) => (
             <section key={title} className="flex flex-col gap-2">
-              <h2 className="text-xl font-semibold">{title}</h2>
+              <h2 className="text-lg font-bold">{title}</h2>
               <ul className="flex list-disc flex-col gap-1 ps-5">
                 {lines.map((l) => (
                   <li key={l}>{l}</li>

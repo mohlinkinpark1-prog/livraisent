@@ -83,7 +83,7 @@ export function OrderChat({ orderId, userId, role, initialMessages }: Props) {
 
   return (
     <section aria-labelledby="chat" className="card flex flex-col gap-3 p-4">
-      <h2 id="chat" className="scroll-mt-24 font-medium">
+      <h2 id="chat" className="scroll-mt-24 text-lg font-bold">
         {role === 'driver' ? t('Messages avec le client') : t('Messages avec le livreur')}
       </h2>
 
@@ -96,8 +96,8 @@ export function OrderChat({ orderId, userId, role, initialMessages }: Props) {
             return (
               <li key={m.id} className={`flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
                 <span
-                  className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm ${
-                    mine ? 'bg-brand text-brand-fg' : 'bg-black/[0.05] dark:bg-white/[0.08]'
+                  className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-[0.9375rem] ${
+                    mine ? 'bg-brand text-brand-fg' : 'bg-brand-soft'
                   }`}
                 >
                   {m.body}
@@ -116,7 +116,7 @@ export function OrderChat({ orderId, userId, role, initialMessages }: Props) {
             type="button"
             disabled={pending}
             onClick={() => send(t(q))}
-            className="rounded-full border border-black/10 px-3 py-1.5 text-sm hover:bg-brand-soft disabled:opacity-50 dark:border-white/15"
+            className="btn-soft px-4"
           >
             {t(q)}
           </button>
@@ -146,7 +146,7 @@ export function OrderChat({ orderId, userId, role, initialMessages }: Props) {
           rows={1}
           maxLength={500}
           placeholder={t('Votre message')}
-          className="min-h-11 flex-1 resize-none rounded-xl border bg-surface px-3 py-2.5 text-base"
+          className="min-h-11 flex-1 resize-none rounded-xl border bg-field px-3 py-2.5 text-base"
         />
         <button type="submit" disabled={pending || !draft.trim()} className="btn-primary min-h-11 px-4" aria-label={t('Envoyer')}>
           <SendHorizontal aria-hidden className="h-5 w-5 rtl:-scale-x-100" />

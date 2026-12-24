@@ -70,7 +70,7 @@ export function EnableNotifications({ reason }: { reason: string }) {
 
   if (support === 'ios-needs-install') {
     return (
-      <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
+      <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm">
         {t('Pour recevoir les notifications sur iPhone : touchez Partager puis « Sur l’écran d’accueil », ouvrez Wassalli depuis l’icône, puis activez les notifications.')}
       </p>
     )

@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import { adminCancelOrder, adminUnlockDeliveryCode, reviewDriver, setAccountActive, updatePricing } from '@/app/actions/admin'
 import { resolveReport } from '@/app/actions/reports'
-import { errorBox, inputClass, primaryButton, secondaryButton } from '@/components/shop/boutique-ui'
+import { dangerButton, errorBox, inputClass, primaryButton, secondaryButton } from '@/components/shop/boutique-ui'
 import type { Pricing } from '@/lib/queries/admin'
 
 export function useAction() {
@@ -69,7 +69,7 @@ export function CancelOrderForm({ orderId }: { orderId: string }) {
   const [reason, setReason] = useState('')
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className={secondaryButton}>
+      <button type="button" onClick={() => setOpen(true)} className={`${dangerButton} self-start`}>
         Annuler la commande
       </button>
     )
@@ -89,7 +89,7 @@ export function CancelOrderForm({ orderId }: { orderId: string }) {
         >
           {pending ? 'Annulation…' : 'Confirmer l’annulation'}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className="px-2 text-sm underline">
+        <button type="button" onClick={() => setOpen(false)} className="text-action px-3">
           Retour
         </button>
       </div>
@@ -186,7 +186,7 @@ export function DriverReviewActions({ driverId, name }: { driverId: string; name
             <button type="button" disabled={pending} onClick={() => run(() => reviewDriver(driverId, false, note))} className={secondaryButton}>
               Refuser
             </button>
-            <button type="button" onClick={() => setRejecting(false)} className="px-3 text-sm underline">
+            <button type="button" onClick={() => setRejecting(false)} className="text-action px-3">
               Annuler
             </button>
           </div>

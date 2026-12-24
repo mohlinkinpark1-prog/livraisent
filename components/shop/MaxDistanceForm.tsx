@@ -27,7 +27,7 @@ export function MaxDistanceForm({ initial }: { initial: number | null }) {
         })
       }}
     >
-      <h2 className="font-medium">{t('Zone de livraison')}</h2>
+      <h2 className="text-lg font-bold">{t('Zone de livraison')}</h2>
       <label className="flex flex-col gap-1 text-sm">
         {t('Distance maximum (km)')}
         <input type="number" inputMode="numeric" min={1} max={200} value={km} onChange={(e) => setKm(e.target.value)} className={inputClass} />

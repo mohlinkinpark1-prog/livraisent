@@ -12,7 +12,7 @@ export function CartLink() {
   return (
     <Link
       href="/cart"
-      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-zinc-300 px-3 py-1 text-sm font-medium hover:border-link dark:border-zinc-700"
+      className="chip"
     >
       <ShoppingBag aria-hidden className="h-4 w-4" />
       {t('Panier')}{count > 0 ? ` (${count})` : ''}

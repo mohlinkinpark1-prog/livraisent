@@ -56,7 +56,7 @@ export function ShopDetailsForm({ shop, adminOwnerId }: { shop?: MyShop; adminOw
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
+    <form onSubmit={submit} className="card p-4 flex flex-col gap-4">
       <label className="flex flex-col gap-1 text-sm">
         {t('Nom de la boutique')}
         <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} className={inputClass} />

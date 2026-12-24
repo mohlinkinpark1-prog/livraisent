@@ -60,7 +60,7 @@ export default function PromosPage() {
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
       <BackLink href="/admin" label="Administration" />
-      <h1 className="text-3xl font-bold">Codes promo</h1>
+      <h1 className="text-3xl leading-tight font-bold text-balance">Codes promo</h1>
       <p className="text-sm text-zinc-500">
         Le client paie moins cher la livraison. Le livreur reçoit la différence en points quand la commande est livrée. Un code sert une fois par numéro de téléphone.
       </p>
