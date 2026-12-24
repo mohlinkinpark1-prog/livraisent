@@ -133,7 +133,7 @@ export function DriverCourse({
     const list = [
       {
         ...client,
-        label: `${t("Client :")} ${course.delivery_address}`,
+        label: `${t("Client :")} ${t(course.delivery_address)}`,
         color: "#1d4ed8",
       },
     ];
@@ -141,7 +141,7 @@ export function DriverCourse({
       list.push({
         ...shop,
         label: errand
-          ? `${t("Départ :")} ${course.pickup?.address ?? ""}`
+          ? `${t("Départ :")} ${t(course.pickup?.address ?? "")}`
           : `${t("Boutique :")} ${course.pickup?.name ?? ""}`,
         color: "#15803d",
       });
@@ -168,16 +168,16 @@ export function DriverCourse({
           {errand ? (
             <p>
               {t("Vous gardez toute la somme encaissée :")}{" "}
-              <strong>{formatDzd(course.driver_amount_dzd)}</strong>.
+              <strong>{formatDzd(course.driver_amount_dzd, t)}</strong>.
             </p>
           ) : (
             <p>
               {t(course.shop_paid_at ? "{shop} a confirmé avoir reçu {amount}." : "Remettez {amount} à {shop}.", {
-                amount: formatDzd(course.shop_amount_dzd),
+                amount: formatDzd(course.shop_amount_dzd, t),
                 shop: course.shop?.name ?? t("la boutique"),
               })}{" "}
               {t("Votre part :")}{" "}
-              <strong>{formatDzd(course.driver_amount_dzd)}</strong>.
+              <strong>{formatDzd(course.driver_amount_dzd, t)}</strong>.
             </p>
           )}
           {course.delivery_discount_dzd > 0 && (
@@ -245,7 +245,7 @@ export function DriverCourse({
         <p className="text-sm text-zinc-500">
           {t("Étape {n} sur 2", { n: course.status === "assigned" ? 1 : 2 })}
           {route &&
-            ` · ${formatKm(route.distanceMeters / 1000)} · ${t("environ")} ${formatDuration(route.durationSeconds)}`}
+            ` · ${formatKm(route.distanceMeters / 1000, t)} · ${t("environ")} ${formatDuration(route.durationSeconds, t)}`}
         </p>
         {course.scheduled_for && (
           <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
@@ -264,7 +264,7 @@ export function DriverCourse({
           role="note"
           className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200"
         >
-          {t("Position approximative ({accuracy}). Activez le GPS de votre téléphone.", { accuracy: formatAccuracy(position.accuracy!) })}
+          {t("Position approximative ({accuracy}). Activez le GPS de votre téléphone.", { accuracy: formatAccuracy(position.accuracy!, t) })}
         </p>
       )}
       {gpsError && (
@@ -289,7 +289,7 @@ export function DriverCourse({
               {errand ? t("Point de départ") : course.pickup?.name}
             </p>
             <p className="text-zinc-600 dark:text-zinc-400">
-              {course.pickup?.address}
+              {t(course.pickup?.address ?? "")}
             </p>
             {errand && course.item_description && !course.purchase_budget_dzd && (
               <p>{t("À récupérer :")} {course.item_description}</p>
@@ -307,7 +307,7 @@ export function DriverCourse({
           </>
         ) : (
           <>
-            <p className="font-medium">{course.delivery_address}</p>
+            <p className="font-medium">{t(course.delivery_address)}</p>
             {course.notes && (
               <p className="text-zinc-600 dark:text-zinc-400">
                 {t("Indications :")} {course.notes}
@@ -347,13 +347,13 @@ export function DriverCourse({
       <dl className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1 rounded-xl bg-brand-soft p-4 text-sm">
         <dt>{t("À encaisser auprès du client")}</dt>
         <dd className="text-end font-semibold tabular-nums">
-          {formatDzd(course.total_dzd)}
+          {formatDzd(course.total_dzd, t)}
         </dd>
         {!errand && (
           <>
             <dt>{t("À remettre à la boutique")}</dt>
             <dd className="text-end tabular-nums">
-              {formatDzd(course.shop_amount_dzd)}
+              {formatDzd(course.shop_amount_dzd, t)}
             </dd>
           </>
         )}
@@ -361,7 +361,7 @@ export function DriverCourse({
           <>
             <dt>{t("Dont achats avancés (ticket)")}</dt>
             <dd className="text-end tabular-nums">
-              {formatDzd(course.purchase_amount_dzd)}
+              {formatDzd(course.purchase_amount_dzd, t)}
             </dd>
           </>
         )}
@@ -369,13 +369,13 @@ export function DriverCourse({
           <>
             <dt>{t("Achats (à rembourser par le client)")}</dt>
             <dd className="text-end tabular-nums">
-              {t("jusqu’à {amount}", { amount: formatDzd(course.purchase_budget_dzd ?? 0) })}
+              {t("jusqu’à {amount}", { amount: formatDzd(course.purchase_budget_dzd ?? 0, t) })}
             </dd>
           </>
         )}
         <dt>{t("Votre part (livraison)")}</dt>
         <dd className="text-end font-semibold tabular-nums text-link">
-          {formatDzd(course.driver_amount_dzd - (course.purchase_amount_dzd ?? 0))}
+          {formatDzd(course.driver_amount_dzd - (course.purchase_amount_dzd ?? 0), t)}
         </dd>
         {course.delivery_discount_dzd > 0 && (
           <>
@@ -510,7 +510,7 @@ function DeliveryForm({
       </label>
       {Number(cash) !== total && cash !== "" && (
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          {t("Le total de la commande est {total}.", { total: formatDzd(total) })}
+          {t("Le total de la commande est {total}.", { total: formatDzd(total, t) })}
         </p>
       )}
       {error && (

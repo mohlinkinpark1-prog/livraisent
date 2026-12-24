@@ -28,7 +28,7 @@ export function PromoField({
     return (
       <p className="flex items-center justify-between gap-3 rounded-lg bg-brand-soft px-3 py-2 text-sm">
         <span>
-          {t('Code {code} : jusqu’à {amount} de réduction sur la livraison', { code: promo.code, amount: formatDzd(promo.discountDzd) })}
+          {t('Code {code} : jusqu’à {amount} de réduction sur la livraison', { code: promo.code, amount: formatDzd(promo.discountDzd, t) })}
         </span>
         <button type="button" onClick={() => onChange(null)} className="min-h-11 px-2 text-link underline">
           {t('Retirer')}
@@ -54,7 +54,7 @@ export function PromoField({
           onClick={() => onChange({ code: rewards[0].code, discountDzd: rewards[0].discount_dzd })}
           className="btn-ghost mb-2 self-start"
         >
-          {t('Utiliser ma réduction de parrainage ({amount})', { amount: formatDzd(rewards[0].discount_dzd) })}
+          {t('Utiliser ma réduction de parrainage ({amount})', { amount: formatDzd(rewards[0].discount_dzd, t) })}
         </button>
       )}
       <label htmlFor="promo" className="text-sm">

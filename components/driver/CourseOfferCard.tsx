@@ -63,11 +63,11 @@ export function CourseOfferCard({
     <article className="flex flex-col gap-3 card p-4">
       <header className="flex items-baseline justify-between gap-2">
         <div>
-          <p className="text-2xl font-semibold tabular-nums text-link">{formatDzd(offer.delivery_fee_dzd)}</p>
+          <p className="text-2xl font-semibold tabular-nums text-link">{formatDzd(offer.delivery_fee_dzd, t)}</p>
           <p className="text-xs text-zinc-500">{t('prix proposé par le client')}</p>
         </div>
         <p className="text-sm text-zinc-500">
-          {offer.tripKm !== null ? `${t('trajet')} ${formatKm(offer.tripKm)}` : ''}
+          {offer.tripKm !== null ? `${t('trajet')} ${formatKm(offer.tripKm, t)}` : ''}
         </p>
       </header>
 
@@ -79,9 +79,9 @@ export function CourseOfferCard({
           <span className="font-medium">
             {offer.kind === 'errand' ? t('Retrait : point de départ') : `${t('Retrait :')} ${offer.pickup?.name ?? t('Boutique')}`}
           </span>
-          {offer.toShopKm !== null && <span className="text-zinc-500"> · {t('à {km} de vous', { km: formatKm(offer.toShopKm) })}</span>}
+          {offer.toShopKm !== null && <span className="text-zinc-500"> · {t('à {km} de vous', { km: formatKm(offer.toShopKm, t) })}</span>}
           <br />
-          <span className="text-zinc-600 dark:text-zinc-400">{offer.pickup?.address}</span>
+          <span className="text-zinc-600 dark:text-zinc-400">{t(offer.pickup?.address ?? '')}</span>
           {offer.kind === 'errand' && offer.item_description && (
             <>
               <br />
@@ -90,7 +90,7 @@ export function CourseOfferCard({
                 <>
                   <br />
                   <span className="font-medium text-accent">
-                    {t('Achats à avancer : jusqu’à {amount}, remboursés à la livraison (photo du ticket demandée)', { amount: formatDzd(offer.purchase_budget_dzd) })}
+                    {t('Achats à avancer : jusqu’à {amount}, remboursés à la livraison (photo du ticket demandée)', { amount: formatDzd(offer.purchase_budget_dzd, t) })}
                   </span>
                 </>
               ) : null}
@@ -100,7 +100,7 @@ export function CourseOfferCard({
         <li>
           <span className="font-medium">{t('Livraison')}</span>
           <br />
-          <span className="text-zinc-600 dark:text-zinc-400">{offer.delivery_address}</span>
+          <span className="text-zinc-600 dark:text-zinc-400">{t(offer.delivery_address)}</span>
         </li>
       </ol>
 
@@ -111,14 +111,14 @@ export function CourseOfferCard({
       )}
       <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
         {offer.kind === 'errand'
-          ? t('Livraison libre : encaisser {total}, tout est pour vous', { total: formatDzd(offer.total_dzd) })
-          : t('Encaisser {total} auprès du client · remettre {shop} à la boutique', { total: formatDzd(offer.total_dzd), shop: formatDzd(offer.shop_amount_dzd) })}
+          ? t('Livraison libre : encaisser {total}, tout est pour vous', { total: formatDzd(offer.total_dzd, t) })
+          : t('Encaisser {total} auprès du client · remettre {shop} à la boutique', { total: formatDzd(offer.total_dzd, t), shop: formatDzd(offer.shop_amount_dzd, t) })}
       </p>
 
       {offer.delivery_discount_dzd > 0 && (
         <p className="text-sm font-medium">
           {t('Code promo : {cash} en espèces + {n} points pour votre livraison', {
-            cash: formatDzd(offer.delivery_fee_dzd - offer.delivery_discount_dzd),
+            cash: formatDzd(offer.delivery_fee_dzd - offer.delivery_discount_dzd, t),
             n: promoPoints(offer.delivery_discount_dzd),
           })}
         </p>
@@ -130,11 +130,11 @@ export function CourseOfferCard({
 
       {waiting && (
         <p role="status" className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
-          {t('Vous proposez {fee} : en attente de la réponse du client.', { fee: formatDzd(myCounter!.fee_dzd) })}
+          {t('Vous proposez {fee} : en attente de la réponse du client.', { fee: formatDzd(myCounter!.fee_dzd, t) })}
         </p>
       )}
       {myCounter?.status === 'declined' && (
-        <p className="text-sm text-zinc-500">{t('Le client a refusé votre prix de {fee}.', { fee: formatDzd(myCounter.fee_dzd) })}</p>
+        <p className="text-sm text-zinc-500">{t('Le client a refusé votre prix de {fee}.', { fee: formatDzd(myCounter.fee_dzd, t) })}</p>
       )}
 
       {error && (
@@ -159,7 +159,7 @@ export function CourseOfferCard({
         className={`${primaryButton} min-h-12 text-lg`}
       >
         <Check aria-hidden className="h-5 w-5" />
-        {pending ? t('Envoi…') : t('Accepter à {fee}', { fee: formatDzd(offer.delivery_fee_dzd) })}
+        {pending ? t('Envoi…') : t('Accepter à {fee}', { fee: formatDzd(offer.delivery_fee_dzd, t) })}
       </button>
 
       {counterOpen ? (

@@ -1,5 +1,4 @@
 import { MessageSquareText } from 'lucide-react'
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { Stars } from '@/components/ratings/Stars'
@@ -7,9 +6,9 @@ import { requireRole } from '@/lib/auth/require-role'
 import { getDriverRanking } from '@/lib/queries/ranking'
 import { formatDeliveries, formatRating } from '@/lib/queries/user-cards'
 import { createServerSupabase } from '@/lib/supabase/server'
-import { getT } from '@/lib/i18n/server'
+import { getT, pageTitle } from '@/lib/i18n/server'
 
-export const metadata: Metadata = { title: 'Classement des livreurs · Wassalli' }
+export const generateMetadata = pageTitle('Classement des livreurs')
 
 async function RankingContent() {
   const t = await getT()

@@ -1,16 +1,15 @@
-import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import { BackLink } from '@/components/layout/BackLink'
 import { PrintButton } from '@/components/shop/PrintButton'
 import { requireRole } from '@/lib/auth/require-role'
 import { dateLocale } from '@/lib/i18n/core'
-import { getLocale, getT } from '@/lib/i18n/server'
+import { getLocale, getT, pageTitle } from '@/lib/i18n/server'
 import { formatDzd } from '@/lib/money'
 import { getMyShop } from '@/lib/queries/boutique'
 import { createServerSupabase } from '@/lib/supabase/server'
 
-export const metadata: Metadata = { title: 'Bon de commande · Wassalli' }
+export const generateMetadata = pageTitle('Bon de commande')
 
 type Props = { params: Promise<{ orderId: string }> }
 
@@ -59,7 +58,7 @@ async function Ticket({ params }: Props) {
       <article className="mx-auto w-full max-w-[80mm] bg-white p-3 font-mono text-[13px] leading-snug text-black shadow print:max-w-none print:p-0 print:shadow-none">
         <header className="border-b border-dashed border-black pb-2 text-center">
           <p className="text-base font-bold">{shop.name}</p>
-          <p>{shop.address}</p>
+          <p>{t(shop.address)}</p>
           {shop.phone && <p>{shop.phone}</p>}
         </header>
         <p className="mt-2 flex justify-between">
@@ -72,31 +71,31 @@ async function Ticket({ params }: Props) {
               <tr key={i} className="align-top">
                 <td className="py-0.5 pe-1 tabular-nums">{item.quantity}×</td>
                 <td className="py-0.5">{item.product_name}</td>
-                <td className="py-0.5 text-end tabular-nums whitespace-nowrap">{formatDzd(item.line_total_dzd)}</td>
+                <td className="py-0.5 text-end tabular-nums whitespace-nowrap">{formatDzd(item.line_total_dzd, t)}</td>
               </tr>
             ))}
           </tbody>
         </table>
         <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-2">
           <dt>{t('Sous-total')}</dt>
-          <dd className="text-end tabular-nums">{formatDzd(order.subtotal_dzd)}</dd>
+          <dd className="text-end tabular-nums">{formatDzd(order.subtotal_dzd, t)}</dd>
           <dt>{t('Livraison')}</dt>
-          <dd className="text-end tabular-nums">{formatDzd(order.delivery_fee_dzd)}</dd>
+          <dd className="text-end tabular-nums">{formatDzd(order.delivery_fee_dzd, t)}</dd>
           {(order.delivery_discount_dzd ?? 0) > 0 && (
             <>
               <dt>{t('Code promo')}</dt>
-              <dd className="text-end tabular-nums"><bdi>−{formatDzd(order.delivery_discount_dzd ?? 0)}</bdi></dd>
+              <dd className="text-end tabular-nums"><bdi>{'\u200e'}−{formatDzd(order.delivery_discount_dzd ?? 0, t)}</bdi></dd>
             </>
           )}
           <dt className="font-bold">{t('Total à encaisser')}</dt>
-          <dd className="text-end font-bold tabular-nums">{formatDzd(order.total_dzd)}</dd>
+          <dd className="text-end font-bold tabular-nums">{formatDzd(order.total_dzd, t)}</dd>
           <dt>{t('Part boutique')}</dt>
-          <dd className="text-end tabular-nums">{formatDzd(order.shop_amount_dzd)}</dd>
+          <dd className="text-end tabular-nums">{formatDzd(order.shop_amount_dzd, t)}</dd>
         </dl>
         <div className="mt-2 border-t border-dashed border-black pt-2">
           <p>
             <span className="font-bold">{t('Livraison :')} </span>
-            {order.delivery_address}
+            {t(order.delivery_address)}
           </p>
           {order.notes && (
             <p>

@@ -56,7 +56,7 @@ export function ProductForm({ product, onDone }: { product?: ProductFormValues; 
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3" aria-label={product ? `Modifier ${product.name}` : 'Ajouter un produit'}>
+    <form onSubmit={submit} className="flex flex-col gap-3" aria-label={product ? t('Modifier {name}', { name: product.name }) : t('Ajouter un produit')}>
       <label className="flex flex-col gap-1 text-sm">
         {t('Nom du produit')}
         <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} className={inputClass} />

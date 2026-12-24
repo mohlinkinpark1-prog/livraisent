@@ -1,10 +1,9 @@
-import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { ErrandForm } from '@/components/errand/ErrandForm'
 import { getSavedAddresses } from '@/lib/queries/addresses'
 import { getMyRewards } from '@/lib/queries/referral'
 import { getDeliveryFeeRange } from '@/lib/queries/settings'
-import { getT } from '@/lib/i18n/server'
+import { getT, pageTitle } from '@/lib/i18n/server'
 import { createServerSupabase } from '@/lib/supabase/server'
 
 /** Numéro du client, pour préremplir le téléphone au départ (il envoie souvent de chez lui). */
@@ -24,7 +23,7 @@ async function myPurchaseLimit(): Promise<number | undefined> {
   return error || typeof data !== 'number' ? undefined : data
 }
 
-export const metadata: Metadata = { title: 'Envoyer un colis · Wassalli' }
+export const generateMetadata = pageTitle('Envoyer un colis')
 
 async function Errand() {
   const [range, phone, purchaseLimit, rewards, addresses] = await Promise.all([

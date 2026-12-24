@@ -17,7 +17,7 @@ export function AddressList({ addresses }: { addresses: SavedAddress[] }) {
           <li key={a.id} className="flex items-center justify-between gap-3 py-2">
             <div className="min-w-0">
               <p className="font-medium"><bdi>{t(a.label)}</bdi></p>
-              <p className="text-sm text-zinc-500"><bdi>{a.address}</bdi></p>
+              <p className="text-sm text-zinc-500"><bdi>{t(a.address)}</bdi></p>
             </div>
             <button
               type="button"

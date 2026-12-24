@@ -1,3 +1,5 @@
+import { translator, type T } from '@/lib/i18n/core'
+
 /**
  * Précision d'une position (rayon en mètres donné par le navigateur).
  * Un PC sans GPS se localise par son adresse IP : la position peut être
@@ -10,9 +12,9 @@ export function isApproximate(accuracyM: number | null | undefined): boolean {
 }
 
 /** « à 2 km près », « à 350 m près ». */
-export function formatAccuracy(accuracyM: number): string {
-  if (accuracyM >= 1000) return `à ${Math.round(accuracyM / 1000)} km près`
-  return `à ${Math.round(accuracyM)} m près`
+export function formatAccuracy(accuracyM: number, t: T = translator('fr')): string {
+  if (accuracyM >= 1000) return t('à {n} km près', { n: Math.round(accuracyM / 1000) })
+  return t('à {n} m près', { n: Math.round(accuracyM) })
 }
 
 /** Arrondi stocké en base (entier, null si inconnu). */

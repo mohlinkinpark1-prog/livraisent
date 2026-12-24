@@ -1,14 +1,13 @@
-import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { HistoryList } from '@/components/history/HistoryList'
 import { requireRole } from '@/lib/auth/require-role'
 import { translator } from '@/lib/i18n/core'
-import { getLocale, getT } from '@/lib/i18n/server'
+import { getLocale, getT, pageTitle } from '@/lib/i18n/server'
 import { formatDzd } from '@/lib/money'
 import { getDriverHistory, totalEarned } from '@/lib/queries/history'
 import { createServerSupabase } from '@/lib/supabase/server'
 
-export const metadata: Metadata = { title: 'Historique · Wassalli' }
+export const generateMetadata = pageTitle('Historique')
 
 async function HistoryContent() {
   const profile = await requireRole('livreur', '/livreur/historique')
@@ -22,7 +21,7 @@ async function HistoryContent() {
     <>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
         {t(delivered > 1 ? '{n} courses livrées' : '{n} course livrée', { n: delivered })} ·{' '}
-        {t('{amount} gagnés', { amount: formatDzd(totalEarned(entries)) })}
+        {t('{amount} gagnés', { amount: formatDzd(totalEarned(entries), t) })}
         {entries.length >= 50 && ` ${t('(50 dernières courses)')}`}
       </p>
       <HistoryList entries={entries} hrefFor={(e) => `/livreur/course/${e.id}`} amount="driver" locale={locale} />

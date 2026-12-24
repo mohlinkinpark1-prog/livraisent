@@ -1,3 +1,5 @@
+import type { T } from '@/lib/i18n/core'
+
 export type Point = { lat: number; lng: number }
 
 /** Distance à vol d'oiseau en kilomètres (formule de haversine). */
@@ -11,7 +13,7 @@ export function distanceKm(a: Point, b: Point): number {
 }
 
 /** « 850 m » ou « 3,2 km ». */
-export function formatKm(km: number): string {
-  if (km < 1) return `${Math.max(50, Math.round((km * 1000) / 50) * 50)} m`
-  return `${km.toLocaleString('fr-DZ', { maximumFractionDigits: 1 })} km`
+export function formatKm(km: number, t: T = (fr) => fr): string {
+  if (km < 1) return `${Math.max(50, Math.round((km * 1000) / 50) * 50)} ${t('m')}`
+  return `${km.toLocaleString('fr-DZ', { maximumFractionDigits: 1 })} ${t('km')}`
 }

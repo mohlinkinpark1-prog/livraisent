@@ -1,7 +1,7 @@
-import type { Metadata } from 'next'
 import CONTACT from '@/lib/contact.json'
+import { getLocale, pageTitle } from '@/lib/i18n/server'
 
-export const metadata: Metadata = { title: 'Confidentialité · Wassalli' }
+export const generateMetadata = pageTitle('Confidentialité')
 
 /** Les deux langues à la suite : la page a une seule adresse, demandée par Meta et les boutiques d'applications. */
 const TEXTS = [
@@ -67,10 +67,13 @@ const TEXTS = [
   },
 ] satisfies Array<{ lang: string; title: string; intro: string; sections: Array<[string, string[]]>; updated: string }>
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const locale = await getLocale()
+  // La langue choisie d'abord
+  const texts = [...TEXTS].sort((a, b) => Number(b.lang === locale) - Number(a.lang === locale))
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-12 px-4 py-6 sm:px-6">
-      {TEXTS.map((x) => (
+      {texts.map((x) => (
         <article key={x.lang} lang={x.lang} dir={x.lang === 'ar' ? 'rtl' : 'ltr'} className="flex flex-col gap-6">
           <header className="flex flex-col gap-2">
             <h1 className="text-3xl font-bold">{x.title}</h1>

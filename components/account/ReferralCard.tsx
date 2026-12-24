@@ -5,7 +5,7 @@ import type { Referral, Reward } from '@/lib/queries/referral'
 
 /** Le code de parrainage à envoyer, et les réductions déjà gagnées. */
 export function ReferralCard({ referral, rewards, t }: { referral: Referral; rewards: Reward[]; t: T }) {
-  const amount = formatDzd(referral.discount_dzd)
+  const amount = formatDzd(referral.discount_dzd, t)
   const message = t('Commande sur Wassalli avec mon code {code} : {amount} de réduction sur ta première livraison. {url}', {
     code: referral.code,
     amount,

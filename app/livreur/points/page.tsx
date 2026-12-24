@@ -1,10 +1,9 @@
-import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { BackLink } from '@/components/layout/BackLink'
 import { PointsContent } from '@/components/points/PointsContent'
-import { getT } from '@/lib/i18n/server'
+import { getT, pageTitle } from '@/lib/i18n/server'
 
-export const metadata: Metadata = { title: 'Mes points · Wassalli' }
+export const generateMetadata = pageTitle('Mes points')
 
 export default async function LivreurPointsPage() {
   const t = await getT()

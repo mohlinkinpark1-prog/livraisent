@@ -23,9 +23,9 @@ export function FeeField({ label, range, km, value, onChange }: {
 }) {
   const t = useT()
   const values = {
-    suggested: formatDzd(suggestedFee(range, km ?? null)),
-    min: formatDzd(range.minDzd),
-    max: formatDzd(range.maxDzd),
+    suggested: formatDzd(suggestedFee(range, km ?? null), t),
+    min: formatDzd(range.minDzd, t),
+    max: formatDzd(range.maxDzd, t),
   }
   return (
     <div className="flex flex-col gap-1">
@@ -45,7 +45,7 @@ export function FeeField({ label, range, km, value, onChange }: {
       </label>
       <p className="text-sm text-zinc-500">
         {km != null
-          ? t('Prix conseillé pour {km} : {suggested} (entre {min} et {max}).', { ...values, km: formatKm(km) })
+          ? t('Prix conseillé pour {km} : {suggested} (entre {min} et {max}).', { ...values, km: formatKm(km, t) })
           : t('Prix conseillé : {suggested} (entre {min} et {max}).', values)}
       </p>
     </div>

@@ -27,7 +27,7 @@ export function MissingQuestion({ orderId, names, newTotalDzd }: { orderId: stri
     <section role="status" className="flex flex-col gap-3 rounded-2xl border-2 border-amber-500 p-4">
       <h2 className="text-lg font-bold">{t('La boutique n’a plus :')} <bdi>{names.join(', ')}</bdi></h2>
       <p className="text-sm">
-        {t('Vous pouvez recevoir le reste pour {total}, livraison comprise. La boutique attend votre réponse.', { total: formatDzd(newTotalDzd) })}
+        {t('Vous pouvez recevoir le reste pour {total}, livraison comprise. La boutique attend votre réponse.', { total: formatDzd(newTotalDzd, t) })}
       </p>
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={pending} onClick={() => answer(true)} className="btn-primary">

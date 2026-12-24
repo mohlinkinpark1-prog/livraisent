@@ -92,7 +92,7 @@ export function CounterOffers({ orderId, subtotalDzd, proposedFeeDzd, initialOff
   if (offers.length === 0) {
     return (
       <p className="text-sm text-zinc-500">
-        {t('Vous proposez {fee} pour la livraison.', { fee: formatDzd(proposedFeeDzd) })}
+        {t('Vous proposez {fee} pour la livraison.', { fee: formatDzd(proposedFeeDzd, t) })}
       </p>
     )
   }
@@ -116,15 +116,15 @@ export function CounterOffers({ orderId, subtotalDzd, proposedFeeDzd, initialOff
       <h2 id="contre-offres" className="font-medium">
         {t('Des livreurs proposent un autre prix')}
       </h2>
-      <p className="text-sm text-zinc-500">{t('Vous aviez proposé {fee}.', { fee: formatDzd(proposedFeeDzd) })}</p>
+      <p className="text-sm text-zinc-500">{t('Vous aviez proposé {fee}.', { fee: formatDzd(proposedFeeDzd, t) })}</p>
       <ul className="flex flex-col gap-2">
         {offers.map((o) => (
           <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200 pt-2 dark:border-zinc-800">
             <span className="flex flex-col gap-1">
               <PersonCard card={cards[o.driver_id]} fallback={t('Un livreur')} compact />
               <span>
-                {t('Livraison à')} <strong className="tabular-nums">{formatDzd(o.fee_dzd)}</strong>
-                <span className="text-sm text-zinc-500"> · {t('total')} {formatDzd(subtotalDzd + o.fee_dzd)}</span>
+                {t('Livraison à')} <strong className="tabular-nums">{formatDzd(o.fee_dzd, t)}</strong>
+                <span className="text-sm text-zinc-500"> · {t('total')} {formatDzd(subtotalDzd + o.fee_dzd, t)}</span>
               </span>
             </span>
             <span className="flex gap-2">

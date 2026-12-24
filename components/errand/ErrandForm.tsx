@@ -67,8 +67,8 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd, rewards, 
     if (!PHONE_RE.test(recipientPhone.trim())) return setError(t('Téléphone du destinataire obligatoire (ex. 0555123456)'))
     if (!description.trim()) return setError(t('Décrivez ce qu’il faut livrer'))
     if (withPurchase && !myPhone && !PHONE_RE.test(whatsappPhone.trim())) return setError(t('Votre numéro WhatsApp est obligatoire (ex. 0555123456)'))
-    if (!budgetValid) return setError(t('Budget d’achat entre 1 et {max}', { max: formatDzd(purchaseMax) }))
-    if (fee === null) return setError(t('Prix de livraison entre {min} et {max}', { min: formatDzd(feeRange.minDzd), max: formatDzd(feeRange.maxDzd) }))
+    if (!budgetValid) return setError(t('Budget d’achat entre 1 et {max}', { max: formatDzd(purchaseMax, t) }))
+    if (fee === null) return setError(t('Prix de livraison entre {min} et {max}', { min: formatDzd(feeRange.minDzd, t), max: formatDzd(feeRange.maxDzd, t) }))
     const when = scheduled ? new Date(whenInput) : null
     const whenError = when ? scheduleError(when, new Date()) : null
     if (whenError) return setError(t(whenError))
@@ -174,7 +174,7 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd, rewards, 
               />
             </label>
             <p className="text-sm text-zinc-500">
-              {t('Le livreur avance l’argent, jusqu’à {max}. Vous lui payez le ticket et la livraison à l’arrivée.', { max: formatDzd(purchaseMax) })}
+              {t('Le livreur avance l’argent, jusqu’à {max}. Vous lui payez le ticket et la livraison à l’arrivée.', { max: formatDzd(purchaseMax, t) })}
               {purchaseMax < generalMax && ` ${t('Ce plafond augmente à chaque commande livrée.')}`}
             </p>
             {!myPhone && (
@@ -256,7 +256,7 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd, rewards, 
       )}
 
       <button type="button" onClick={submit} disabled={pending} className="btn-primary min-h-14 text-lg">
-        {pending ? t('Envoi…') : `${t('Trouver un livreur')} · ${fee !== null ? formatDzd(fee - Math.min(promo?.discountDzd ?? 0, fee)) : '…'}${withPurchase ? ` + ${t('achats')}` : ''}`}
+        {pending ? t('Envoi…') : `${t('Trouver un livreur')} · ${fee !== null ? formatDzd(fee - Math.min(promo?.discountDzd ?? 0, fee), t) : '…'}${withPurchase ? ` + ${t('achats')}` : ''}`}
       </button>
     </div>
   )

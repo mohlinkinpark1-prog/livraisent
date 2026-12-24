@@ -1,15 +1,14 @@
 import { Star } from 'lucide-react'
-import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { BackLink } from '@/components/layout/BackLink'
 import { Stars } from '@/components/ratings/Stars'
 import { requireRole } from '@/lib/auth/require-role'
 import { dateLocale, translator } from '@/lib/i18n/core'
-import { getLocale, getT } from '@/lib/i18n/server'
+import { getLocale, getT, pageTitle } from '@/lib/i18n/server'
 import { getMyReviews, summarize } from '@/lib/queries/reviews'
 import { createServerSupabase } from '@/lib/supabase/server'
 
-export const metadata: Metadata = { title: 'Mes avis · Wassalli' }
+export const generateMetadata = pageTitle('Mes avis')
 
 async function ReviewsContent() {
   await requireRole('livreur', '/livreur/avis')

@@ -65,23 +65,23 @@ export function ShopOrderCard({ order, freeTrial = false }: { order: ShopOrder; 
             <span className={item.missing ? 'line-through' : undefined}>
               {item.quantity} × {item.product_name}
             </span>
-            <span className="tabular-nums">{formatDzd(item.line_total_dzd)}</span>
+            <span className="tabular-nums">{formatDzd(item.line_total_dzd, t)}</span>
           </li>
         ))}
       </ul>
 
       <dl className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1 border-t border-zinc-200 pt-2 text-sm dark:border-zinc-800">
         <dt>{t('Total payé par le client')}</dt>
-        <dd className="text-end tabular-nums">{formatDzd(order.total_dzd)}</dd>
+        <dd className="text-end tabular-nums">{formatDzd(order.total_dzd, t)}</dd>
         <dt className="font-semibold">{t('Votre part (remise par le livreur)')}</dt>
-        <dd className="text-end font-semibold tabular-nums text-link">{formatDzd(order.shop_amount_dzd)}</dd>
+        <dd className="text-end font-semibold tabular-nums text-link">{formatDzd(order.shop_amount_dzd, t)}</dd>
         <dt className="text-zinc-500">{freeTrial ? t('Points (gratuit pendant l’essai)') : t('Points, retirés à la livraison')}</dt>
         <dd className="text-end tabular-nums text-zinc-500">{pointsCost(order.shop_amount_dzd)}</dd>
       </dl>
 
       <p className="text-sm">
         <span className="text-zinc-500">{t('Livraison :')} </span>
-        {order.delivery_address}
+        {t(order.delivery_address)}
       </p>
       {order.notes && (
         <p className="text-sm">

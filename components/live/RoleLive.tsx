@@ -76,7 +76,7 @@ export function RoleLive({ role }: { role: Role }) {
             beep()
             if (isNativeApp()) void notifyInBackground(t(alert.title), alert.href)
             else if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
-              new Notification(alert.title, { tag: alert.href })
+              new Notification(t(alert.title), { tag: alert.href })
             }
           }
           refresh()

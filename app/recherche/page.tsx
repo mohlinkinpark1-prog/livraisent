@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import { io } from 'next/cache'
 import { ChevronRight } from 'lucide-react'
 import Link from 'next/link'
@@ -8,11 +7,11 @@ import { AddToCartButton } from '@/components/cart/AddToCartButton'
 import { CartLink } from '@/components/cart/CartLink'
 import { SearchForm } from '@/components/search/SearchForm'
 import { ProductCard } from '@/components/shop/ProductCard'
-import { getT } from '@/lib/i18n/server'
+import { getT, pageTitle } from '@/lib/i18n/server'
 import { searchProducts, searchShops } from '@/lib/queries/shops'
 import { withinHours } from '@/lib/shop/hours'
 
-export const metadata: Metadata = { title: 'Recherche' }
+export const generateMetadata = pageTitle('Recherche')
 
 type Props = { searchParams: Promise<{ q?: string | string[] }> }
 
@@ -69,6 +68,7 @@ async function Results({ searchParams }: Props) {
               return (
                 <li key={p.id}>
                   <ProductCard
+                    t={t}
                     product={p}
                     now={now}
                     action={

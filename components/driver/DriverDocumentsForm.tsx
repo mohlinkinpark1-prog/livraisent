@@ -49,7 +49,7 @@ export function DriverDocumentsForm({ driverId, vehicle, uploaded, plateNumber, 
       if (err) throw err
       setDone((s) => new Set(s).add(doc))
     } catch {
-      setError(`${DOCUMENT_LABELS[doc].title} : la photo n’a pas pu être envoyée, réessayez`)
+      setError(t('{doc} : la photo n’a pas pu être envoyée, réessayez', { doc: t(DOCUMENT_LABELS[doc].title) }))
     } finally {
       setBusy(null)
     }

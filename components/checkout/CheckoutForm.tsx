@@ -61,7 +61,7 @@ export function CheckoutForm({ feeRange, rewards, savedAddresses = null }: { fee
       return
     }
     if (fees.includes(null)) {
-      setError(t('Prix de livraison entre {min} et {max}', { min: formatDzd(feeRange.minDzd), max: formatDzd(feeRange.maxDzd) }))
+      setError(t('Prix de livraison entre {min} et {max}', { min: formatDzd(feeRange.minDzd, t), max: formatDzd(feeRange.maxDzd, t) }))
       return
     }
     setError(null)
@@ -114,7 +114,7 @@ export function CheckoutForm({ feeRange, rewards, savedAddresses = null }: { fee
                   <span>
                     {l.quantity} × {l.name}
                   </span>
-                  <span className="tabular-nums">{formatDzd(l.priceDzd * l.quantity)}</span>
+                  <span className="tabular-nums">{formatDzd(l.priceDzd * l.quantity, t)}</span>
                 </li>
               ))}
             </ul>
@@ -166,21 +166,21 @@ export function CheckoutForm({ feeRange, rewards, savedAddresses = null }: { fee
       <section className="flex flex-col gap-1 border-t border-zinc-200 pt-4 dark:border-zinc-800">
         <div className="flex justify-between">
           <span>{t('Sous-total')}</span>
-          <span className="tabular-nums">{formatDzd(subtotal)}</span>
+          <span className="tabular-nums">{formatDzd(subtotal, t)}</span>
         </div>
         <div className="flex justify-between">
           <span>{groups.length > 1 ? t('Livraisons (proposées, × {n})', { n: groups.length }) : t('Livraison (proposée)')}</span>
-          <span className="tabular-nums">{formatDzd(deliveryFeeDzd)}</span>
+          <span className="tabular-nums">{formatDzd(deliveryFeeDzd, t)}</span>
         </div>
         {promo && (
           <div className="flex justify-between text-link">
             <span>{t('Code promo')}</span>
-            <span className="tabular-nums"><bdi>−{formatDzd(discountDzd)}</bdi></span>
+            <span className="tabular-nums"><bdi>{'\u200e'}−{formatDzd(discountDzd, t)}</bdi></span>
           </div>
         )}
         <div className="flex justify-between text-lg font-semibold">
           <span>{t('Total à payer au livreur')}</span>
-          <span className="tabular-nums">{formatDzd(subtotal + deliveryFeeDzd - discountDzd)}</span>
+          <span className="tabular-nums">{formatDzd(subtotal + deliveryFeeDzd - discountDzd, t)}</span>
         </div>
         <p className="text-sm text-zinc-500">{t('Paiement en espèces à la livraison.')}</p>
       </section>
