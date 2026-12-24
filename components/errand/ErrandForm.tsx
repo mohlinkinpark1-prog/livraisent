@@ -6,6 +6,7 @@ import { useState, useTransition } from 'react'
 import { AddressPicker, type AddressValue } from '@/components/map/AddressPicker'
 import { FeeField, parseFee } from '@/components/orders/FeeField'
 import { PromoField, type AppliedPromo } from '@/components/orders/PromoField'
+import type { Reward } from '@/lib/queries/referral'
 import { useDeliveryDistances } from '@/hooks/useDeliveryDistances'
 import { formatDzd } from '@/lib/money'
 import { scheduleError, SCHEDULE_MIN_MINUTES, SCHEDULE_MAX_DAYS, toLocalInput } from '@/lib/errand/schedule'
@@ -18,8 +19,9 @@ const fieldClass = 'border bg-surface px-4 py-3 text-base'
 const PHONE_RE = /^0[5-7][0-9]{8}$/
 
 /** Livraison libre : un colis d'une adresse à une autre, sans boutique. */
-export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd }: {
+export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd, rewards }: {
   feeRange: DeliveryFeeRange
+  rewards?: Reward[]
   myPhone?: string
   /** Plafond d'achats de ce client ; 0 = invité, il lui faut un compte. Absent = maximum général. */
   purchaseLimitDzd?: number
@@ -186,7 +188,7 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd }: {
         <p className="text-sm text-zinc-500">
           {t('Vous payez le livreur en espèces et vous recevez un code à donner au destinataire.')}
         </p>
-        <PromoField promo={promo} onChange={setPromo} />
+        <PromoField promo={promo} onChange={setPromo} rewards={rewards} />
       </section>
 
       <section className="flex flex-col gap-2">

@@ -4,11 +4,21 @@ import { useState, useTransition } from 'react'
 import { checkPromoCode } from '@/app/actions/promo'
 import { useT } from '@/components/i18n/LocaleProvider'
 import { formatDzd } from '@/lib/money'
+import type { Reward } from '@/lib/queries/referral'
 
 export type AppliedPromo = { code: string; discountDzd: number }
 
 /** Code promo facultatif : vérifié tout de suite, puis de nouveau à l'envoi. */
-export function PromoField({ promo, onChange }: { promo: AppliedPromo | null; onChange: (promo: AppliedPromo | null) => void }) {
+export function PromoField({
+  promo,
+  onChange,
+  rewards = [],
+}: {
+  promo: AppliedPromo | null
+  onChange: (promo: AppliedPromo | null) => void
+  /** Réductions de parrainage pas encore utilisées. */
+  rewards?: Reward[]
+}) {
   const t = useT()
   const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -38,6 +48,15 @@ export function PromoField({ promo, onChange }: { promo: AppliedPromo | null; on
 
   return (
     <div className="flex flex-col gap-1">
+      {rewards[0] && (
+        <button
+          type="button"
+          onClick={() => onChange({ code: rewards[0].code, discountDzd: rewards[0].discount_dzd })}
+          className="btn-ghost mb-2 self-start"
+        >
+          {t('Utiliser ma réduction de parrainage ({amount})', { amount: formatDzd(rewards[0].discount_dzd) })}
+        </button>
+      )}
       <label htmlFor="promo" className="text-sm">
         {t('Code promo (facultatif)')}
       </label>

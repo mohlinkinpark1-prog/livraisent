@@ -6,12 +6,14 @@ import { signOut } from '@/app/(auth)/actions'
 import { DeleteAccount } from '@/components/account/DeleteAccount'
 import { PasswordForm } from '@/components/account/PasswordForm'
 import { ProfileForm } from '@/components/account/ProfileForm'
+import { ReferralCard } from '@/components/account/ReferralCard'
 import { VehicleForm } from '@/components/account/VehicleForm'
 import { BackLink } from '@/components/layout/BackLink'
 import { requireRole } from '@/lib/auth/require-role'
 import { homeFor } from '@/lib/auth/roles'
 import { getT } from '@/lib/i18n/server'
 import { getMyDriver } from '@/lib/queries/driver'
+import { getMyReferral, getMyRewards } from '@/lib/queries/referral'
 import { createServerSupabase } from '@/lib/supabase/server'
 
 export const metadata: Metadata = { title: 'Mon compte · Wassalli' }
@@ -32,6 +34,7 @@ async function AccountContent() {
   const { data } = await supabase.auth.getClaims()
   const email = data?.claims?.email
   const driver = profile.role === 'livreur' ? await getMyDriver(supabase, profile.id) : null
+  const [referral, rewards] = profile.role === 'client' ? await Promise.all([getMyReferral(supabase), getMyRewards(supabase)]) : [null, []]
 
   return (
     <>
@@ -45,6 +48,11 @@ async function AccountContent() {
         )}
         <ProfileForm fullName={profile.full_name} phone={profile.phone} />
       </Section>
+      {referral && (
+        <Section title={t('Parrainer un ami')}>
+          <ReferralCard referral={referral} rewards={rewards} t={t} />
+        </Section>
+      )}
       {driver?.is_active && (
         <Section title={t('Mon véhicule')}>
           <VehicleForm vehicle={driver.vehicle_type} plate={driver.plate_number} />

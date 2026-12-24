@@ -8,6 +8,7 @@ import { useCart } from '@/hooks/useCart'
 import { cartGroups, cartTotal, loadCart, removeShop, saveCart } from '@/lib/cart'
 import { FeeField, parseFee } from '@/components/orders/FeeField'
 import { PromoField, type AppliedPromo } from '@/components/orders/PromoField'
+import type { Reward } from '@/lib/queries/referral'
 import { useDeliveryDistances } from '@/hooks/useDeliveryDistances'
 import { formatDzd } from '@/lib/money'
 import { suggestedFee } from '@/lib/orders/fee'
@@ -15,7 +16,7 @@ import { createOrders } from '@/lib/orders/create-order'
 import type { DeliveryFeeRange } from '@/lib/queries/settings'
 import { useT } from '@/components/i18n/LocaleProvider'
 
-export function CheckoutForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
+export function CheckoutForm({ feeRange, rewards }: { feeRange: DeliveryFeeRange; rewards?: Reward[] }) {
   const t = useT()
   const cart = useCart()
   const router = useRouter()
@@ -147,7 +148,7 @@ export function CheckoutForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
           />
         ))}
         <p className="text-sm text-zinc-500">{t('Un livreur peut vous proposer un autre prix.')}</p>
-        <PromoField promo={promo} onChange={setPromo} />
+        <PromoField promo={promo} onChange={setPromo} rewards={rewards} />
       </section>
 
       <section className="flex flex-col gap-1 border-t border-zinc-200 pt-4 dark:border-zinc-800">

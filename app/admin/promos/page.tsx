@@ -6,6 +6,7 @@ import { requireRole } from '@/lib/auth/require-role'
 import { FR_DATE_LOCALE } from '@/lib/i18n/core'
 import { formatDzd } from '@/lib/money'
 import { getPromos, type AdminPromo } from '@/lib/queries/promos'
+import { getReferralStats } from '@/lib/queries/referral'
 import { createServerSupabase } from '@/lib/supabase/server'
 
 export const metadata: Metadata = { title: 'Codes promo · Wassalli' }
@@ -19,11 +20,14 @@ function status(p: AdminPromo, now: number): string {
 async function Promos() {
   await requireRole('admin', '/admin/promos')
   const supabase = await createServerSupabase() // appelle io() : l'heure ci-dessous est lue à la requête
-  const promos = await getPromos(supabase)
+  const [promos, referral] = await Promise.all([getPromos(supabase), getReferralStats(supabase)])
   const now = new Date().getTime()
   const day = (iso: string) => new Date(iso).toLocaleDateString(FR_DATE_LOCALE, { dateStyle: 'medium', timeZone: 'Africa/Algiers' })
   return (
     <>
+      <p className="card p-4 text-sm">
+        Parrainage : {referral.friends} amis ont commandé · {formatDzd(Number(referral.given_dzd))} de réductions livrées
+      </p>
       <PromoForm />
       {promos.length === 0 ? (
         <p className="text-zinc-500">Aucun code promo.</p>

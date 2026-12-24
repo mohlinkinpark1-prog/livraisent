@@ -1,4 +1,4 @@
-import { Bike, ChevronRight, Package, Store, Tag, Trophy, type LucideIcon } from 'lucide-react'
+import { Bike, ChevronRight, Heart, Package, Store, Tag, Trophy, type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
 import { io } from 'next/cache'
 import { Suspense, type ReactNode } from 'react'
@@ -8,6 +8,7 @@ import { CategoryIcon } from '@/components/shop/CategoryIcon'
 import { ProductCard } from '@/components/shop/ProductCard'
 import { ShopCard } from '@/components/shop/ShopCard'
 import { getT } from '@/lib/i18n/server'
+import { getFavoriteShops } from '@/lib/queries/favorites'
 import { getDriverRanking } from '@/lib/queries/ranking'
 import { getOpenShops, getPromotions } from '@/lib/queries/shops'
 import { formatRating } from '@/lib/queries/user-cards'
@@ -43,6 +44,28 @@ function Entry({ href, icon: Icon, title, text }: { href: string; icon: LucideIc
 }
 
 type HomeProps = { searchParams: Promise<{ categorie?: string | string[] }> }
+
+/** Les boutiques favorites de la personne connectée, fermées comprises. */
+async function Favorites() {
+  const supabase = await createServerSupabase() // appelle io() : l'heure ci-dessous est lue à la requête
+  const { data } = await supabase.auth.getClaims()
+  if (!data?.claims?.sub) return null
+  const [t, shops] = await Promise.all([getT(), getFavoriteShops(supabase)])
+  if (shops.length === 0) return null
+  const now = new Date()
+  return (
+    <section className="flex flex-col gap-4">
+      <SectionTitle icon={Heart} title={t('Vos boutiques favorites')} />
+      <ul className="grid gap-4 sm:grid-cols-2">
+        {shops.map((shop) => (
+          <li key={shop.id}>
+            <ShopCard shop={shop} t={t} now={now} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
 
 /** Pastilles des types présents parmi les boutiques ouvertes, puis la liste filtrée. */
 async function ShopList({ searchParams }: HomeProps) {
@@ -192,6 +215,10 @@ export default async function Home({ searchParams }: HomeProps) {
           <Entry href="/envoyer" icon={Package} title={t('Envoyer un colis')} text={t('D’une adresse à une autre')} />
         </div>
       </section>
+
+      <Suspense fallback={null}>
+        <Favorites />
+      </Suspense>
 
       <section id="boutiques" className="flex scroll-mt-20 flex-col gap-4">
         <SectionTitle icon={Store} title={t('Boutiques ouvertes')} />

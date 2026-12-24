@@ -417,3 +417,45 @@ test('l’admin crée un code promo, le client l’utilise, le journal garde la 
   await adminContext.close()
   await clientContext.close()
 })
+
+test('le client met une boutique en favori, puis la retire', async ({ context, page }) => {
+  await page.goto(`/shops/${SHOP}`)
+  await expect(page.getByRole('link', { name: 'Ajouter aux favoris' })).toHaveAttribute('href', `/login?next=/shops/${SHOP}`)
+  await loginAs(context, 'client')
+  await page.goto(`/shops/${SHOP}`)
+  await page.getByRole('button', { name: 'Ajouter aux favoris' }).click()
+  await expect(page.getByRole('button', { name: 'Dans vos favoris' })).toBeEnabled()
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Vos boutiques favorites' })).toBeVisible()
+  await page.goto(`/shops/${SHOP}`)
+  await page.getByRole('button', { name: 'Dans vos favoris' }).click()
+  await expect(page.getByRole('button', { name: 'Ajouter aux favoris' })).toBeEnabled()
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Boutiques ouvertes' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Vos boutiques favorites' })).toHaveCount(0)
+})
+
+test('le client partage son code de parrainage et ne peut pas s’en servir', async ({ context, page }) => {
+  await loginAs(context, 'client')
+  await page.goto('/compte')
+  const code = (await page.getByText(/^AMI[A-Z2-9]{5}$/).textContent())!
+  await expect(page.getByRole('link', { name: 'Envoyer mon code sur WhatsApp' })).toHaveAttribute('href', new RegExp(`wa\\.me/\\?text=.*${code}`))
+  await page.goto('/envoyer')
+  await page.getByLabel('Code promo (facultatif)').fill(code)
+  await page.getByRole('button', { name: 'Appliquer' }).click()
+  await expect(page.getByText('C\'est votre propre code : partagez-le avec un ami')).toBeVisible()
+})
+
+test('la boutique télécharge le relevé du mois', async ({ context, page }) => {
+  await loginAs(context, 'telephonie') // a une commande livrée hier : peut-être le mois dernier
+  await page.goto('/boutique/stats')
+  await page.getByRole('link', { name: 'Relevé du mois' }).click()
+  await expect(page.getByText('Argent reçu')).toBeVisible()
+  const month = new Date(Date.now() - 22 * 60 * 60 * 1000).toISOString().slice(0, 7)
+  await page.goto(`/boutique/releve?mois=${month}`)
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Télécharger (Excel)' }).click()
+  expect((await download).suggestedFilename()).toMatch(/^wassalli-\d{4}-\d{2}\.xlsx$/)
+  await page.getByRole('link', { name: 'Mois précédent' }).click()
+  await expect(page.getByRole('link', { name: 'Mois suivant' })).toBeVisible()
+})
