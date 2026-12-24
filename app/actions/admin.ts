@@ -89,13 +89,15 @@ const pricingSchema = z
     suggestedDzd: z.int({ error: 'Prix invalide' }).min(1, { error: 'Prix invalide' }),
     minDzd: z.int({ error: 'Prix invalide' }).min(1, { error: 'Prix invalide' }),
     maxDzd: z.int({ error: 'Prix invalide' }).max(100_000, { error: 'Prix invalide' }),
+    includedKm: z.int({ error: 'Distance invalide' }).min(0, { error: 'Distance invalide' }).max(100, { error: 'Distance invalide' }),
+    perKmDzd: z.int({ error: 'Prix par km invalide' }).min(0, { error: 'Prix par km invalide' }).max(1000, { error: 'Prix par km invalide' }),
   })
   .refine((p) => p.minDzd <= p.suggestedDzd && p.suggestedDzd <= p.maxDzd, {
     error: 'Il faut minimum ≤ conseillé ≤ maximum',
   })
 
 /** Prix de livraison conseillé et fourchette autorisée. */
-export async function updatePricing(input: { suggestedDzd: number; minDzd: number; maxDzd: number }): Promise<Result> {
+export async function updatePricing(input: z.input<typeof pricingSchema>): Promise<Result> {
   const parsed = pricingSchema.safeParse(input)
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Réglages invalides' }
   const c = await adminClient()
@@ -105,10 +107,13 @@ export async function updatePricing(input: { suggestedDzd: number; minDzd: numbe
     p_suggested_fee_dzd: p.suggestedDzd,
     p_min_fee_dzd: p.minDzd,
     p_max_fee_dzd: p.maxDzd,
+    p_included_km: p.includedKm,
+    p_per_km_dzd: p.perKmDzd,
   })
   if (error) return dbError(error)
   revalidatePath('/admin')
   revalidatePath('/checkout')
+  revalidatePath('/envoyer')
   return {}
 }
 

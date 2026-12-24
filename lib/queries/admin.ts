@@ -40,7 +40,7 @@ export type AdminOrder = {
   code: { failed_attempts: number; locked_at: string | null } | null
 }
 
-export type Pricing = { suggestedDzd: number; minDzd: number; maxDzd: number }
+export type Pricing = { suggestedDzd: number; minDzd: number; maxDzd: number; includedKm: number; perKmDzd: number }
 
 const OPEN: OrderStatus[] = ['pending', 'accepted', 'ready', 'assigned', 'picked_up']
 
@@ -93,13 +93,15 @@ export async function getPricing(supabase: SupabaseClient): Promise<Pricing> {
   const { data, error } = await supabase
     .from('platform_settings')
     .select('key, value')
-    .in('key', ['delivery_fee_dzd', 'delivery_fee_min_dzd', 'delivery_fee_max_dzd'])
+    .in('key', ['delivery_fee_dzd', 'delivery_fee_min_dzd', 'delivery_fee_max_dzd', 'delivery_fee_included_km', 'delivery_fee_per_km_dzd'])
   if (error) throw new Error(`Impossible de charger les réglages : ${error.message}`)
   const v = new Map((data as Array<{ key: string; value: string }>).map((r) => [r.key, Number(r.value)]))
   return {
     suggestedDzd: v.get('delivery_fee_dzd') ?? 200,
     minDzd: v.get('delivery_fee_min_dzd') ?? 100,
     maxDzd: v.get('delivery_fee_max_dzd') ?? 3000,
+    includedKm: v.get('delivery_fee_included_km') ?? 0,
+    perKmDzd: v.get('delivery_fee_per_km_dzd') ?? 0,
   }
 }
 

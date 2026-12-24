@@ -70,15 +70,17 @@ describe('actions admin', () => {
   })
 
   it('vérifie les prix avant de les envoyer', async () => {
-    expect(await updatePricing({ suggestedDzd: 50, minDzd: 100, maxDzd: 3000 })).toEqual({
+    expect(await updatePricing({ suggestedDzd: 50, minDzd: 100, maxDzd: 3000, includedKm: 3, perKmDzd: 30 })).toEqual({
       error: 'Il faut minimum ≤ conseillé ≤ maximum',
     })
     expect(rpc).not.toHaveBeenCalled()
-    expect(await updatePricing({ suggestedDzd: 250, minDzd: 150, maxDzd: 2000 })).toEqual({})
+    expect(await updatePricing({ suggestedDzd: 250, minDzd: 150, maxDzd: 2000, includedKm: 3, perKmDzd: 30 })).toEqual({})
     expect(rpc).toHaveBeenCalledWith('admin_update_pricing', {
       p_suggested_fee_dzd: 250,
       p_min_fee_dzd: 150,
       p_max_fee_dzd: 2000,
+      p_included_km: 3,
+      p_per_km_dzd: 30,
     })
   })
 

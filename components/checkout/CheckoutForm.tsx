@@ -6,7 +6,10 @@ import { useState, useTransition } from 'react'
 import { AddressPicker, type AddressValue } from '@/components/map/AddressPicker'
 import { useCart } from '@/hooks/useCart'
 import { cartGroups, cartTotal, loadCart, removeShop, saveCart } from '@/lib/cart'
+import { FeeField, parseFee } from '@/components/orders/FeeField'
+import { useDeliveryDistances } from '@/hooks/useDeliveryDistances'
 import { formatDzd } from '@/lib/money'
+import { suggestedFee } from '@/lib/orders/fee'
 import { createOrders } from '@/lib/orders/create-order'
 import type { DeliveryFeeRange } from '@/lib/queries/settings'
 import { useT } from '@/components/i18n/LocaleProvider'
@@ -17,9 +20,12 @@ export function CheckoutForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
   const router = useRouter()
   const [address, setAddress] = useState<AddressValue | null>(null)
   const [notes, setNotes] = useState('')
-  const [feeInput, setFeeInput] = useState(String(feeRange.suggestedDzd))
+  /** Prix modifiés par le client, par boutique ; sinon le prix conseillé pour la distance. */
+  const [feeInputs, setFeeInputs] = useState<Record<string, string>>({})
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
+  const groups = cart ? cartGroups(cart) : []
+  const distances = useDeliveryDistances(groups.length > 0 ? groups.map((g) => g.shopId) : null, address)
 
   if (!cart || cart.lines.length === 0) {
     return (
@@ -32,12 +38,11 @@ export function CheckoutForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
     )
   }
 
-  const groups = cartGroups(cart)
   const subtotal = cartTotal(cart)
-  const fee = Number(feeInput)
-  const feeValid = feeInput.trim() !== '' && Number.isInteger(fee) && fee >= feeRange.minDzd && fee <= feeRange.maxDzd
+  const feeInput = (shopId: string, i: number) => feeInputs[shopId] ?? String(suggestedFee(feeRange, distances[i] ?? null))
+  const fees = groups.map((g, i) => parseFee(feeInput(g.shopId, i), feeRange))
   // Une livraison par boutique
-  const deliveryFeeDzd = (feeValid ? fee : feeRange.suggestedDzd) * groups.length
+  const deliveryFeeDzd = fees.reduce<number>((sum, fee, i) => sum + (fee ?? suggestedFee(feeRange, distances[i] ?? null)), 0)
 
   function submit() {
     if (!cart) return
@@ -45,15 +50,15 @@ export function CheckoutForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
       setError(t('Choisissez une adresse de livraison'))
       return
     }
-    if (!feeValid) {
+    if (fees.includes(null)) {
       setError(t('Prix de livraison entre {min} et {max}', { min: formatDzd(feeRange.minDzd), max: formatDzd(feeRange.maxDzd) }))
       return
     }
     setError(null)
     startTransition(async () => {
       const result = await createOrders(
-        groups.map((g) => ({ shopId: g.shopId, items: g.lines.map((l) => ({ productId: l.productId, quantity: l.quantity })) })),
-        { address: address.address, lat: address.lat, lng: address.lng, notes: notes.trim() || undefined, deliveryFeeDzd: fee },
+        groups.map((g, i) => ({ shopId: g.shopId, deliveryFeeDzd: fees[i] ?? undefined, items: g.lines.map((l) => ({ productId: l.productId, quantity: l.quantity })) })),
+        { address: address.address, lat: address.lat, lng: address.lng, notes: notes.trim() || undefined },
       )
       if ('error' in result) {
         setError(result.error)
@@ -127,27 +132,17 @@ export function CheckoutForm({ feeRange }: { feeRange: DeliveryFeeRange }) {
 
       <section className="flex flex-col gap-2">
         <h2 className="font-medium">{t('Prix de la livraison')}</h2>
-        <label className="flex flex-col gap-1 text-sm">
-          {groups.length > 1 ? t('Votre proposition par boutique (DA)') : t('Votre proposition (DA)')}
-          <input
-            type="number"
-            inputMode="numeric"
-            min={feeRange.minDzd}
-            max={feeRange.maxDzd}
-            step={10}
-            value={feeInput}
-            onChange={(e) => setFeeInput(e.target.value)}
-            aria-invalid={!feeValid}
-            className="border bg-surface px-4 py-3 text-base tabular-nums"
+        {groups.map((g, i) => (
+          <FeeField
+            key={g.shopId}
+            label={groups.length > 1 ? t('Votre proposition pour {shop} (DA)', { shop: g.shopName }) : t('Votre proposition (DA)')}
+            range={feeRange}
+            km={distances[i]}
+            value={feeInput(g.shopId, i)}
+            onChange={(value) => setFeeInputs({ ...feeInputs, [g.shopId]: value })}
           />
-        </label>
-        <p className="text-sm text-zinc-500">
-          {t('Prix conseillé : {suggested} (entre {min} et {max}). Un livreur peut vous proposer un autre prix.', {
-            suggested: formatDzd(feeRange.suggestedDzd),
-            min: formatDzd(feeRange.minDzd),
-            max: formatDzd(feeRange.maxDzd),
-          })}
-        </p>
+        ))}
+        <p className="text-sm text-zinc-500">{t('Un livreur peut vous proposer un autre prix.')}</p>
       </section>
 
       <section className="flex flex-col gap-1 border-t border-zinc-200 pt-4 dark:border-zinc-800">

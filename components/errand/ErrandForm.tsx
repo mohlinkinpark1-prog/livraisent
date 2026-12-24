@@ -4,8 +4,11 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { AddressPicker, type AddressValue } from '@/components/map/AddressPicker'
+import { FeeField, parseFee } from '@/components/orders/FeeField'
+import { useDeliveryDistances } from '@/hooks/useDeliveryDistances'
 import { formatDzd } from '@/lib/money'
 import { scheduleError, SCHEDULE_MIN_MINUTES, SCHEDULE_MAX_DAYS, toLocalInput } from '@/lib/errand/schedule'
+import { suggestedFee } from '@/lib/orders/fee'
 import { createErrand } from '@/lib/orders/create-errand'
 import type { DeliveryFeeRange } from '@/lib/queries/settings'
 import { useT } from '@/components/i18n/LocaleProvider'
@@ -28,7 +31,8 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd }: {
   const [pickupPhone, setPickupPhone] = useState(myPhone)
   const [recipientPhone, setRecipientPhone] = useState('')
   const [notes, setNotes] = useState('')
-  const [feeInput, setFeeInput] = useState(String(feeRange.suggestedDzd))
+  /** Prix modifié par le client ; sinon le prix conseillé pour la distance. */
+  const [feeTyped, setFeeTyped] = useState<string | null>(null)
   const [withPurchase, setWithPurchase] = useState(false)
   const [whatsappPhone, setWhatsappPhone] = useState('')
   const [budgetInput, setBudgetInput] = useState('')
@@ -38,8 +42,9 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd }: {
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
-  const fee = Number(feeInput)
-  const feeValid = feeInput.trim() !== '' && Number.isInteger(fee) && fee >= feeRange.minDzd && fee <= feeRange.maxDzd
+  const [km] = useDeliveryDistances(pickup ? [{ lat: pickup.lat, lng: pickup.lng }] : null, dropoff)
+  const feeInput = feeTyped ?? String(suggestedFee(feeRange, km ?? null))
+  const fee = parseFee(feeInput, feeRange)
   const generalMax = feeRange.purchaseMaxDzd ?? 10_000
   const purchaseMax = purchaseLimitDzd ?? generalMax
   const needsAccount = withPurchase && purchaseMax === 0
@@ -55,7 +60,7 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd }: {
     if (!description.trim()) return setError(t('Décrivez ce qu’il faut livrer'))
     if (withPurchase && !myPhone && !PHONE_RE.test(whatsappPhone.trim())) return setError(t('Votre numéro WhatsApp est obligatoire (ex. 0555123456)'))
     if (!budgetValid) return setError(t('Budget d’achat entre 1 et {max}', { max: formatDzd(purchaseMax) }))
-    if (!feeValid) return setError(t('Prix de livraison entre {min} et {max}', { min: formatDzd(feeRange.minDzd), max: formatDzd(feeRange.maxDzd) }))
+    if (fee === null) return setError(t('Prix de livraison entre {min} et {max}', { min: formatDzd(feeRange.minDzd), max: formatDzd(feeRange.maxDzd) }))
     const when = scheduled ? new Date(whenInput) : null
     const whenError = when ? scheduleError(when, new Date()) : null
     if (whenError) return setError(t(whenError))
@@ -174,26 +179,9 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd }: {
 
       <section className="flex flex-col gap-2">
         <h2 className="font-medium">{t('4. Prix de la livraison')}</h2>
-        <label className="flex flex-col gap-1 text-sm">
-          {t('Votre proposition (DA)')}
-          <input
-            type="number"
-            inputMode="numeric"
-            min={feeRange.minDzd}
-            max={feeRange.maxDzd}
-            step={10}
-            value={feeInput}
-            onChange={(e) => setFeeInput(e.target.value)}
-            aria-invalid={!feeValid}
-            className={`${fieldClass} tabular-nums`}
-          />
-        </label>
+        <FeeField label={t('Votre proposition (DA)')} range={feeRange} km={km} value={feeInput} onChange={setFeeTyped} />
         <p className="text-sm text-zinc-500">
-          {t('Prix conseillé : {suggested} (entre {min} et {max}). Vous payez le livreur en espèces et vous recevez un code à donner au destinataire.', {
-            suggested: formatDzd(feeRange.suggestedDzd),
-            min: formatDzd(feeRange.minDzd),
-            max: formatDzd(feeRange.maxDzd),
-          })}
+          {t('Vous payez le livreur en espèces et vous recevez un code à donner au destinataire.')}
         </p>
       </section>
 
@@ -254,7 +242,7 @@ export function ErrandForm({ feeRange, myPhone = '', purchaseLimitDzd }: {
       )}
 
       <button type="button" onClick={submit} disabled={pending} className="btn-primary min-h-14 text-lg">
-        {pending ? t('Envoi…') : `${t('Trouver un livreur')} · ${feeValid ? formatDzd(fee) : '…'}${withPurchase ? ` + ${t('achats')}` : ''}`}
+        {pending ? t('Envoi…') : `${t('Trouver un livreur')} · ${fee !== null ? formatDzd(fee) : '…'}${withPurchase ? ` + ${t('achats')}` : ''}`}
       </button>
     </div>
   )

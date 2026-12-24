@@ -385,8 +385,6 @@ export const AR: Record<string, string> = {
   'Position inconnue : les distances s’afficheront dès que le GPS répond.': 'الموقع غير معروف: ستظهر المسافات بمجرد استجابة GPS.',
   'Pour recevoir les notifications sur iPhone : touchez Partager puis « Sur l’écran d’accueil », ouvrez Wassalli depuis l’icône, puis activez les notifications.': 'لتلقي الإشعارات على iPhone: اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية»، افتح وصّلي من الأيقونة، ثم فعّل الإشعارات.',
   'Prendre la photo': 'التقاط الصورة',
-  'Prix conseillé : {suggested} (entre {min} et {max}). Un livreur peut vous proposer un autre prix.': 'السعر المقترح: {suggested} (بين {min} و{max}). يمكن للموصّل أن يقترح سعرًا آخر.',
-  'Prix conseillé : {suggested} (entre {min} et {max}). Vous payez le livreur en espèces et vous recevez un code à donner au destinataire.': 'السعر المقترح: {suggested} (بين {min} و{max}). تدفع للموصّل نقدًا وتستلم رمزًا تعطيه للمستلم.',
   'Prix de la livraison': 'سعر التوصيل',
   'Prix de livraison entre {min} et {max}': 'سعر التوصيل بين {min} و{max}',
   'Prix de livraison invalide': 'سعر التوصيل غير صالح',
@@ -697,7 +695,6 @@ export const AR: Record<string, string> = {
   '{n} vendus': '{n} مباعة',
   'Commandes envoyées : {shops}.': 'الطلبات المُرسلة: {shops}.',
   '{n} boutiques : vous payez une livraison par boutique.': '{n} متاجر: تدفع توصيلًا واحدًا لكل متجر.',
-  'Votre proposition par boutique (DA)': 'اقتراحك لكل متجر (دج)',
   'Livraisons (proposées, × {n})': 'التوصيلات (مقترحة، × {n})',
   'Commander dans {n} boutiques': 'اطلب من {n} متاجر',
   'Ajouter des produits': 'إضافة منتجات',
@@ -968,6 +965,11 @@ export const AR: Record<string, string> = {
   'Remettez d\'abord aux boutiques l\'argent de vos courses': 'سلّم أولًا للمتاجر أموال توصيلاتك',
   '{n} commandes': '{n} طلبات',
   '{n} commande': '{n} طلب',
+  'Prix conseillé : {suggested} (entre {min} et {max}).': 'السعر المقترح: {suggested} (بين {min} و{max}).',
+  'Prix conseillé pour {km} : {suggested} (entre {min} et {max}).': 'السعر المقترح لمسافة {km}: {suggested} (بين {min} و{max}).',
+  'Votre proposition pour {shop} (DA)': 'اقتراحك لـ {shop} (دج)',
+  'Un livreur peut vous proposer un autre prix.': 'يمكن للموصّل أن يقترح عليك سعرًا آخر.',
+  'Vous payez le livreur en espèces et vous recevez un code à donner au destinataire.': 'تدفع للموصّل نقدًا وتستلم رمزًا تعطيه للمستلم.',
 }
 
 /** Erreurs de la base qui contiennent une valeur : [texte français, traduction avec $1, $2]. */
