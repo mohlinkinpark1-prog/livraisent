@@ -18,8 +18,12 @@ create table auth.users (
   email text unique,
   raw_user_meta_data jsonb not null default '{}',
   is_anonymous boolean not null default false,
+  encrypted_password text,
+  banned_until timestamptz,
   created_at timestamptz not null default now()
 );
+create table auth.identities (user_id uuid not null references auth.users (id) on delete cascade);
+create table auth.sessions (user_id uuid not null references auth.users (id) on delete cascade);
 
 -- Même logique que Supabase : l'identifiant vient des claims JWT de la requête
 create function auth.uid() returns uuid

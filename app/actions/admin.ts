@@ -1,9 +1,13 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
 import { z } from 'zod'
+import { removeDriverDocuments } from '@/lib/account/remove-documents'
+import { profileSchema, type ProfileInput } from '@/lib/account/validation'
 import { notifyLater } from '@/lib/notifications/later'
 import { notifyRechargeReviewed, type ReviewedRecharge } from '@/lib/notifications/points'
+import { shopSettingsSchema, type ShopSettingsInput } from '@/lib/shop/settings'
 import { createServerSupabase } from '@/lib/supabase/server'
 
 type Result = { error?: string }
@@ -38,7 +42,19 @@ export async function setAccountActive(profileId: string, active: boolean): Prom
   if ('error' in c) return { error: c.error }
   const { error } = await c.supabase.rpc('admin_set_account_active', { p_profile_id: profileId, p_active: active })
   if (error) return dbError(error)
-  revalidatePath('/admin')
+  revalidatePath('/admin', 'layout')
+  return {}
+}
+
+/** Marque des messages WhatsApp comme traités. */
+export async function handleWhatsapp(messageIds: string[]): Promise<Result> {
+  const ids = z.array(z.string().min(1).max(300)).min(1).max(200).safeParse(messageIds)
+  if (!ids.success) return { error: 'Message introuvable' }
+  const c = await adminClient()
+  if ('error' in c) return { error: c.error }
+  const { error } = await c.supabase.rpc('admin_handle_whatsapp', { p_ids: ids.data })
+  if (error) return dbError(error)
+  revalidatePath('/admin/messages')
   return {}
 }
 
@@ -170,4 +186,52 @@ export async function setPaymentInfo(text: string): Promise<Result> {
   if (error || !data?.length) return { error: 'Action impossible pour le moment, réessayez' }
   revalidatePath('/admin/points')
   return {}
+}
+
+/** Appel d'une fonction admin sur un compte, puis mise à jour des écrans. */
+async function accountCall(fn: string, accountId: string, params: Record<string, unknown>): Promise<Result> {
+  if (!id.safeParse(accountId).success) return { error: 'Compte introuvable' }
+  const c = await adminClient()
+  if ('error' in c) return { error: c.error }
+  const { error } = await c.supabase.rpc(fn, params)
+  if (error) return dbError(error)
+  revalidatePath('/', 'layout')
+  return {}
+}
+
+/** Corrige le nom et le téléphone de n'importe quel compte. */
+export async function adminUpdateAccount(accountId: string, input: ProfileInput): Promise<Result> {
+  const parsed = profileSchema.safeParse(input)
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Informations invalides' }
+  return accountCall('admin_update_account', accountId, { p_id: accountId, p_full_name: parsed.data.fullName, p_phone: parsed.data.phone })
+}
+
+/** Corrige le véhicule et la plaque d'un livreur (il reste validé). */
+export async function adminUpdateDriver(accountId: string, vehicleType: string, plateNumber: string): Promise<Result> {
+  return accountCall('admin_update_driver', accountId, { p_id: accountId, p_vehicle_type: vehicleType, p_plate_number: plateNumber })
+}
+
+/** Corrige la boutique d'un compte. */
+export async function adminUpdateShop(ownerId: string, input: ShopSettingsInput): Promise<Result> {
+  const parsed = shopSettingsSchema.safeParse(input)
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Réglages invalides' }
+  const s = parsed.data
+  return accountCall('admin_update_shop', ownerId, {
+    p_owner_id: ownerId,
+    p_name: s.name,
+    p_description: s.description ?? null,
+    p_phone: s.phone,
+    p_category: s.category ?? 'autre',
+    p_address: s.address,
+    p_lat: s.lat,
+    p_lng: s.lng,
+  })
+}
+
+/** Supprime un compte pour toujours (refusé s'il a une commande en cours). */
+export async function adminDeleteAccount(accountId: string): Promise<Result> {
+  const r = await accountCall('admin_delete_account', accountId, { p_id: accountId })
+  if (r.error) return r
+  await removeDriverDocuments(accountId)
+  redirect('/admin/comptes')
 }

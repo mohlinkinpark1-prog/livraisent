@@ -87,13 +87,16 @@ export async function AppHeader() {
                 <span className="text-zinc-500">
                   <RoleLive role={viewer.role} />
                 </span>
-                <span
-                  title={viewer.name}
-                  className="hidden h-9 w-9 place-items-center rounded-full bg-brand-soft text-xs font-bold text-link sm:grid"
+                <Link
+                  href="/compte"
+                  aria-label={t('Mon compte')}
+                  title={t('Mon compte')}
+                  className="grid h-10 w-10 place-items-center rounded-full bg-brand-soft text-xs font-bold text-link"
                 >
                   {initials(viewer.name)}
-                </span>
-                <form action={signOut}>
+                </Link>
+                {/* sur téléphone, la déconnexion est dans « Mon compte » */}
+                <form action={signOut} className="hidden sm:block">
                   <button
                     type="submit"
                     aria-label={t('Déconnexion')}

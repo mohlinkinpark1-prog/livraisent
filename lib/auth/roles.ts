@@ -8,6 +8,14 @@ export const ROLE_HOME: Record<Role, string> = {
   admin: '/admin',
 }
 
+/** Nom de chaque rôle dans l'espace admin. */
+export const ROLE_NAMES: Record<Role, string> = {
+  client: 'Client',
+  boutique: 'Boutique',
+  livreur: 'Livreur',
+  admin: 'Admin',
+}
+
 /** Espaces réservés, et les rôles qui peuvent y entrer (un client y entre pour s'inscrire). */
 const SPACES: Array<{ prefix: string; roles: Role[] }> = [
   { prefix: '/boutique', roles: ['client', 'boutique', 'admin'] },
@@ -93,8 +101,10 @@ export const ROLE_THEME: Record<Role | 'visitor', RoleTheme> = {
     label: 'Administration',
     links: [
       { href: '/admin', label: 'Tableau de bord', short: 'Accueil' },
+      { href: '/admin/comptes', label: 'Comptes' },
+      { href: '/admin/messages', label: 'Messages' },
       { href: '/admin/points', label: 'Points' },
-      { href: '/admin/stats', label: 'Statistiques' },
+      { href: '/admin/stats', label: 'Statistiques', short: 'Stats' },
     ],
   },
 }

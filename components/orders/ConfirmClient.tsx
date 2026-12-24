@@ -6,7 +6,7 @@ import { useState, useTransition } from 'react'
 import { confirmClient } from '@/app/actions/confirm-client'
 import { useT } from '@/components/i18n/LocaleProvider'
 import { errorBox, primaryButton, secondaryButton } from '@/components/shop/boutique-ui'
-import { orderRef, wassalliUrl, whatsappUrl } from '@/lib/whatsapp'
+import { AUTO_CONFIRM, confirmUrl, orderRef, whatsappUrl } from '@/lib/whatsapp'
 
 const notice = 'rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200'
 
@@ -29,12 +29,14 @@ export function ConfirmByWhatsApp({ orderId, phone }: { orderId: string; phone: 
         {t('Le message est déjà écrit : envoyez-le depuis votre numéro')} <bdi dir="ltr" className="font-medium">{phone}</bdi>.{' '}
         {t('Le livreur n’achète et ne récupère rien avant votre confirmation.')}
       </p>
-      <a href={wassalliUrl(text)} target="_blank" rel="noopener" className={`${primaryButton} min-h-14 text-lg`}>
+      <a href={confirmUrl(text)} target="_blank" rel="noopener" className={`${primaryButton} min-h-14 text-lg`}>
         <MessageCircle aria-hidden className="h-6 w-6" />
         {t('Confirmer sur WhatsApp')}
       </a>
       <p className="text-xs text-zinc-500">
-        {t('Message envoyé ? Cette page se met à jour dès que nous l’avons vu. Le livreur peut aussi vous écrire ou vous appeler.')}
+        {AUTO_CONFIRM
+          ? t('Votre numéro est confirmé tout seul, quelques secondes après l’envoi.')
+          : t('Message envoyé ? Cette page se met à jour dès que nous l’avons vu. Le livreur peut aussi vous écrire ou vous appeler.')}
       </p>
     </section>
   )

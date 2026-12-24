@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { dashboardSince, summarizeDashboard, type Dashboard, type DashOrder } from '@/lib/admin/dashboard'
 import { DRIVER_DOCS_BUCKET, documentPath, requiredDocuments, type DocumentType } from '@/lib/driver/documents'
-import type { OrderStatus } from '@/lib/types'
+import type { OrderStatus, Role } from '@/lib/types'
 
 export type AdminShop = {
   id: string
@@ -170,4 +170,72 @@ export async function getOpenReports(supabase: SupabaseClient): Promise<AdminRep
     .order('created_at', { ascending: true })
     .limit(100)
   return (data ?? []) as unknown as AdminReport[]
+}
+
+export type AdminAccount = {
+  id: string
+  role: Role
+  full_name: string
+  phone: string | null
+  email: string | null
+  /** A commandé sans créer de compte. */
+  is_guest: boolean
+  is_active: boolean
+  phone_confirmed: boolean
+  created_at: string
+  orders_count: number
+  open_orders: number
+}
+
+export const ACCOUNTS_PER_PAGE = 50
+
+/** Tous les comptes, les plus récents d'abord ; recherche par nom, téléphone, e-mail ou boutique. */
+export async function searchAccounts(
+  supabase: SupabaseClient,
+  { search, role, page }: { search: string; role: Role | null; page: number },
+): Promise<{ accounts: AdminAccount[]; total: number }> {
+  const { data, error } = await supabase.rpc('admin_list_accounts', {
+    p_search: search || null,
+    p_role: role,
+    p_offset: (page - 1) * ACCOUNTS_PER_PAGE,
+  })
+  if (error) throw new Error(`Impossible de charger les comptes : ${error.message}`)
+  const rows = (data ?? []) as Array<AdminAccount & { total: number }>
+  return { accounts: rows, total: rows[0]?.total ?? 0 }
+}
+
+export async function getAdminAccount(supabase: SupabaseClient, id: string): Promise<AdminAccount | null> {
+  const { data, error } = await supabase.rpc('admin_list_accounts', { p_id: id })
+  if (error) throw new Error(`Impossible de charger le compte : ${error.message}`)
+  return ((data ?? []) as AdminAccount[])[0] ?? null
+}
+
+export type WhatsappThread = {
+  /** Numéro au format 213…, absent si la personne le cache. */
+  phone: string | null
+  name: string | null
+  /** Du plus ancien au plus récent. */
+  messages: Array<{ id: string; body: string; sent_at: string }>
+}
+
+type WhatsappRow = { id: string; phone: string | null; name: string | null; body: string; sent_at: string }
+
+/** Regroupe par personne des messages triés du plus récent au plus ancien. */
+export function groupWhatsapp(rows: WhatsappRow[]): WhatsappThread[] {
+  const threads = new Map<string, WhatsappThread>()
+  for (const { id, phone, name, body, sent_at } of rows) {
+    const key = phone ?? id
+    const thread = threads.get(key) ?? { phone, name, messages: [] }
+    thread.messages.unshift({ id, body, sent_at })
+    threads.set(key, thread)
+  }
+  return [...threads.values()]
+}
+
+/** Messages WhatsApp à traiter, ou déjà traités (RLS : admin). */
+export async function getWhatsappThreads(supabase: SupabaseClient, handled: boolean): Promise<WhatsappThread[]> {
+  const query = supabase.from('whatsapp_messages').select('id, phone, name, body, sent_at').order('sent_at', { ascending: false }).limit(200)
+  const { data, error } = await (handled ? query.not('handled_at', 'is', null) : query.is('handled_at', null))
+  if (error) throw new Error(`Impossible de charger les messages : ${error.message}`)
+  return groupWhatsapp((data ?? []) as WhatsappRow[])
 }

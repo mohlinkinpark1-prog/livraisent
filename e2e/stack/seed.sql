@@ -1,4 +1,4 @@
--- Données de test des parcours (e2e) : 8 comptes, 3 boutiques, 12 produits, 7 commandes.
+-- Données de test des parcours (e2e) : 9 comptes, 3 boutiques, 12 produits, 7 commandes.
 insert into auth.users (id, email, raw_user_meta_data) values
  ('00000000-0000-4000-8000-00000000c001','client@test.dz','{"full_name":"Amine Belkacem","phone":"0550112233","role":"client"}'),
  ('00000000-0000-4000-8000-00000000b001','boutique@test.dz','{"full_name":"Yacine Haddad","phone":"0661223344","role":"boutique"}'),
@@ -8,6 +8,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
  ('00000000-0000-4000-8000-00000000a001','admin@test.dz','{"full_name":"Admin Wassalli","phone":"0550000000","role":"admin"}');
 
 insert into auth.users (id, email, is_anonymous, raw_user_meta_data) values
+ ('00000000-0000-4000-8000-00000000c003','asupprimer@test.dz',false,'{"full_name":"Client à supprimer","phone":"0559998877"}'),
  ('00000000-0000-4000-8000-00000000c002',null,true,'{"full_name":"Lina","phone":"0555667788"}'),
  ('00000000-0000-4000-8000-00000000d002','livreur2@test.dz',false,'{"full_name":"Samir Ziani","phone":"0771889900","role":"livreur"}');
 
@@ -75,3 +76,7 @@ insert into points_accounts (user_id, balance, trial_ends_at) values
  ('00000000-0000-4000-8000-00000000b002', 0, now() + interval '5 days'),
  ('00000000-0000-4000-8000-00000000b003', 0, now() - interval '1 day'),
  ('00000000-0000-4000-8000-00000000d001', 0, now() + interval '20 days');
+-- questions reçues sur WhatsApp
+insert into whatsapp_messages (id, phone, name, body, sent_at) values
+ ('wamid.e2e1','213555112233','Amina','السلام عليكم، هل توصلون إلى المدية؟',now()-interval '10 minutes'),
+ ('wamid.e2e2','213555112233','Amina','C''est pour demain matin',now()-interval '9 minutes');

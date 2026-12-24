@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { loginAs, ORDERS, setLanguage, SHOP } from './helpers'
+import { loginAs, ORDERS, setLanguage, SHOP, USERS } from './helpers'
 
 // Parcours principaux des 4 rôles sur des données de test (e2e/stack/seed.sql).
 // Ils tournent dans l'ordre : la boutique accepte une commande à la fin.
@@ -273,4 +273,75 @@ test.describe('client sans compte', () => {
     await expect(link).toHaveCount(0)
     await Promise.all([guest, driver, admin].map((p) => p.context().close()))
   })
+})
+
+test.describe('contrôle des comptes', () => {
+  test('l’admin cherche, corrige et supprime un client', async ({ context, page }) => {
+    await loginAs(context, 'admin')
+    await page.goto('/admin/comptes')
+    await expect(page.locator('main:visible')).toContainText('client@test.dz')
+    await page.getByLabel('Nom, téléphone, e-mail ou boutique').fill('0559 99 88 77')
+    await page.getByRole('button', { name: 'Chercher' }).click()
+    await page.getByRole('link', { name: /Client à supprimer/ }).click()
+    await page.waitForURL(/\/admin\/comptes\/.{36}$/)
+    await page.getByLabel('Nom complet').fill('Nom corrigé')
+    await page.getByRole('button', { name: 'Enregistrer' }).click()
+    await expect(page.getByRole('heading', { name: 'Nom corrigé' })).toBeVisible()
+    await page.getByRole('button', { name: 'Supprimer le compte…' }).click()
+    const confirm = page.getByRole('button', { name: 'Supprimer pour toujours' })
+    await expect(confirm).toBeDisabled()
+    await page.getByLabel('Écrivez SUPPRIMER pour confirmer').fill('supprimer')
+    await confirm.click()
+    await page.waitForURL(/\/admin\/comptes$/)
+    await page.goto('/admin/comptes?q=corrig')
+    await expect(page.getByText('Aucun compte trouvé.')).toBeVisible()
+  })
+
+  test('l’admin corrige une boutique et un livreur', async ({ context, page }) => {
+    await loginAs(context, 'admin')
+    await page.goto(`/admin/comptes/${USERS.boulangerie}`)
+    await page.getByLabel('Description (facultatif)').fill('Pain chaud toute la journée')
+    await page.getByRole('button', { name: 'Enregistrer' }).last().click()
+    await expect(page.getByText('Réglages enregistrés.')).toBeVisible()
+    await page.goto(`/admin/comptes/${USERS.livreur2}`)
+    await page.getByLabel('Numéro d’immatriculation').fill('12345 116 09')
+    await page.getByRole('button', { name: 'Enregistrer' }).last().click()
+    await expect(page.getByText('Enregistré', { exact: true })).toBeVisible()
+  })
+
+  test('chacun ouvre « Mon compte » et corrige ses informations', async ({ browser }) => {
+    for (const role of ['client', 'boutique', 'livreur', 'invite'] as const) {
+      const context = await browser.newContext({ viewport: { width: 360, height: 740 } })
+      await loginAs(context, role)
+      const page = await context.newPage()
+      await page.goto('/orders/x')
+      await page.getByRole('link', { name: 'Mon compte' }).click()
+      await expect(page.getByRole('heading', { name: 'Mon compte', exact: true })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Mon véhicule' })).toHaveCount(role === 'livreur' ? 1 : 0)
+      const name = page.getByLabel('Nom complet')
+      await name.fill(await name.inputValue())
+      await page.getByRole('button', { name: 'Enregistrer' }).first().click()
+      await expect(page.getByText('Enregistré', { exact: true })).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+      await context.close()
+    }
+  })
+
+  test('un client n’ouvre pas la liste des comptes', async ({ context, page }) => {
+    await loginAs(context, 'client')
+    const response = await page.goto('/admin/comptes')
+    expect(await page.locator('body').textContent()).not.toContain('boutique@test.dz')
+    expect(response?.ok() || response?.status() === 404).toBeTruthy()
+  })
+})
+
+test('l’admin lit un message WhatsApp et le range', async ({ context, page }) => {
+  await loginAs(context, 'admin')
+  await page.goto('/admin/messages')
+  await expect(page.locator('main:visible')).toContainText('C\'est pour demain matin')
+  await expect(page.getByRole('link', { name: 'Répondre sur WhatsApp' })).toHaveAttribute('href', 'https://wa.me/213555112233')
+  await page.getByRole('button', { name: 'Marquer traité' }).click()
+  await expect(page.getByText('Aucun message en attente.')).toBeVisible()
+  await page.getByRole('link', { name: 'Traités' }).click()
+  await expect(page.locator('main:visible')).toContainText('Amina')
 })

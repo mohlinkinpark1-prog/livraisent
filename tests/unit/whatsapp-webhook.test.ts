@@ -1,0 +1,120 @@
+import { createHmac } from 'node:crypto'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('server-only', () => ({}))
+const rpc = vi.fn()
+const saved = vi.fn()
+const upsert = vi.fn((row: unknown) => ({ select: () => saved(row) }))
+vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => ({ rpc, from: () => ({ upsert }) }) }))
+const notifyLater = vi.fn()
+const notifyWhatsappMessage = vi.fn()
+vi.mock('@/lib/notifications/whatsapp', () => ({ notifyWhatsappMessage }))
+vi.mock('@/lib/notifications/later', () => ({ notifyLater }))
+
+const { GET, POST } = await import('@/app/api/whatsapp/route')
+const { messagesIn } = await import('@/lib/whatsapp-webhook')
+
+const WASSALLI = '213671777134'
+const confirmationsIn = (payload: unknown) => messagesIn(payload, WASSALLI).flatMap((m) => m.confirmation ?? [])
+const URL_ = 'https://x.dz/api/whatsapp'
+const message = (from: string | undefined, body: string) => ({ entry: [{ changes: [{ value: { messages: [{ from, type: 'text', text: { body } }] } }] }] })
+/** Message complet, tel que Meta l'envoie. */
+const full = (m: object, to = '213 671-77-71-34') => ({
+  entry: [{ changes: [{ value: { metadata: { display_phone_number: to }, contacts: [{ wa_id: '213555667788', profile: { name: 'Amina' } }], messages: [{ id: 'wamid.1', from: '213555667788', timestamp: '1798070000', ...m }] } }] }],
+})
+const post = (payload: unknown, secret = 's3cret') => {
+  const body = JSON.stringify(payload)
+  const sig = `sha256=${createHmac('sha256', secret).update(body).digest('hex')}`
+  return POST(new Request(URL_, { method: 'POST', body, headers: { 'x-hub-signature-256': sig } }))
+}
+
+describe('webhook WhatsApp', () => {
+  beforeEach(() => {
+    vi.stubEnv('WHATSAPP_APP_SECRET', 's3cret')
+    vi.stubEnv('WHATSAPP_VERIFY_TOKEN', 'mot')
+    vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'service')
+    rpc.mockReset().mockResolvedValue({ data: ['o1'], error: null })
+    notifyLater.mockReset()
+    notifyWhatsappMessage.mockReset()
+    upsert.mockClear()
+    saved.mockReset().mockResolvedValue({ data: [{ id: 'wamid.1' }], error: null })
+  })
+
+  it('lit le numéro garanti et la commande, en français et en arabe', () => {
+    expect(confirmationsIn(message('213555667788', 'Je confirme ma commande n° 2222abcd. Mon numéro : 0555667788'))).toEqual([{ phone: '0555667788', refs: ['2222abcd'] }])
+    expect(confirmationsIn(message('213555667788', 'أؤكّد طلبي رقم 2222ABCD. رقمي: 0555667788'))).toEqual([{ phone: '0555667788', refs: ['2222abcd'] }])
+  })
+
+  it('ignore le reste : autre pays, sans commande, numéro caché, statuts', () => {
+    expect(confirmationsIn(message('33612345678', '2222abcd'))).toEqual([])
+    expect(confirmationsIn(message('213555667788', 'Bonjour'))).toEqual([])
+    expect(confirmationsIn(message(undefined, '2222abcd'))).toEqual([])
+    expect(confirmationsIn({ entry: [{ changes: [{ value: { statuses: [] } }] }] })).toEqual([])
+    expect(confirmationsIn(null)).toEqual([])
+  })
+
+  it('confirme et prévient le livreur', async () => {
+    expect((await post(message('213555667788', 'commande n° 2222abcd'))).status).toBe(200)
+    expect(rpc).toHaveBeenCalledWith('confirm_client_by_whatsapp', { p_phone: '0555667788', p_refs: ['2222abcd'] })
+    expect(notifyLater).toHaveBeenCalledWith('client_confirmed', 'o1')
+  })
+
+  it('refuse un message qui ne vient pas de Meta', async () => {
+    expect((await post(message('213555667788', '2222abcd'), 'autre')).status).toBe(401)
+    expect((await POST(new Request(URL_, { method: 'POST', body: '{}' }))).status).toBe(401)
+    vi.stubEnv('WHATSAPP_APP_SECRET', '')
+    expect((await post(message('213555667788', '2222abcd'))).status).toBe(503)
+    expect(rpc).not.toHaveBeenCalled()
+  })
+
+  it('demande à Meta de renvoyer si la base est indisponible', async () => {
+    rpc.mockResolvedValue({ data: null, error: { message: 'x' } })
+    expect((await post(message('213555667788', '2222abcd'))).status).toBe(500)
+  })
+
+  it('répond à la vérification de Meta', async () => {
+    const ok = await GET(new Request(`${URL_}?hub.mode=subscribe&hub.verify_token=mot&hub.challenge=42`))
+    expect(await ok.text()).toBe('42')
+    expect((await GET(new Request(`${URL_}?hub.mode=subscribe&hub.verify_token=non`))).status).toBe(403)
+  })
+
+  it('garde une question pour l’admin et le prévient', async () => {
+    expect((await post(full({ type: 'text', text: { body: 'Vous livrez à Médéa ?' } }))).status).toBe(200)
+    const row = { id: 'wamid.1', phone: '213555667788', name: 'Amina', body: 'Vous livrez à Médéa ?', sent_at: new Date(1798070000_000).toISOString() }
+    expect(saved).toHaveBeenCalledWith({ ...row, handled_at: null })
+    expect(notifyWhatsappMessage).toHaveBeenCalledWith(row)
+    expect(rpc).not.toHaveBeenCalled()
+  })
+
+  it('une confirmation réussie est rangée sans déranger l’admin, une ratée l’attend', async () => {
+    await post(full({ type: 'text', text: { body: 'commande n° 2222abcd' } }))
+    expect(saved.mock.calls[0][0].handled_at).not.toBeNull()
+    expect(notifyWhatsappMessage).not.toHaveBeenCalled()
+    rpc.mockResolvedValue({ data: [], error: null })
+    await post(full({ type: 'text', text: { body: 'commande n° 2222abcd' } }))
+    expect(saved.mock.calls[1][0].handled_at).toBeNull()
+    expect(notifyWhatsappMessage).toHaveBeenCalledOnce()
+  })
+
+  it('un message déjà reçu ne prévient pas deux fois', async () => {
+    saved.mockResolvedValue({ data: [], error: null })
+    await post(full({ type: 'text', text: { body: 'Bonjour' } }))
+    expect(notifyWhatsappMessage).not.toHaveBeenCalled()
+  })
+
+  it('ne garde ni les réactions ni les messages d’un autre numéro de l’app', async () => {
+    await post(full({ type: 'reaction' }))
+    await post(full({ type: 'text', text: { body: 'Privé' } }, '213549000000'))
+    expect(upsert).not.toHaveBeenCalled()
+  })
+
+  it('nomme un message sans texte et accepte un numéro caché', () => {
+    expect(messagesIn(full({ type: 'audio' }), WASSALLI)[0].inbox?.body).toBe('[Message vocal]')
+    expect(messagesIn(full({ type: 'text', text: { body: 'Salut' }, from: undefined }), WASSALLI)[0].inbox).toMatchObject({ phone: null, name: 'Amina' })
+  })
+
+  it('demande à Meta de renvoyer si le message n’a pas pu être gardé', async () => {
+    saved.mockResolvedValue({ data: null, error: { message: 'x' } })
+    expect((await post(full({ type: 'text', text: { body: 'Bonjour' } }))).status).toBe(500)
+  })
+})
