@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { removeDriverDocuments } from '@/lib/account/remove-documents'
+import { removeAccountPhotos } from '@/lib/account/remove-documents'
 import { profileSchema, type ProfileInput } from '@/lib/account/validation'
 import { createServerSupabase } from '@/lib/supabase/server'
 
@@ -70,7 +70,7 @@ export async function deleteMyAccount(): Promise<Result> {
   if (!userId) return { error: 'Connectez-vous' }
   const { error } = await supabase.rpc('delete_my_account')
   if (error) return { error: error.code === BUSINESS_ERROR ? error.message : FAILED }
-  await removeDriverDocuments(userId)
+  await removeAccountPhotos(userId)
   await supabase.auth.signOut({ scope: 'local' })
   redirect('/')
 }

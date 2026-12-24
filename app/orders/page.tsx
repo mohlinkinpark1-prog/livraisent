@@ -1,7 +1,9 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
+import { RecurringList } from '@/components/orders/RecurringList'
 import { HistoryList } from '@/components/history/HistoryList'
 import { requireRole } from '@/lib/auth/require-role'
+import { getRecurringOrders } from '@/lib/queries/recurring'
 import { getCustomerHistory } from '@/lib/queries/history'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { translator } from '@/lib/i18n/core'
@@ -12,7 +14,7 @@ export const generateMetadata = pageTitle('Mes commandes')
 async function OrdersContent() {
   const profile = await requireRole('client', '/orders')
   const supabase = await createServerSupabase()
-  const entries = await getCustomerHistory(supabase, profile.id)
+  const [entries, recurring] = await Promise.all([getCustomerHistory(supabase, profile.id), getRecurringOrders(supabase)])
   const locale = await getLocale()
   const t = translator(locale)
   if (entries.length === 0) {
@@ -30,7 +32,12 @@ async function OrdersContent() {
       </p>
     )
   }
-  return <HistoryList entries={entries} hrefFor={(e) => `/orders/${e.id}`} amount="total" locale={locale} />
+  return (
+    <>
+      {recurring.length > 0 && <RecurringList orders={recurring} />}
+      <HistoryList entries={entries} hrefFor={(e) => `/orders/${e.id}`} amount="total" locale={locale} />
+    </>
+  )
 }
 
 export default async function OrdersPage() {

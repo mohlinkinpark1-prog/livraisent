@@ -1,6 +1,6 @@
 "use client";
 
-import { Navigation, PackageCheck, Phone } from "lucide-react";
+import { Camera, Check, Navigation, PackageCheck, Phone } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -37,6 +37,8 @@ import {
 } from "@/lib/geo/route";
 import { needsPurchase } from "@/lib/errand/purchase";
 import { formatDzd } from "@/lib/money";
+import { DELIVERY_PHOTOS_BUCKET, deliveryPhotoPath } from "@/lib/photos";
+import { uploadPhoto } from "@/lib/photos-upload";
 import { promoPoints } from "@/lib/points";
 import type { Course } from "@/lib/queries/courses";
 import type { MyRating, UserCard } from "@/lib/queries/user-cards";
@@ -57,6 +59,8 @@ type Props = {
   customer?: UserCard;
   /** Ma note sur ce client, une fois la course livrée. */
   myRating?: MyRating | null;
+  /** Repère et photo de la porte, donnés par le client. */
+  place?: { landmark: string; photoUrl: string | null } | null;
 };
 
 /** Écran de course du livreur : carte, itinéraire, récupération, livraison avec code. */
@@ -67,6 +71,7 @@ export function DriverCourse({
   initialPosition,
   customer,
   myRating = null,
+  place = null,
 }: Props) {
   const router = useRouter();
   const t = useT();
@@ -313,6 +318,17 @@ export function DriverCourse({
                 {t("Indications :")} {course.notes}
               </p>
             )}
+            {place?.landmark && (
+              <p>
+                <span className="font-medium">{t("Repère :")}</span> <bdi>{place.landmark}</bdi>
+              </p>
+            )}
+            {place?.photoUrl && (
+              <a href={place.photoUrl} target="_blank" rel="noopener noreferrer" title={t("Ouvrir en grand")}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- lien signé temporaire, pas d'optimisation */}
+                <img src={place.photoUrl} alt={t("Photo de la porte")} className="mt-1 h-48 w-full rounded-xl object-cover" />
+              </a>
+            )}
             {course.recipient_phone && (
               <a
                 href={`tel:${course.recipient_phone}`}
@@ -461,8 +477,20 @@ function DeliveryForm({
   const t = useT();
   const [code, setCode] = useState("");
   const [cash, setCash] = useState(String(total));
+  const [photo, setPhoto] = useState<"none" | "sending" | "done">("none");
+  /** Prévenu une fois : il peut livrer sans photo (téléphone sans appareil, réseau trop faible). */
+  const [warned, setWarned] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+
+  async function takePhoto(file: File | undefined) {
+    if (!file) return;
+    setError(null);
+    setPhoto("sending");
+    const failed = await uploadPhoto(DELIVERY_PHOTOS_BUCKET, deliveryPhotoPath(orderId), file, true);
+    setPhoto(failed ? "none" : "done");
+    setError(failed);
+  }
 
   return (
     <form
@@ -470,6 +498,7 @@ function DeliveryForm({
       onSubmit={(e) => {
         e.preventDefault();
         setError(null);
+        if (photo !== "done" && !warned) return setWarned(true);
         startTransition(async () => {
           const result = await confirmDelivery(orderId, code, Number(cash));
           if (result.ok) onDone();
@@ -483,6 +512,24 @@ function DeliveryForm({
       }}
     >
       <h2 className="font-medium">{t("Livraison")}</h2>
+      <label className="btn-ghost w-full focus-within:outline-2">
+        {photo === "done" ? <Check aria-hidden className="h-5 w-5" /> : <Camera aria-hidden className="h-5 w-5" />}
+        {photo === "sending" ? t("Envoi de la photo…") : photo === "done" ? t("Photo ajoutée (reprendre)") : t("Photo de la commande remise")}
+        <input
+          type="file"
+          accept="image/*"
+          capture="environment"
+          disabled={photo === "sending"}
+          className="sr-only"
+          onChange={(e) => {
+            void takePhoto(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
+      </label>
+      <p className="text-xs text-zinc-500">
+        {t("Montrez la commande devant la porte, sans photographier le client. Elle vous protège en cas de litige.")}
+      </p>
       <label className="flex flex-col gap-1 text-sm">
         {t("Code donné par le client (4 chiffres)")}
         <input
@@ -518,12 +565,21 @@ function DeliveryForm({
           {t(error)}
         </p>
       )}
+      {warned && photo !== "done" && (
+        <p role="alert" className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+          {t("Pas de photo : en cas de litige, rien ne prouvera la livraison. Prenez-la, ou confirmez sans photo.")}
+        </p>
+      )}
       <button
         type="submit"
-        disabled={pending || code.length !== 4}
+        disabled={pending || photo === "sending" || code.length !== 4}
         className={`${primaryButton} min-h-14 text-lg`}
       >
-        {pending ? t("Vérification…") : t("Confirmer la livraison")}
+        {pending
+          ? t("Vérification…")
+          : warned && photo !== "done"
+            ? t("Confirmer sans photo")
+            : t("Confirmer la livraison")}
       </button>
       <p className="text-xs text-zinc-500">
         {t("5 essais maximum.")}

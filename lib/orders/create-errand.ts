@@ -2,6 +2,8 @@
 
 import { z } from 'zod'
 import { notifyLater } from '@/lib/notifications/later'
+import { attachPlace, placeSchema } from '@/lib/orders/attach-place'
+import type { Place } from '@/lib/orders/place'
 import { createServerSupabase } from '@/lib/supabase/server'
 
 export type CreateErrandInput = {
@@ -12,6 +14,8 @@ export type CreateErrandInput = {
   pickupPhone: string
   recipientPhone: string
   notes?: string
+  /** Repère et photo de la porte, vus par le seul livreur de la course. */
+  place?: Place
   /** Budget maximum pour des achats que le livreur avance (facultatif). */
   purchaseBudgetDzd?: number
   /** Numéro du client s'il n'en a pas encore dans son profil : confirmé ensuite par WhatsApp. */
@@ -42,6 +46,7 @@ const schema = z.object({
   pickupPhone: phone('au départ'),
   recipientPhone: phone('du destinataire'),
   notes: z.string().trim().max(500, { error: 'Indications trop longues (500 caractères maximum)' }).optional(),
+  place: placeSchema.optional(),
   purchaseBudgetDzd: z.int({ error: 'Budget d’achat invalide' }).min(1, { error: 'Budget d’achat invalide' }).optional(),
   whatsappPhone: z.string().trim().regex(/^0[5-7][0-9]{8}$/, { error: 'Votre numéro WhatsApp est obligatoire (ex. 0555123456)' }).optional(),
   scheduledFor: z.iso.datetime({ offset: true, error: 'Choisissez la date et l’heure' }).optional(),
@@ -87,6 +92,7 @@ export async function createErrand(input: CreateErrandInput): Promise<{ orderId:
     return { error: error.code === BUSINESS_ERROR ? error.message : 'La demande n’a pas pu être envoyée, réessayez' }
   }
   const orderId = (data as { id: string }).id
+  await attachPlace(supabase, orderId, parsed.data.place)
   // Course programmée : les livreurs sont prévenus à son ouverture (tâche planifiée)
   if (!d.scheduledFor) notifyLater('ready', orderId)
   return { orderId }

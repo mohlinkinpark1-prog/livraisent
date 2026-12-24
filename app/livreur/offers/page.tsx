@@ -6,7 +6,7 @@ import { PointsCard } from '@/components/points/PointsCard'
 import { requireRole } from '@/lib/auth/require-role'
 import { onTrial } from '@/lib/points'
 import { getMyCounterOffers } from '@/lib/queries/counter-offers'
-import { getCurrentCourse, getOpenCourses } from '@/lib/queries/courses'
+import { getCurrentCourses, getOpenCourses, getSecondCourses } from '@/lib/queries/courses'
 import { getMyDriver } from '@/lib/queries/driver'
 import { getMyPoints } from '@/lib/queries/points'
 import { getUserCards } from '@/lib/queries/user-cards'
@@ -32,12 +32,15 @@ async function OffersContent() {
   }
 
   const position = driver.current_lat !== null && driver.current_lng !== null ? { lat: driver.current_lat, lng: driver.current_lng } : null
-  const [current, offers, myCounters, points] = await Promise.all([
-    getCurrentCourse(supabase, profile.id),
+  const [current, open, myCounters, points] = await Promise.all([
+    getCurrentCourses(supabase, profile.id),
     getOpenCourses(supabase, position),
     getMyCounterOffers(supabase, profile.id),
     getMyPoints(supabase),
   ])
+  const second = current.length === 1 ? await getSecondCourses(supabase) : new Map<string, number>()
+  // Celles qu'il peut prendre tout de suite d'abord
+  const offers = [...open].sort((a, b) => Number(second.has(b.id)) - Number(second.has(a.id)))
   const customers = await getUserCards(supabase, offers.map((o) => o.customer_id))
 
   return (
@@ -46,13 +49,16 @@ async function OffersContent() {
         <h1 className="text-3xl font-bold">{t('Courses disponibles')}</h1>
         <RefreshButton />
       </header>
-      {current && (
+      {current.length > 0 && (
         <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
-          {t('Vous avez une course en cours.')}{' '}
-          <Link href={`/livreur/course/${current.id}`} className="font-medium text-link underline">
+          {current.length > 1
+            ? t('Vous avez déjà deux courses : livrez-en une avant d’en prendre une autre.')
+            : second.size > 0
+              ? t('Vous avez une course en cours. Vous pouvez en ajouter une, sur le même trajet.')
+              : t('Vous avez une course en cours. Aucune autre n’est sur votre trajet pour le moment.')}{' '}
+          <Link href={`/livreur/course/${current[0].id}`} className="font-medium text-link underline">
             {t('La reprendre')}
-          </Link>{' '}
-          {t('avant d’en accepter une autre.')}
+          </Link>
         </p>
       )}
       {points && !points.canAccept && <PointsCard points={points} role="livreur" now={new Date()} t={t} />}
@@ -60,7 +66,7 @@ async function OffersContent() {
       {offers.length === 0 ? (
         <p className="text-zinc-500">{t('Aucune course prête pour le moment.')}</p>
       ) : (
-        offers.map((o) => <CourseOfferCard key={o.id} offer={o} disabled={current !== null || points?.canAccept === false} freeTrial={points !== null && onTrial(points, new Date())} myCounter={myCounters.get(o.id) ?? null} customer={customers[o.customer_id]} />)
+        offers.map((o) => <CourseOfferCard key={o.id} offer={o} extraKm={second.get(o.id)} disabled={(current.length > 0 && !second.has(o.id)) || points?.canAccept === false} freeTrial={points !== null && onTrial(points, new Date())} myCounter={myCounters.get(o.id) ?? null} customer={customers[o.customer_id]} />)
       )}
     </>
   )

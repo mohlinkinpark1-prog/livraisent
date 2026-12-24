@@ -239,3 +239,28 @@ revoke all on function private.second_course_km(uuid, uuid, uuid), private.check
   private.share_driver_position() from public, anon, authenticated;
 revoke all on function public.my_second_courses() from public, anon;
 grant execute on function public.my_second_courses() to authenticated;
+
+-- Suivi sans compte (0055), avec « shared » : l'heure d'arrivée n'est plus sûre à deux courses
+create or replace function public.track_parcel(p_token text) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object(
+    'status', o.status,
+    'scheduled_for', o.scheduled_for,
+    'shared', o.shared_course,
+    'sender', nullif(split_part(trim(c.full_name), ' ', 1), ''),
+    'driver', case when o.driver_id is not null then nullif(split_part(trim(p.full_name), ' ', 1), '') end,
+    'vehicle', case when o.driver_id is not null then d.vehicle_type end,
+    'position', case when o.status = 'picked_up' and t.order_id is not null then jsonb_build_object(
+      'lat', t.lat, 'lng', t.lng, 'accuracy_m', t.accuracy_m, 'updated_at', t.updated_at) end,
+    'km_left', case when o.status = 'picked_up' and t.order_id is not null then
+      round(private.delivery_km(t.lat, t.lng, o.delivery_lat, o.delivery_lng)::numeric, 1) end
+  )
+  from public.tracking_links l
+  join public.orders o on o.id = l.order_id
+  join public.profiles c on c.id = o.customer_id
+  left join public.profiles p on p.id = o.driver_id
+  left join public.driver_profiles d on d.id = o.driver_id
+  left join public.order_tracking t on t.order_id = o.id and t.driver_id = o.driver_id
+  where l.token = p_token
+    and coalesce(o.delivered_at, o.cancelled_at, 'infinity') > now() - interval '24 hours';
+$$;
