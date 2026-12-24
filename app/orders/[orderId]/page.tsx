@@ -147,6 +147,9 @@ async function OrderContent({ params }: Props) {
           </p>
         </section>
       )}
+      {isCustomer && order.status === 'pending' && (
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">{t('Sans réponse de la boutique en 30 minutes, la commande est annulée.')}</p>
+      )}
       {!finished && (
         <EnableNotifications
           reason={errand ? t('Soyez prévenu quand un livreur prend la course et quand le colis est livré.') : t('Soyez prévenu quand la boutique accepte et quand le livreur arrive.')}

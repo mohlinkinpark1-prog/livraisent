@@ -26,6 +26,7 @@ const STEPS: Partial<Record<OrderEvent, Status>> = {
   delivered: 'delivered',
   rejected: 'cancelled',
   expired: 'cancelled',
+  no_answer: 'cancelled',
   admin_cancelled: 'cancelled',
   failed: 'failed',
 }

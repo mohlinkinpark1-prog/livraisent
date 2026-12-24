@@ -64,6 +64,12 @@ describe('courses non prises', () => {
     expect(m.to).toEqual(['c1', 's1'])
     expect(m.payload.url).toBe('/orders/o1')
   })
+  it('sans réponse de la boutique, chacun a son message', () => {
+    const [client, shop] = messagesFor('no_answer', order)
+    expect([client.to, client.payload.url]).toEqual([['c1'], '/orders/o1'])
+    expect(client.payload.body).toContain('Boulangerie n’a pas répondu à temps')
+    expect([shop.to, shop.payload.url]).toEqual([['s1'], '/boutique/orders'])
+  })
 
   beforeEach(() => {
     process.env.SUPABASE_SERVICE_ROLE_KEY = 'test'
