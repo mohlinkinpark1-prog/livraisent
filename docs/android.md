@@ -1,7 +1,7 @@
 # Application Android Wassalli
 
 Une seule application (`dz.wassalli.app`) pour tout le monde. Elle ouvre
-https://livraisent.vercel.app ; après la connexion, chacun arrive dans son
+https://wassalli-dz.vercel.app ; après la connexion, chacun arrive dans son
 espace : client, boutique ou livreur. Les changements du site apparaissent
 donc dans l'app sans la réinstaller. Un nouvel APK n'est nécessaire que si
 `mobile/` change.
