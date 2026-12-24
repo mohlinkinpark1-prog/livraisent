@@ -4,7 +4,8 @@ import { notifyWhatsappMessage } from '@/lib/notifications/whatsapp'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { sendPasswordLinks } from '@/lib/whatsapp-password'
 import { askForPhone } from '@/lib/whatsapp-send'
-import { asksPassword, type InboxMessage, localMobile, messagesIn, refsIn, summaryOf, validSignature } from '@/lib/whatsapp-webhook'
+import { sendTracking } from '@/lib/whatsapp-tracking'
+import { asksPassword, asksTracking, citedOrders, type InboxMessage, localMobile, messagesIn, refsIn, summaryOf, validSignature } from '@/lib/whatsapp-webhook'
 
 type Admin = ReturnType<typeof createAdminClient>
 const DAY = 24 * 60 * 60 * 1000
@@ -13,12 +14,11 @@ const DAY = 24 * 60 * 60 * 1000
 async function awaitsConfirmation(admin: Admin, body: string): Promise<boolean> {
   const refs = refsIn(body)
   if (!refs.length) return false
-  const ranges = refs.map((r) => `and(id.gte.${r}-0000-0000-0000-000000000000,id.lte.${r}-ffff-ffff-ffff-ffffffffffff)`)
-  const { data } = await admin.from('orders').select('id').eq('needs_confirmation', true).or(ranges.join(',')).limit(1)
+  const { data } = await admin.from('orders').select('id').eq('needs_confirmation', true).or(citedOrders(refs)).limit(1)
   return Boolean(data?.length)
 }
 
-/** Numéro partagé à notre demande : confirme la commande ou envoie le lien demandé juste avant. Faux si la base est indisponible. */
+/** Numéro partagé à notre demande : confirme la commande, ou envoie le lien ou le suivi demandé juste avant. Faux si la base est indisponible. */
 async function confirmShared(admin: Admin, { userId, phone }: { userId: string; phone: string }, origin: string): Promise<boolean> {
   const { data, error } = await admin
     .from('whatsapp_messages')
@@ -41,6 +41,8 @@ async function confirmShared(admin: Admin, { userId, phone }: { userId: string; 
     confirmed = Boolean((orders as string[] | null)?.length)
   }
   if (waiting.some((m) => asksPassword(m.body))) confirmed = (await sendPasswordLinks(admin, phone, origin)) || confirmed
+  const tracked = waiting.filter((m) => asksTracking(m.body)).flatMap((m) => refsIn(m.body))
+  if (tracked.length) confirmed = (await sendTracking(admin, phone, [...new Set(tracked)])) || confirmed
   const { error: unsaved } = await admin
     .from('whatsapp_messages')
     .update(confirmed ? { phone, handled_at: new Date().toISOString() } : { phone })
@@ -66,7 +68,8 @@ export async function GET(request: Request) {
  * Messages reçus sur le numéro WhatsApp de l'application : un client qui envoie
  * sa commande depuis son propre numéro est confirmé sans intervention ; les autres
  * messages attendent l'admin sur /admin/messages. Si son numéro est caché, on lui
- * demande de le partager. Mot de passe oublié : le lien part au numéro du compte.
+ * demande de le partager. Mot de passe oublié ou commande
+ * à suivre : la réponse part au numéro du compte.
  */
 export async function POST(request: Request) {
   const secret = process.env.WHATSAPP_APP_SECRET
@@ -102,12 +105,16 @@ export async function POST(request: Request) {
     if (error) return new Response('Réessayer', { status: 500 })
     if (!added?.length || confirmed) continue
     const password = asksPassword(inbox.body)
-    if (password && inbox.phone && (await sendPasswordLinks(admin, inbox.phone, origin))) {
+    const tracking = asksTracking(inbox.body)
+    const answered =
+      inbox.phone &&
+      ((password && (await sendPasswordLinks(admin, inbox.phone, origin))) || (tracking && (await sendTracking(admin, inbox.phone, refsIn(inbox.body)))))
+    if (answered) {
       await admin.from('whatsapp_messages').update({ handled_at: new Date().toISOString() }).in('id', [inbox.id])
       continue
     }
     // Numéro caché : le client le partage d'un bouton, l'admin n'a rien à faire
-    const asked = !inbox.phone && inbox.user_id && (password || (await awaitsConfirmation(admin, inbox.body))) && (await askForPhone(inbox.user_id))
+    const asked = !inbox.phone && inbox.user_id && (password || tracking || (await awaitsConfirmation(admin, inbox.body))) && (await askForPhone(inbox.user_id))
     if (!asked) notifyWhatsappMessage(inbox)
   }
   return new Response('OK')

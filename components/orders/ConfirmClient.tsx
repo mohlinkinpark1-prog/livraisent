@@ -42,6 +42,24 @@ export function ConfirmByWhatsApp({ orderId, phone }: { orderId: string; phone: 
   )
 }
 
+/** Côté client : un message envoyé suffit pour recevoir la suite sur WhatsApp (24 h, règle de Meta). */
+export function TrackByWhatsApp({ orderId }: { orderId: string }) {
+  const t = useT()
+  if (!AUTO_CONFIRM) return null
+  const text = t('Bonjour Wassalli, je veux suivre ma commande n° {ref}.', { ref: orderRef(orderId) })
+  return (
+    <div className="flex flex-col gap-1">
+      <a href={confirmUrl(text)} target="_blank" rel="noopener" className="btn-ghost">
+        <MessageCircle aria-hidden className="h-5 w-5" />
+        {t('Suivre ma commande sur WhatsApp')}
+      </a>
+      <p className="text-xs text-zinc-500">
+        {t('Envoyez le message déjà écrit : les étapes vous arrivent sur WhatsApp pendant 24 heures.')}
+      </p>
+    </div>
+  )
+}
+
 /** Côté livreur : tant que le client n'a pas répondu, ni achat ni récupération. */
 export function DriverConfirmClient({ orderId, phone }: { orderId: string; phone: string | null }) {
   const t = useT()

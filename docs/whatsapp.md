@@ -49,6 +49,15 @@ numéro. Trois demandes par jour et par numéro, jamais pour un admin : dans les
 le message attend l'admin. Il faut `WHATSAPP_ACCESS_TOKEN`. Pas d'e-mail : le service
 d'e-mail inclus dans Supabase n'écrit qu'aux membres de l'équipe.
 
+## Suivi de commande
+
+Un client qui nous a écrit il y a moins de 24 h reçoit sur WhatsApp : acceptée, en route,
+livrée, et une annulation ou un échec (`lib/whatsapp-tracking.ts`). Pour une livraison
+libre, aussi le moment où un livreur la prend. Le bouton « Suivre ma commande sur
+WhatsApp » ouvre ces 24 h ; Wassalli répond aussitôt avec l'étape en cours, dix fois par
+jour et par numéro. Rien ne part si le numéro WhatsApp n'est pas celui du compte. Chaque
+étape compte dans les 1 000 réponses gratuites du mois.
+
 ## Numéro caché
 
 WhatsApp peut cacher le numéro d'un client qui a un nom d'utilisateur. S'il cite une

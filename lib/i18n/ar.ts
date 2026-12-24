@@ -964,6 +964,9 @@ export const AR: Record<string, string> = {
   'Demander un nouveau lien': 'طلب رابط جديد',
   'Ce lien n’est plus valable, demandez-en un nouveau': 'لم يعد هذا الرابط صالحًا، اطلب رابطًا جديدًا',
   'Votre numéro est confirmé tout seul, quelques secondes après l’envoi. Si WhatsApp vous propose de partager votre numéro, acceptez.': 'يتأكّد رقمك تلقائيًا بعد ثوانٍ من الإرسال. إذا اقترح عليك واتساب مشاركة رقمك، فوافق.',
+  'Bonjour Wassalli, je veux suivre ma commande n° {ref}.': 'مرحبًا وصّلي، أريد متابعة طلبي رقم {ref}.',
+  'Suivre ma commande sur WhatsApp': 'متابعة طلبي عبر واتساب',
+  'Envoyez le message déjà écrit : les étapes vous arrivent sur WhatsApp pendant 24 heures.': 'أرسل الرسالة الجاهزة: تصلك المراحل عبر واتساب لمدة 24 ساعة.',
 }
 
 /** Erreurs de la base qui contiennent une valeur : [texte français, traduction avec $1, $2]. */
