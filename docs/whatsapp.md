@@ -31,6 +31,10 @@ envoyés au contact de Wassalli (`lib/contact.json`) arrivent sur `/admin/messag
 les admins reçoivent une notification. Les confirmations réussies y sont déjà rangées
 dans « Traités ». Tout est effacé après 90 jours.
 
+`metaId`, dans `lib/contact.json`, est l'identifiant de ce numéro chez Meta : le changer
+avec le numéro. Chaque appel de Meta laisse une ligne `[whatsapp]` dans les journaux de
+Vercel, sans le texte ni le numéro du client.
+
 « Répondre » ouvre le WhatsApp de l'admin : c'est gratuit, mais le client voit le
 numéro de l'admin. Répondre depuis le numéro de Wassalli passerait par l'API de Meta,
 payante par message depuis le 1er octobre 2026 (moyen de paiement obligatoire).
