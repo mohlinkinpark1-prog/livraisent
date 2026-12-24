@@ -42,7 +42,7 @@ export function Logo({ label }: { label?: string | null }) {
     <span className="flex shrink-0 items-center gap-2">
       <LogoMark />
       <span className="flex flex-col leading-none">
-        <span className="font-display text-lg font-extrabold italic tracking-tight whitespace-nowrap text-brand dark:text-white">
+        <span className="font-display text-lg max-[389px]:text-base font-extrabold italic tracking-tight whitespace-nowrap text-brand dark:text-white">
           Wassalli <span className="hidden text-sm font-bold sm:inline" lang="ar">وصّلي</span>
         </span>
         {label && <span className="mt-0.5 text-xs font-semibold text-accent-ink">{label}</span>}
@@ -80,7 +80,7 @@ export async function AppHeader() {
             <Logo label={theme.label ? t(theme.label) : null} />
           </Link>
           <NavLinks links={theme.links} />
-          <div className="flex items-center gap-1 text-sm">
+          <div className="flex items-center gap-1 text-sm max-[389px]:gap-0">
             <LanguageSwitch />
             {viewer ? (
               <>
@@ -109,10 +109,10 @@ export async function AppHeader() {
               </>
             ) : (
               <>
-                <Link href="/login" className="inline-flex min-h-11 items-center rounded-full px-1.5 max-[389px]:px-1 font-semibold whitespace-nowrap sm:px-2 hover:bg-black/5 dark:hover:bg-white/10">
+                <Link href="/login" className="inline-flex min-h-11 items-center rounded-full px-1.5 max-[389px]:px-1 max-[389px]:text-[0.8125rem] font-semibold whitespace-nowrap sm:px-2 hover:bg-black/5 dark:hover:bg-white/10">
                   {t('Connexion')}
                 </Link>
-                <Link href="/signup" className="btn-primary min-h-11 px-4 text-sm whitespace-nowrap max-[389px]:px-2.5 max-[389px]:text-[0.8125rem] max-[359px]:hidden sm:px-4">
+                <Link href="/signup" className="btn-primary min-h-11 px-3 text-sm whitespace-nowrap max-[389px]:px-2.5 max-[389px]:text-[0.8125rem] max-[359px]:hidden sm:px-4">
                   <span className="sm:hidden">{t('S’inscrire')}</span>
                   <span className="hidden sm:inline">{t('Créer un compte')}</span>
                 </Link>
