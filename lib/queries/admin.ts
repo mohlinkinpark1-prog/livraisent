@@ -209,3 +209,33 @@ export async function getAdminAccount(supabase: SupabaseClient, id: string): Pro
   if (error) throw new Error(`Impossible de charger le compte : ${error.message}`)
   return ((data ?? []) as AdminAccount[])[0] ?? null
 }
+
+export type WhatsappThread = {
+  /** Numéro au format 213…, absent si la personne le cache. */
+  phone: string | null
+  name: string | null
+  /** Du plus ancien au plus récent. */
+  messages: Array<{ id: string; body: string; sent_at: string }>
+}
+
+type WhatsappRow = { id: string; phone: string | null; name: string | null; body: string; sent_at: string }
+
+/** Regroupe par personne des messages triés du plus récent au plus ancien. */
+export function groupWhatsapp(rows: WhatsappRow[]): WhatsappThread[] {
+  const threads = new Map<string, WhatsappThread>()
+  for (const { id, phone, name, body, sent_at } of rows) {
+    const key = phone ?? id
+    const thread = threads.get(key) ?? { phone, name, messages: [] }
+    thread.messages.unshift({ id, body, sent_at })
+    threads.set(key, thread)
+  }
+  return [...threads.values()]
+}
+
+/** Messages WhatsApp à traiter, ou déjà traités (RLS : admin). */
+export async function getWhatsappThreads(supabase: SupabaseClient, handled: boolean): Promise<WhatsappThread[]> {
+  const query = supabase.from('whatsapp_messages').select('id, phone, name, body, sent_at').order('sent_at', { ascending: false }).limit(200)
+  const { data, error } = await (handled ? query.not('handled_at', 'is', null) : query.is('handled_at', null))
+  if (error) throw new Error(`Impossible de charger les messages : ${error.message}`)
+  return groupWhatsapp((data ?? []) as WhatsappRow[])
+}

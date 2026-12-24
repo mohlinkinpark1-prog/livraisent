@@ -1,6 +1,8 @@
+import CONTACT from '@/lib/contact.json'
 import { notifyLater } from '@/lib/notifications/later'
+import { notifyWhatsappMessage } from '@/lib/notifications/whatsapp'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { confirmationsIn, validSignature } from '@/lib/whatsapp-webhook'
+import { messagesIn, validSignature } from '@/lib/whatsapp-webhook'
 
 /** Vérification demandée par Meta au moment de relier le numéro. */
 export async function GET(request: Request) {
@@ -14,7 +16,8 @@ export async function GET(request: Request) {
 
 /**
  * Messages reçus sur le numéro WhatsApp de l'application : un client qui envoie
- * sa commande depuis son propre numéro est confirmé sans intervention.
+ * sa commande depuis son propre numéro est confirmé sans intervention ; les autres
+ * messages attendent l'admin sur /admin/messages.
  */
 export async function POST(request: Request) {
   const secret = process.env.WHATSAPP_APP_SECRET
@@ -29,11 +32,23 @@ export async function POST(request: Request) {
     return new Response('Illisible', { status: 400 })
   }
   const admin = createAdminClient()
-  for (const { phone, refs } of confirmationsIn(payload)) {
-    const { data, error } = await admin.rpc('confirm_client_by_whatsapp', { p_phone: phone, p_refs: refs })
-    // Meta renvoie le message plus tard ; confirmer deux fois ne change rien
+  for (const { confirmation, inbox } of messagesIn(payload, CONTACT.whatsapp)) {
+    let confirmed = false
+    if (confirmation) {
+      const { data, error } = await admin.rpc('confirm_client_by_whatsapp', { p_phone: confirmation.phone, p_refs: confirmation.refs })
+      // Meta renvoie le message plus tard ; confirmer deux fois ne change rien
+      if (error) return new Response('Réessayer', { status: 500 })
+      const orders = (data ?? []) as string[]
+      for (const id of orders) notifyLater('client_confirmed', id)
+      confirmed = orders.length > 0
+    }
+    if (!inbox) continue
+    const { data: added, error } = await admin
+      .from('whatsapp_messages')
+      .upsert({ ...inbox, handled_at: confirmed ? new Date().toISOString() : null }, { onConflict: 'id', ignoreDuplicates: true })
+      .select('id')
     if (error) return new Response('Réessayer', { status: 500 })
-    for (const id of (data ?? []) as string[]) notifyLater('client_confirmed', id)
+    if (added?.length && !confirmed) notifyWhatsappMessage(inbox)
   }
   return new Response('OK')
 }
